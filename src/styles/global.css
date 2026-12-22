@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+/* Wajib di Tailwind v4 agar dark: mengikuti class .dark pada <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Indikator fokus keyboard jelas (WCAG 2.2 AA) */
+  :focus-visible {
+    outline: 2px solid #059669;
+    outline-offset: 2px;
+  }
+
+  .dark :focus-visible {
+    outline-color: #34d399;
+  }
+}
