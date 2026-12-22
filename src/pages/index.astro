@@ -2,49 +2,15 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Navbar from '../components/Navbar.astro';
 import Hero from '../components/Hero.astro';
+import Projects from '../components/Projects.astro';
 ---
 
 <BaseLayout>
-  <main class="mx-auto flex min-h-screen max-w-3xl flex-col items-start justify-center gap-6 px-6">
-    <div class="flex gap-3">
-      <button
-        type="button"
-        data-theme-toggle
-        class="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium dark:border-zinc-700"
-      >
-        Dark
-      </button>
-      <button
-        type="button"
-        data-lang-toggle
-        class="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium dark:border-zinc-700"
-      >
-        ID | EN
-      </button>
-    </div>
-
-    <p data-i18n="hero.label" class="text-sm font-medium text-emerald-700 dark:text-emerald-400">
-      Siswa SMK Dwija Bhakti — IT &amp; Editor
-    </p>
-    <h1 data-i18n="hero.title" class="text-4xl font-bold tracking-tight">
-      Michael Labs
-    </h1>
-    <p data-i18n="hero.intro" class="max-w-xl text-base leading-relaxed text-stone-600 dark:text-zinc-400">
-      Saya Michael, pelajar SMK IT dan video editor yang membangun personal brand lewat optimasi sistem, jaringan, dan karya kreatif digital.
-    </p>
-  </main>
-</BaseLayout>
-<Navbar />
+  <Navbar />
 
   <main>
     <Hero />
-
-    <!-- Penanda bagian sementara (diisi di Langkah 7b, 7c, 7d) -->
-    <section id="proyek" class="mx-auto max-w-5xl scroll-mt-20 border-t border-stone-200 px-4 py-20 sm:px-6 dark:border-zinc-800">
-      <h2 data-i18n="sections.projectsTitle" class="text-2xl font-bold tracking-tight sm:text-3xl">
-        Studi Kasus Proyek
-      </h2>
-    </section>
+    <Projects />
 
     <section id="perjalanan" class="mx-auto max-w-5xl scroll-mt-20 border-t border-stone-200 px-4 py-20 sm:px-6 dark:border-zinc-800">
       <h2 data-i18n="sections.timelineTitle" class="text-2xl font-bold tracking-tight sm:text-3xl">
@@ -58,3 +24,4 @@ import Hero from '../components/Hero.astro';
       </h2>
     </section>
   </main>
+</BaseLayout>
