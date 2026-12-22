@@ -1,0 +1,149 @@
+---
+---
+
+<header class="sticky top-0 z-50 border-b border-stone-200/80 bg-stone-50/80 backdrop-blur-md transition-colors duration-300 dark:border-zinc-800/80 dark:bg-zinc-950/80">
+  <div class="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
+    <!-- Brand -->
+    <a
+      href="#beranda"
+      class="flex shrink-0 items-center gap-2 whitespace-nowrap text-sm font-semibold tracking-tight text-stone-900 sm:text-base dark:text-zinc-100"
+    >
+      <span class="h-2 w-2 rounded-full bg-emerald-600 dark:bg-emerald-400" aria-hidden="true"></span>
+      <span>Michael Labs</span>
+    </a>
+
+    <!-- Navigasi Desktop -->
+    <nav aria-label="Navigasi utama" class="hidden items-center gap-7 md:flex">
+      <a
+        href="#beranda"
+        data-i18n="nav.home"
+        class="text-sm font-medium text-stone-600 transition-colors hover:text-stone-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+      >
+        Beranda
+      </a>
+      <a
+        href="#proyek"
+        data-i18n="nav.projects"
+        class="text-sm font-medium text-stone-600 transition-colors hover:text-stone-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+      >
+        Proyek
+      </a>
+      <a
+        href="#perjalanan"
+        data-i18n="nav.timeline"
+        class="text-sm font-medium text-stone-600 transition-colors hover:text-stone-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+      >
+        Perjalanan
+      </a>
+      <a
+        href="#kontak"
+        data-i18n="nav.contact"
+        class="text-sm font-medium text-stone-600 transition-colors hover:text-stone-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+      >
+        Kontak
+      </a>
+    </nav>
+
+    <!-- Kontrol Kanan (Tema, Bahasa, Hamburger HP) -->
+    <div class="flex shrink-0 items-center gap-2">
+      <button
+        type="button"
+        data-lang-toggle
+        class="min-h-9 cursor-pointer whitespace-nowrap rounded-lg border border-stone-300 bg-white/70 px-2.5 text-xs font-medium text-stone-700 transition-colors hover:border-stone-500 hover:text-stone-900 dark:border-zinc-700 dark:bg-zinc-900/70 dark:text-zinc-200 dark:hover:border-zinc-500 dark:hover:text-white"
+      >
+        ID | EN
+      </button>
+
+      <button
+        type="button"
+        data-theme-toggle
+        class="min-h-9 cursor-pointer whitespace-nowrap rounded-lg border border-stone-300 bg-white/70 px-2.5 text-xs font-medium text-stone-700 transition-colors hover:border-stone-500 hover:text-stone-900 dark:border-zinc-700 dark:bg-zinc-900/70 dark:text-zinc-200 dark:hover:border-zinc-500 dark:hover:text-white"
+      >
+        Dark
+      </button>
+
+      <button
+        type="button"
+        id="mobile-menu-button"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label="Buka menu navigasi"
+        class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-stone-300 bg-white/70 text-stone-700 transition-colors hover:border-stone-500 md:hidden dark:border-zinc-700 dark:bg-zinc-900/70 dark:text-zinc-200 dark:hover:border-zinc-500"
+      >
+        <svg id="menu-icon-open" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        <svg id="menu-icon-close" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Panel Menu Khusus HP -->
+  <nav
+    id="mobile-menu"
+    aria-label="Navigasi seluler"
+    class="hidden border-t border-stone-200/80 bg-stone-50/95 px-4 py-3 md:hidden dark:border-zinc-800/80 dark:bg-zinc-950/95"
+  >
+    <div class="flex flex-col gap-1">
+      <a
+        href="#beranda"
+        data-i18n="nav.home"
+        class="rounded-lg px-3 py-2.5 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-200/70 dark:text-zinc-200 dark:hover:bg-zinc-900"
+      >
+        Beranda
+      </a>
+      <a
+        href="#proyek"
+        data-i18n="nav.projects"
+        class="rounded-lg px-3 py-2.5 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-200/70 dark:text-zinc-200 dark:hover:bg-zinc-900"
+      >
+        Proyek
+      </a>
+      <a
+        href="#perjalanan"
+        data-i18n="nav.timeline"
+        class="rounded-lg px-3 py-2.5 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-200/70 dark:text-zinc-200 dark:hover:bg-zinc-900"
+      >
+        Perjalanan
+      </a>
+      <a
+        href="#kontak"
+        data-i18n="nav.contact"
+        class="rounded-lg px-3 py-2.5 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-200/70 dark:text-zinc-200 dark:hover:bg-zinc-900"
+      >
+        Kontak
+      </a>
+    </div>
+  </nav>
+</header>
+
+<script>
+  const menuBtn = document.getElementById('mobile-menu-button');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const iconOpen = document.getElementById('menu-icon-open');
+  const iconClose = document.getElementById('menu-icon-close');
+
+  function setMenuOpen(open: boolean) {
+    if (!menuBtn || !mobileMenu || !iconOpen || !iconClose) return;
+    mobileMenu.classList.toggle('hidden', !open);
+    iconOpen.classList.toggle('hidden', open);
+    iconClose.classList.toggle('hidden', !open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? 'Tutup menu navigasi' : 'Buka menu navigasi');
+  }
+
+  menuBtn?.addEventListener('click', () => {
+    const isExpanded = menuBtn.getAttribute('aria-expanded') === 'true';
+    setMenuOpen(!isExpanded);
+  });
+
+  mobileMenu?.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => setMenuOpen(false));
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') setMenuOpen(false);
+  });
+</script>
