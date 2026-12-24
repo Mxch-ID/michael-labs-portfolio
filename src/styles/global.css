@@ -19,7 +19,7 @@
     overflow-x: clip;
   }
 
-  /* Ambient glow lembut agar efek Liquid Glass punya cahaya untuk dibiaskan */
+  /* Ambient glow diperkuat di sudut & area tengah agar pembiasan kaca terasa nyata */
   body::before {
     content: "";
     position: fixed;
@@ -27,18 +27,20 @@
     z-index: -1;
     pointer-events: none;
     background:
-      radial-gradient(38rem circle at 12% 10%, rgba(16, 185, 129, 0.16), transparent 60%),
-      radial-gradient(34rem circle at 88% 18%, rgba(56, 189, 248, 0.16), transparent 58%),
-      radial-gradient(40rem circle at 18% 68%, rgba(99, 102, 241, 0.12), transparent 62%),
-      radial-gradient(36rem circle at 85% 84%, rgba(16, 185, 129, 0.14), transparent 60%);
+      radial-gradient(44rem circle at 10% 8%, rgba(16, 185, 129, 0.28), transparent 60%),
+      radial-gradient(42rem circle at 90% 14%, rgba(56, 189, 248, 0.28), transparent 58%),
+      radial-gradient(52rem circle at 50% 42%, rgba(16, 185, 129, 0.16), transparent 64%),
+      radial-gradient(46rem circle at 14% 72%, rgba(99, 102, 241, 0.20), transparent 62%),
+      radial-gradient(44rem circle at 86% 86%, rgba(16, 185, 129, 0.24), transparent 60%);
   }
 
   html.dark body::before {
     background:
-      radial-gradient(36rem circle at 12% 10%, rgba(16, 185, 129, 0.18), transparent 62%),
-      radial-gradient(34rem circle at 88% 20%, rgba(56, 189, 248, 0.15), transparent 60%),
-      radial-gradient(42rem circle at 15% 65%, rgba(139, 92, 246, 0.15), transparent 64%),
-      radial-gradient(36rem circle at 85% 85%, rgba(16, 185, 129, 0.14), transparent 60%);
+      radial-gradient(46rem circle at 10% 8%, rgba(16, 185, 129, 0.36), transparent 62%),
+      radial-gradient(44rem circle at 90% 16%, rgba(56, 189, 248, 0.30), transparent 60%),
+      radial-gradient(54rem circle at 50% 42%, rgba(20, 184, 166, 0.20), transparent 66%),
+      radial-gradient(48rem circle at 14% 68%, rgba(139, 92, 246, 0.28), transparent 64%),
+      radial-gradient(46rem circle at 86% 86%, rgba(52, 211, 153, 0.28), transparent 60%);
   }
 
   h1,
@@ -54,38 +56,41 @@
 }
 
 @layer components {
-  /* Kontainer utama Liquid Glass ala iOS */
+  /* Kontainer utama Liquid Glass ala iOS dengan glow aktif sejak diam */
   .liquid-glass {
     background: linear-gradient(
       145deg,
-      rgba(255, 255, 255, 0.72) 0%,
-      rgba(255, 255, 255, 0.44) 100%
+      rgba(255, 255, 255, 0.58) 0%,
+      rgba(255, 255, 255, 0.28) 100%
     );
-    border: 1px solid rgba(255, 255, 255, 0.78);
-    backdrop-filter: blur(24px) saturate(185%);
-    -webkit-backdrop-filter: blur(24px) saturate(185%);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(24px) saturate(200%);
+    -webkit-backdrop-filter: blur(24px) saturate(200%);
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.92),
-      inset 1px 0 0 0 rgba(255, 255, 255, 0.55),
-      inset 0 -1px 0 0 rgba(255, 255, 255, 0.25),
-      0 14px 36px -14px rgba(15, 23, 42, 0.14),
-      0 0 0 1px rgba(15, 23, 42, 0.06);
+      inset 0 1px 1px 0 rgba(255, 255, 255, 0.96),
+      inset 1px 0 0 0 rgba(255, 255, 255, 0.65),
+      inset 0 0 24px -6px rgba(16, 185, 129, 0.14),
+      0 18px 42px -12px rgba(15, 23, 42, 0.16),
+      0 0 28px -4px rgba(16, 185, 129, 0.24),
+      0 0 16px -4px rgba(56, 189, 248, 0.18),
+      0 0 0 1px rgba(16, 185, 129, 0.16);
   }
 
   html.dark .liquid-glass {
     background: linear-gradient(
       145deg,
-      rgba(255, 255, 255, 0.10) 0%,
-      rgba(255, 255, 255, 0.03) 50%,
-      rgba(16, 185, 129, 0.05) 100%
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0.04) 48%,
+      rgba(16, 185, 129, 0.10) 100%
     );
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(52, 211, 153, 0.28);
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
-      inset 1px 0 0 0 rgba(255, 255, 255, 0.10),
-      inset 0 -1px 0 0 rgba(255, 255, 255, 0.04),
-      0 20px 44px -18px rgba(0, 0, 0, 0.72),
-      0 0 30px -14px rgba(16, 185, 129, 0.16);
+      inset 0 1px 1px 0 rgba(255, 255, 255, 0.36),
+      inset 1px 0 0 0 rgba(255, 255, 255, 0.16),
+      inset 0 0 28px -8px rgba(52, 211, 153, 0.18),
+      0 24px 48px -16px rgba(0, 0, 0, 0.78),
+      0 0 36px -4px rgba(16, 185, 129, 0.32),
+      0 0 18px -4px rgba(56, 189, 248, 0.22);
   }
 
   /* Efek glow & angkat halus saat hover */
@@ -97,117 +102,127 @@
   }
 
   .liquid-glass-interactive:hover {
-    transform: translateY(-2px);
-    border-color: rgba(16, 185, 129, 0.42);
+    transform: translateY(-3px);
+    border-color: rgba(16, 185, 129, 0.62);
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.96),
-      inset 1px 0 0 0 rgba(255, 255, 255, 0.65),
-      0 18px 40px -14px rgba(16, 185, 129, 0.20),
-      0 0 24px -10px rgba(56, 189, 248, 0.18),
-      0 0 0 1px rgba(16, 185, 129, 0.18);
+      inset 0 1px 1px 0 rgba(255, 255, 255, 1),
+      inset 0 0 30px -6px rgba(16, 185, 129, 0.22),
+      0 20px 46px -12px rgba(16, 185, 129, 0.34),
+      0 0 42px -2px rgba(16, 185, 129, 0.34),
+      0 0 28px -2px rgba(56, 189, 248, 0.28),
+      0 0 0 1px rgba(16, 185, 129, 0.30);
   }
 
   html.dark .liquid-glass-interactive:hover {
-    border-color: rgba(52, 211, 153, 0.42);
+    border-color: rgba(52, 211, 153, 0.72);
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.38),
-      inset 1px 0 0 0 rgba(255, 255, 255, 0.16),
-      0 24px 50px -18px rgba(0, 0, 0, 0.8),
-      0 0 36px -10px rgba(16, 185, 129, 0.28),
-      0 0 20px -10px rgba(56, 189, 248, 0.20);
+      inset 0 1px 1px 0 rgba(255, 255, 255, 0.48),
+      inset 0 0 34px -6px rgba(52, 211, 153, 0.26),
+      0 26px 54px -16px rgba(0, 0, 0, 0.85),
+      0 0 48px 0 rgba(16, 185, 129, 0.46),
+      0 0 28px -2px rgba(56, 189, 248, 0.34);
   }
 
   /* Kapsul Liquid Glass khusus Navbar melayang */
   .liquid-glass-nav {
     background: linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.78) 0%,
-      rgba(255, 255, 255, 0.56) 100%
+      rgba(255, 255, 255, 0.68) 0%,
+      rgba(255, 255, 255, 0.42) 100%
     );
-    border: 1px solid rgba(255, 255, 255, 0.82);
-    backdrop-filter: blur(26px) saturate(190%);
-    -webkit-backdrop-filter: blur(26px) saturate(190%);
+    border: 1px solid rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(26px) saturate(200%);
+    -webkit-backdrop-filter: blur(26px) saturate(200%);
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
-      0 10px 30px -12px rgba(15, 23, 42, 0.14),
-      0 0 0 1px rgba(15, 23, 42, 0.06);
+      inset 0 1px 1px 0 rgba(255, 255, 255, 0.96),
+      0 12px 32px -10px rgba(15, 23, 42, 0.16),
+      0 0 26px -4px rgba(16, 185, 129, 0.22),
+      0 0 16px -4px rgba(56, 189, 248, 0.16),
+      0 0 0 1px rgba(16, 185, 129, 0.14);
   }
 
   html.dark .liquid-glass-nav {
     background: linear-gradient(
       180deg,
-      rgba(24, 24, 27, 0.62) 0%,
-      rgba(9, 9, 11, 0.46) 100%
+      rgba(24, 24, 27, 0.60) 0%,
+      rgba(9, 9, 11, 0.42) 100%
     );
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(52, 211, 153, 0.26);
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.26),
-      inset 0 -1px 0 0 rgba(255, 255, 255, 0.05),
-      0 14px 36px -14px rgba(0, 0, 0, 0.72),
-      0 0 28px -14px rgba(16, 185, 129, 0.18);
+      inset 0 1px 1px 0 rgba(255, 255, 255, 0.32),
+      inset 0 -1px 0 0 rgba(52, 211, 153, 0.14),
+      0 16px 38px -14px rgba(0, 0, 0, 0.78),
+      0 0 34px -4px rgba(16, 185, 129, 0.30),
+      0 0 18px -4px rgba(56, 189, 248, 0.18);
   }
 
   /* Lapisan kaca ringan untuk tag, pill, thumbnail, dan tombol sekunder */
   .liquid-glass-pill {
     background: linear-gradient(
       145deg,
-      rgba(255, 255, 255, 0.74) 0%,
-      rgba(255, 255, 255, 0.42) 100%
+      rgba(255, 255, 255, 0.60) 0%,
+      rgba(255, 255, 255, 0.32) 100%
     );
-    border: 1px solid rgba(255, 255, 255, 0.78);
-    backdrop-filter: blur(14px) saturate(160%);
-    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(14px) saturate(180%);
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.9),
-      0 4px 14px -8px rgba(15, 23, 42, 0.16),
-      0 0 0 1px rgba(15, 23, 42, 0.06);
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.92),
+      0 4px 14px -6px rgba(15, 23, 42, 0.14),
+      0 0 14px -4px rgba(16, 185, 129, 0.16),
+      0 0 0 1px rgba(16, 185, 129, 0.10);
   }
 
   html.dark .liquid-glass-pill {
     background: linear-gradient(
       145deg,
-      rgba(255, 255, 255, 0.10) 0%,
-      rgba(255, 255, 255, 0.03) 100%
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0.04) 100%
     );
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(52, 211, 153, 0.22);
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
-      0 6px 18px -10px rgba(0, 0, 0, 0.65);
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
+      inset 0 0 14px -4px rgba(52, 211, 153, 0.12),
+      0 6px 18px -10px rgba(0, 0, 0, 0.70),
+      0 0 16px -4px rgba(16, 185, 129, 0.22);
   }
 
   a.liquid-glass-pill:hover,
   button.liquid-glass-pill:hover {
-    border-color: rgba(16, 185, 129, 0.48);
+    border-color: rgba(16, 185, 129, 0.65);
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
-      0 6px 18px -6px rgba(16, 185, 129, 0.25);
+      inset 0 1px 1px 0 rgba(255, 255, 255, 0.98),
+      0 8px 22px -6px rgba(16, 185, 129, 0.36),
+      0 0 20px -2px rgba(56, 189, 248, 0.22);
   }
 
   html.dark a.liquid-glass-pill:hover,
   html.dark button.liquid-glass-pill:hover {
     background: linear-gradient(
       145deg,
-      rgba(255, 255, 255, 0.15) 0%,
-      rgba(16, 185, 129, 0.08) 100%
+      rgba(255, 255, 255, 0.18) 0%,
+      rgba(16, 185, 129, 0.14) 100%
     );
-    border-color: rgba(52, 211, 153, 0.48);
+    border-color: rgba(52, 211, 153, 0.72);
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.32),
-      0 0 20px -6px rgba(16, 185, 129, 0.34);
+      inset 0 1px 1px 0 rgba(255, 255, 255, 0.40),
+      0 0 26px -2px rgba(16, 185, 129, 0.50),
+      0 0 16px -2px rgba(56, 189, 248, 0.28);
   }
 
   /* Tombol aksi utama emerald kaca berpendar */
   .liquid-glass-accent {
     background: linear-gradient(
       145deg,
-      rgba(16, 185, 129, 0.92) 0%,
-      rgba(5, 150, 105, 0.88) 100%
+      rgba(16, 185, 129, 0.94) 0%,
+      rgba(5, 150, 105, 0.90) 100%
     );
-    border: 1px solid rgba(255, 255, 255, 0.32);
+    border: 1px solid rgba(255, 255, 255, 0.42);
     color: #ffffff;
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.42),
-      0 10px 26px -10px rgba(16, 185, 129, 0.55);
+      inset 0 1px 1px 0 rgba(255, 255, 255, 0.52),
+      0 10px 26px -6px rgba(16, 185, 129, 0.58),
+      0 0 26px -2px rgba(16, 185, 129, 0.50);
     transition:
       transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
       filter 200ms ease,
@@ -215,29 +230,31 @@
   }
 
   .liquid-glass-accent:hover {
-    filter: brightness(1.06);
+    filter: brightness(1.07);
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.55),
-      0 12px 30px -8px rgba(16, 185, 129, 0.72);
+      inset 0 1px 1px 0 rgba(255, 255, 255, 0.65),
+      0 12px 32px -4px rgba(16, 185, 129, 0.78),
+      0 0 38px 0 rgba(16, 185, 129, 0.72);
   }
 
   html.dark .liquid-glass-accent {
     background: linear-gradient(
       145deg,
-      rgba(52, 211, 153, 0.92) 0%,
-      rgba(16, 185, 129, 0.86) 100%
+      rgba(52, 211, 153, 0.94) 0%,
+      rgba(16, 185, 129, 0.88) 100%
     );
-    border: 1px solid rgba(255, 255, 255, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.48);
     color: #09090b;
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.58),
-      0 10px 28px -8px rgba(52, 211, 153, 0.52);
+      inset 0 1px 1px 0 rgba(255, 255, 255, 0.68),
+      0 10px 28px -6px rgba(52, 211, 153, 0.58),
+      0 0 28px -2px rgba(52, 211, 153, 0.55);
   }
 
   html.dark .liquid-glass-accent:hover {
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.72),
-      0 0 32px -6px rgba(52, 211, 153, 0.68);
+      inset 0 1px 1px 0 rgba(255, 255, 255, 0.82),
+      0 0 42px 2px rgba(52, 211, 153, 0.78);
   }
 }
 
