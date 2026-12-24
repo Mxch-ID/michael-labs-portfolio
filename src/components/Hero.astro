@@ -3,54 +3,63 @@
 
 <section
   id="beranda"
-  class="relative flex min-h-[calc(100svh-4rem)] scroll-mt-20 items-center overflow-x-clip py-16 sm:py-24"
+  class="relative flex min-h-[calc(100svh-5rem)] scroll-mt-24 items-center overflow-x-clip px-4 py-12 sm:px-6 sm:py-20"
 >
-  <!-- Aksen cahaya lembut di latar -->
+  <!-- Aksen cahaya lokal di belakang panel kaca -->
   <div
     aria-hidden="true"
-    class="pointer-events-none absolute -top-24 right-1/2 h-72 w-72 translate-x-1/2 rounded-full bg-emerald-500/12 blur-3xl sm:h-96 sm:w-96 md:right-12 md:translate-x-0 dark:bg-emerald-500/10"
+    class="pointer-events-none absolute -top-10 right-1/2 h-72 w-72 translate-x-1/2 rounded-full bg-emerald-400/20 blur-3xl sm:h-96 sm:w-96 md:right-12 md:translate-x-0 dark:bg-emerald-500/18"
+  ></div>
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute bottom-10 left-4 h-56 w-56 rounded-full bg-sky-400/18 blur-3xl sm:h-72 sm:w-72 dark:bg-sky-500/14"
   ></div>
 
-  <div class="relative mx-auto w-full max-w-5xl px-4 sm:px-6">
-    <div class="max-w-2xl">
-      <!-- Badge status -->
-      <p class="animate-fade-up inline-flex items-center gap-2 rounded-full border border-emerald-700/20 bg-emerald-50 px-3.5 py-1.5 text-xs font-medium text-emerald-800 sm:text-sm dark:border-emerald-400/20 dark:bg-emerald-950/40 dark:text-emerald-300">
-        <span class="h-2 w-2 shrink-0 rounded-full bg-emerald-600 dark:bg-emerald-400" aria-hidden="true"></span>
-        <span data-i18n="hero.label">Siswa SMK Dwija Bhakti — IT &amp; Editor</span>
-      </p>
+  <div class="relative mx-auto w-full max-w-5xl">
+    <div class="liquid-glass rounded-3xl p-6 sm:p-10 md:p-12">
+      <div class="max-w-2xl">
+        <!-- Badge status -->
+        <p class="liquid-glass-pill animate-fade-up inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium text-emerald-800 sm:text-sm dark:text-emerald-300">
+          <span
+            class="size-2 shrink-0 rounded-full bg-emerald-600 shadow-[0_0_10px_rgba(16,185,129,0.75)] dark:bg-emerald-400"
+            aria-hidden="true"
+          ></span>
+          <span data-i18n="hero.label">Siswa SMK Dwija Bhakti — IT &amp; Editor</span>
+        </p>
 
-      <!-- Judul utama -->
-      <h1
-        data-i18n="hero.title"
-        class="animate-fade-up delay-100 mt-6 text-4xl font-bold tracking-tight text-stone-900 sm:text-5xl md:text-6xl lg:text-7xl dark:text-zinc-50"
-      >
-        Michael Labs
-      </h1>
-
-      <!-- Perkenalan singkat -->
-      <p
-        data-i18n="hero.intro"
-        class="animate-fade-up delay-200 mt-5 max-w-xl text-base leading-relaxed text-stone-600 sm:text-lg dark:text-zinc-400"
-      >
-        Saya Michael, pelajar SMK IT dan video editor yang membangun personal brand lewat optimasi sistem, jaringan, dan karya kreatif digital.
-      </p>
-
-      <!-- Tombol aksi -->
-      <div class="animate-fade-up delay-300 mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <a
-          href="#proyek"
-          data-i18n="hero.ctaProjects"
-          class="inline-flex min-h-11 items-center justify-center rounded-xl bg-stone-900 px-6 text-sm font-medium text-stone-50 transition-all hover:bg-emerald-700 active:scale-[0.99] sm:w-auto dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400"
+        <!-- Judul utama -->
+        <h1
+          data-i18n="hero.title"
+          class="animate-fade-up delay-100 mt-6 text-4xl font-bold tracking-tight text-stone-900 sm:text-5xl md:text-6xl lg:text-7xl dark:text-zinc-50"
         >
-          Lihat Proyek
-        </a>
-        <a
-          href="#kontak"
-          data-i18n="hero.ctaContact"
-          class="inline-flex min-h-11 items-center justify-center rounded-xl border border-stone-300 bg-white/70 px-6 text-sm font-medium text-stone-800 transition-colors hover:border-stone-500 hover:bg-white sm:w-auto dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-100 dark:hover:border-zinc-500 dark:hover:bg-zinc-900"
+          Michael Labs
+        </h1>
+
+        <!-- Perkenalan singkat -->
+        <p
+          data-i18n="hero.intro"
+          class="animate-fade-up delay-200 mt-5 max-w-xl text-base leading-relaxed text-stone-700 sm:text-lg dark:text-zinc-300"
         >
-          Hubungi Saya
-        </a>
+          Saya Michael, pelajar SMK IT dan video editor yang membangun personal brand lewat optimasi sistem, jaringan, dan karya kreatif digital.
+        </p>
+
+        <!-- Tombol aksi -->
+        <div class="animate-fade-up delay-300 mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <a
+            href="#proyek"
+            data-i18n="hero.ctaProjects"
+            class="liquid-glass-accent inline-flex min-h-11 items-center justify-center rounded-xl px-6 text-sm font-semibold active:scale-[0.99] sm:w-auto"
+          >
+            Lihat Proyek
+          </a>
+          <a
+            href="#kontak"
+            data-i18n="hero.ctaContact"
+            class="liquid-glass-pill inline-flex min-h-11 items-center justify-center rounded-xl px-6 text-sm font-medium text-stone-800 transition-all sm:w-auto dark:text-zinc-100"
+          >
+            Hubungi Saya
+          </a>
+        </div>
       </div>
     </div>
   </div>

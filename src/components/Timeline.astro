@@ -142,3 +142,158 @@ const initialTech = translations.id.timeline.tech;
 
   renderTimeline();
 </script>
+---
+import { translations } from '../data/translations';
+
+const initialTech = translations.id.timeline.tech;
+---
+
+<section
+  id="perjalanan"
+  class="mx-auto max-w-5xl scroll-mt-24 px-4 py-16 sm:px-6 sm:py-20"
+>
+  <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <p class="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
+        Career Progress
+      </p>
+      <h2
+        data-i18n="sections.timelineTitle"
+        class="mt-1 text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl dark:text-zinc-50"
+      >
+        Perjalanan Karier (2021–2026)
+      </h2>
+    </div>
+
+    <div
+      role="tablist"
+      aria-label="Jalur perjalanan karier"
+      class="liquid-glass-pill inline-flex w-fit gap-1 rounded-2xl p-1"
+    >
+      <button
+        type="button"
+        role="tab"
+        aria-selected="true"
+        data-timeline-tab="tech"
+        data-i18n="timeline.tabTech"
+        class="cursor-pointer rounded-xl bg-white/90 px-3.5 py-1.5 text-xs font-medium text-stone-900 shadow-xs transition-all sm:text-sm dark:bg-white/15 dark:text-zinc-50 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_0_16px_-4px_rgba(16,185,129,0.3)]"
+      >
+        IT &amp; Jaringan
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected="false"
+        data-timeline-tab="creative"
+        data-i18n="timeline.tabCreative"
+        class="cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-medium text-stone-600 transition-all hover:text-stone-900 sm:text-sm dark:text-zinc-400 dark:hover:text-zinc-100"
+      >
+        Kreatif &amp; Freelance
+      </button>
+    </div>
+  </div>
+
+  <ol
+    id="timeline-list"
+    class="relative ml-3 space-y-4 border-l border-emerald-600/30 pl-6 dark:border-emerald-400/25"
+  >
+    {initialTech.map((item) => (
+      <li class="relative">
+        <span
+          aria-hidden="true"
+          class="absolute -left-7.75 top-5 size-3 rounded-full border-2 border-stone-50 bg-emerald-600 shadow-[0_0_10px_rgba(16,185,129,0.7)] dark:border-zinc-950 dark:bg-emerald-400"
+        ></span>
+        <div class="liquid-glass liquid-glass-interactive rounded-2xl p-4 sm:p-5">
+          <div class="flex flex-wrap items-baseline gap-2">
+            <span class="font-mono text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+              {item.year}
+            </span>
+            <span class="text-xs font-medium text-stone-600 dark:text-zinc-400">
+              • {item.role}
+            </span>
+          </div>
+          <p class="mt-1.5 text-sm leading-relaxed text-stone-700 dark:text-zinc-300">
+            {item.desc}
+          </p>
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<script>
+  import { translations } from '../data/translations';
+
+  type Track = 'tech' | 'creative';
+  let activeTrack: Track = 'tech';
+
+  function renderTimeline() {
+    const lang = document.documentElement.lang === 'en' ? 'en' : 'id';
+    const dict = translations[lang].timeline;
+    const items = dict[activeTrack];
+    const list = document.getElementById('timeline-list');
+
+    document.querySelectorAll<HTMLButtonElement>('[data-timeline-tab]').forEach((tab) => {
+      const track = tab.dataset.timelineTab as Track;
+      const isActive = track === activeTrack;
+      tab.setAttribute('aria-selected', String(isActive));
+      tab.className = isActive
+        ? 'cursor-pointer rounded-xl bg-white/90 px-3.5 py-1.5 text-xs font-medium text-stone-900 shadow-xs transition-all sm:text-sm dark:bg-white/15 dark:text-zinc-50 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_0_16px_-4px_rgba(16,185,129,0.3)]'
+        : 'cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-medium text-stone-600 transition-all hover:text-stone-900 sm:text-sm dark:text-zinc-400 dark:hover:text-zinc-100';
+    });
+
+    if (!list) return;
+    list.replaceChildren();
+
+    for (const item of items) {
+      const li = document.createElement('li');
+      li.className = 'relative';
+
+      const dot = document.createElement('span');
+      dot.setAttribute('aria-hidden', 'true');
+      dot.className =
+        'absolute -left-7.75 top-5 size-3 rounded-full border-2 border-stone-50 bg-emerald-600 shadow-[0_0_10px_rgba(16,185,129,0.7)] dark:border-zinc-950 dark:bg-emerald-400';
+
+      const card = document.createElement('div');
+      card.className = 'liquid-glass liquid-glass-interactive rounded-2xl p-4 sm:p-5';
+
+      const meta = document.createElement('div');
+      meta.className = 'flex flex-wrap items-baseline gap-2';
+
+      const year = document.createElement('span');
+      year.className = 'font-mono text-sm font-semibold text-emerald-700 dark:text-emerald-400';
+      year.textContent = item.year;
+
+      const role = document.createElement('span');
+      role.className = 'text-xs font-medium text-stone-600 dark:text-zinc-400';
+      role.textContent = `• ${item.role}`;
+
+      const desc = document.createElement('p');
+      desc.className = 'mt-1.5 text-sm leading-relaxed text-stone-700 dark:text-zinc-300';
+      desc.textContent = item.desc;
+
+      meta.append(year, role);
+      card.append(meta, desc);
+      li.append(dot, card);
+      list.append(li);
+    }
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-timeline-tab]').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const track = tab.dataset.timelineTab as Track;
+      if (track === 'tech' || track === 'creative') {
+        activeTrack = track;
+        renderTimeline();
+      }
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-lang-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      requestAnimationFrame(renderTimeline);
+    });
+  });
+
+  renderTimeline();
+</script>

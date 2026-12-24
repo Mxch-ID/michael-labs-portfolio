@@ -13,7 +13,7 @@ interface ProjectItem {
   title: string;
   problem: string;
   process: string;
-  result: string;
+  result?: string;
   image: string;
   imageAlt: string;
   placeholderNote: string;
@@ -27,7 +27,7 @@ const initialProjects: readonly ProjectItem[] = dict.items;
 
 <section
   id="proyek"
-  class="mx-auto max-w-5xl scroll-mt-20 border-t border-stone-200 px-4 py-20 sm:px-6 dark:border-zinc-800"
+  class="mx-auto max-w-5xl scroll-mt-24 px-4 py-16 sm:px-6 sm:py-20"
 >
   <div class="mb-10 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
     <div>
@@ -47,14 +47,14 @@ const initialProjects: readonly ProjectItem[] = dict.items;
     {initialProjects.map((item, idx) => (
       <article
         data-project-card={idx}
-        class="group flex flex-col overflow-hidden rounded-2xl border border-stone-200/90 bg-white/80 transition-colors dark:border-zinc-800 dark:bg-zinc-900/60"
+        class="liquid-glass liquid-glass-interactive group flex flex-col overflow-hidden rounded-3xl"
       >
         <!-- Media / Placeholder 16:9 aman dari CLS -->
         <div
           class={
             item.image
-              ? 'relative aspect-video w-full overflow-hidden border-b border-stone-200/80 bg-black dark:border-zinc-800'
-              : 'relative aspect-video w-full overflow-hidden border-b border-stone-200/80 bg-stone-100 dark:border-zinc-800 dark:bg-zinc-950/70'
+              ? 'relative aspect-video w-full overflow-hidden border-b border-white/40 bg-black/90 dark:border-white/10'
+              : 'relative aspect-video w-full overflow-hidden border-b border-white/40 bg-stone-100/70 dark:border-white/10 dark:bg-zinc-950/60'
           }
         >
           {item.image ? (
@@ -67,11 +67,11 @@ const initialProjects: readonly ProjectItem[] = dict.items;
                 height="720"
                 loading="lazy"
                 decoding="async"
-                class="size-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
+                class="size-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
               />
               <span
                 data-project-badge
-                class="absolute top-3 left-3 rounded-full border border-emerald-400/25 bg-zinc-950/75 px-3 py-1 text-xs font-medium text-emerald-300 backdrop-blur-sm"
+                class="absolute top-3 left-3 rounded-full border border-white/25 bg-zinc-950/55 px-3 py-1 text-xs font-medium text-emerald-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] backdrop-blur-md"
               >
                 {item.badge}
               </span>
@@ -81,13 +81,13 @@ const initialProjects: readonly ProjectItem[] = dict.items;
               <div class="space-y-1.5">
                 <span
                   data-project-badge
-                  class="inline-block rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-medium text-emerald-800 dark:text-emerald-300"
+                  class="liquid-glass-pill inline-block rounded-full px-3 py-1 text-xs font-medium text-emerald-800 dark:text-emerald-300"
                 >
                   {item.badge}
                 </span>
                 <p
                   data-project-placeholder
-                  class="text-xs text-stone-500 dark:text-zinc-400"
+                  class="text-xs text-stone-600 dark:text-zinc-400"
                 >
                   {item.placeholderNote}
                 </p>
@@ -96,87 +96,83 @@ const initialProjects: readonly ProjectItem[] = dict.items;
           )}
         </div>
 
-        <div class="flex flex-1 flex-col justify-between gap-5 p-6">
-          <div class="space-y-4">
-            <div class="space-y-3">
-              <h3
-                data-project-title
-                class="text-lg font-semibold tracking-tight text-stone-900 dark:text-zinc-100"
-              >
-                {item.title}
-              </h3>
-              <p class="text-sm leading-relaxed text-stone-600 dark:text-zinc-400">
-                <span class="font-medium text-stone-800 dark:text-zinc-200">Focus: </span>
-                <span data-project-problem>{item.problem}</span>
-              </p>
-              <p class="text-sm leading-relaxed text-stone-600 dark:text-zinc-400">
-                <span class="font-medium text-stone-800 dark:text-zinc-200">Process: </span>
-                <span data-project-process>{item.process}</span>
-              </p>
-              <p class="text-xs leading-relaxed text-stone-500 dark:text-zinc-400">
-                <span data-project-result>{item.result}</span>
-              </p>
-            </div>
-
-            {item.gallery.length > 0 && (
-              <div class="space-y-2 border-t border-stone-200/80 pt-4 dark:border-zinc-800/80">
-                <div class="flex items-center justify-between gap-2 text-xs">
-                  <span
-                    data-projects-gallery-label
-                    class="font-mono font-semibold text-stone-700 dark:text-zinc-300"
-                  >
-                    {dict.galleryLabel}
-                  </span>
-                  <span
-                    data-projects-gallery-hint
-                    class="text-stone-500 dark:text-zinc-400"
-                  >
-                    {dict.galleryHint}
-                  </span>
-                </div>
-
-                <div class="grid grid-cols-2 gap-2.5">
-                  {item.gallery.map((photo, gIdx) => (
-                    <button
-                      type="button"
-                      data-gallery-btn
-                      data-project-idx={idx}
-                      data-gallery-idx={gIdx}
-                      aria-label={`${dict.galleryHint}: ${photo.label}`}
-                      class="group/thumb cursor-zoom-in overflow-hidden rounded-lg border border-stone-200 bg-stone-50 text-left transition-colors hover:border-emerald-600 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:border-emerald-400"
-                    >
-                      <div class="aspect-video w-full overflow-hidden bg-zinc-950">
-                        <img
-                          data-gallery-img
-                          src={photo.src}
-                          alt={photo.alt}
-                          width="640"
-                          height="360"
-                          loading="lazy"
-                          decoding="async"
-                          class="size-full object-cover object-center transition-transform duration-300 group-hover/thumb:scale-105"
-                        />
-                      </div>
-                      <span
-                        data-gallery-caption
-                        class="block truncate px-2 py-1.5 font-mono text-xs font-medium text-stone-700 dark:text-zinc-300"
-                      >
-                        {photo.label}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
+        <div class="flex flex-1 flex-col gap-5 p-6">
+          <div class="space-y-3">
+            <h3
+              data-project-title
+              class="text-lg font-semibold tracking-tight text-stone-900 dark:text-zinc-50"
+            >
+              {item.title}
+            </h3>
+            <p class="text-sm leading-relaxed text-stone-700 dark:text-zinc-300">
+              <span class="font-semibold text-stone-900 dark:text-zinc-100">Focus: </span>
+              <span data-project-problem>{item.problem}</span>
+            </p>
+            <p class="text-sm leading-relaxed text-stone-700 dark:text-zinc-300">
+              <span class="font-semibold text-stone-900 dark:text-zinc-100">Process: </span>
+              <span data-project-process>{item.process}</span>
+            </p>
           </div>
 
-          <ul class="flex flex-wrap gap-2 pt-2">
+          <!-- Tag alat dipindahkan ke atas galeri menggantikan teks slot hasil -->
+          <ul class="flex flex-wrap gap-2">
             {item.tags.map((tag) => (
-              <li class="rounded-md border border-stone-200 bg-stone-50 px-2.5 py-1 font-mono text-xs font-medium text-stone-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300">
+              <li class="liquid-glass-pill rounded-lg px-2.5 py-1 font-mono text-xs font-medium text-stone-800 dark:text-zinc-200">
                 {tag}
               </li>
             ))}
           </ul>
+
+          {item.gallery.length > 0 && (
+            <div class="space-y-2.5 border-t border-stone-900/10 pt-4 dark:border-white/10">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span
+                  data-projects-gallery-label
+                  class="font-mono font-semibold text-stone-800 dark:text-zinc-200"
+                >
+                  {dict.galleryLabel}
+                </span>
+                <span
+                  data-projects-gallery-hint
+                  class="text-stone-600 dark:text-zinc-400"
+                >
+                  {dict.galleryHint}
+                </span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                {item.gallery.map((photo, gIdx) => (
+                  <button
+                    type="button"
+                    data-gallery-btn
+                    data-project-idx={idx}
+                    data-gallery-idx={gIdx}
+                    aria-label={`${dict.galleryHint}: ${photo.label}`}
+                    class="liquid-glass-pill group/thumb cursor-zoom-in overflow-hidden rounded-xl text-left transition-all"
+                  >
+                    <div class="aspect-video w-full overflow-hidden bg-zinc-950/90">
+                      <img
+                        data-gallery-img
+                        src={photo.src}
+                        alt={photo.alt}
+                        width="640"
+                        height="360"
+                        loading="lazy"
+                        decoding="async"
+                        class="size-full object-cover object-center transition-transform duration-300 group-hover/thumb:scale-105"
+                      />
+                    </div>
+                    <span
+                      data-gallery-caption
+                      class="block truncate px-2.5 py-1.5 font-mono text-xs font-medium text-stone-800 dark:text-zinc-200"
+                    >
+                      {photo.label}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </article>
     ))}
@@ -187,19 +183,19 @@ const initialProjects: readonly ProjectItem[] = dict.items;
 <dialog
   id="project-lightbox"
   aria-labelledby="lightbox-title"
-  class="m-auto w-[calc(100%-2rem)] max-w-4xl overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950/95 p-0 text-zinc-100 shadow-2xl backdrop:bg-zinc-950/85 backdrop:backdrop-blur-sm open:flex open:flex-col"
+  class="liquid-glass m-auto w-[calc(100%-2rem)] max-w-4xl overflow-hidden rounded-3xl p-0 text-stone-900 backdrop:bg-zinc-950/80 backdrop:backdrop-blur-md open:flex open:flex-col dark:text-zinc-100"
 >
   <div class="flex flex-col">
-    <div class="flex items-center justify-between gap-4 border-b border-zinc-800 px-4 py-3">
+    <div class="flex items-center justify-between gap-4 border-b border-stone-900/10 px-4 py-3 sm:px-5 dark:border-white/10">
       <div class="min-w-0">
-        <p id="lightbox-title" class="truncate text-sm font-semibold text-zinc-100"></p>
-        <p id="lightbox-counter" class="font-mono text-xs text-zinc-400"></p>
+        <p id="lightbox-title" class="truncate text-sm font-semibold"></p>
+        <p id="lightbox-counter" class="font-mono text-xs text-stone-600 dark:text-zinc-400"></p>
       </div>
       <button
         type="button"
         data-lightbox-close
         aria-label="Tutup pratinjau"
-        class="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-zinc-700 text-zinc-300 transition-colors hover:border-zinc-500 hover:bg-zinc-900 hover:text-white"
+        class="liquid-glass-pill inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl transition-all"
       >
         <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M18 6 6 18" />
@@ -208,23 +204,23 @@ const initialProjects: readonly ProjectItem[] = dict.items;
       </button>
     </div>
 
-    <div class="flex items-center justify-center bg-black/90 p-3 sm:p-5">
+    <div class="flex items-center justify-center bg-black/85 p-3 sm:p-5">
       <img
         id="lightbox-image"
         src=""
         alt=""
-        class="max-h-[70svh] w-auto max-w-full rounded-lg object-contain"
+        class="max-h-[70svh] w-auto max-w-full rounded-xl object-contain"
       />
     </div>
 
-    <div class="flex items-center justify-between gap-3 border-t border-zinc-800 px-4 py-3">
-      <p id="lightbox-caption" class="truncate font-mono text-xs font-medium text-emerald-300"></p>
+    <div class="flex items-center justify-between gap-3 border-t border-stone-900/10 px-4 py-3 sm:px-5 dark:border-white/10">
+      <p id="lightbox-caption" class="truncate font-mono text-xs font-medium text-emerald-700 dark:text-emerald-300"></p>
       <div class="flex shrink-0 items-center gap-2">
         <button
           type="button"
           data-lightbox-prev
           aria-label="Foto sebelumnya"
-          class="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg border border-zinc-700 text-zinc-200 transition-colors hover:border-zinc-500 hover:bg-zinc-900 hover:text-white"
+          class="liquid-glass-pill inline-flex size-9 cursor-pointer items-center justify-center rounded-xl transition-all"
         >
           <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="m15 18-6-6 6-6" />
@@ -234,7 +230,7 @@ const initialProjects: readonly ProjectItem[] = dict.items;
           type="button"
           data-lightbox-next
           aria-label="Foto berikutnya"
-          class="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg border border-zinc-700 text-zinc-200 transition-colors hover:border-zinc-500 hover:bg-zinc-900 hover:text-white"
+          class="liquid-glass-pill inline-flex size-9 cursor-pointer items-center justify-center rounded-xl transition-all"
         >
           <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="m9 18 6-6-6-6" />
@@ -327,7 +323,6 @@ const initialProjects: readonly ProjectItem[] = dict.items;
       const title = card.querySelector<HTMLElement>('[data-project-title]');
       const problem = card.querySelector<HTMLElement>('[data-project-problem]');
       const process = card.querySelector<HTMLElement>('[data-project-process]');
-      const result = card.querySelector<HTMLElement>('[data-project-result]');
 
       if (badge) badge.textContent = data.badge;
       if (img) img.alt = data.imageAlt;
@@ -335,7 +330,6 @@ const initialProjects: readonly ProjectItem[] = dict.items;
       if (title) title.textContent = data.title;
       if (problem) problem.textContent = data.problem;
       if (process) process.textContent = data.process;
-      if (result) result.textContent = data.result;
 
       const gallery: readonly GalleryItem[] = data.gallery;
       card.querySelectorAll<HTMLButtonElement>('[data-gallery-btn]').forEach((btn) => {
