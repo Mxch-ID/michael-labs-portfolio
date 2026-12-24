@@ -9,9 +9,9 @@ export const translations = {
       contact: "Kontak",
     },
     hero: {
-      label: "Siswa SMK Dwija Bhakti — IT & Editor",
+      label: "IT & Editor",
       title: "Michael Labs",
-      intro: "Saya Michael, pelajar SMK IT dan video editor yang membangun personal brand lewat optimasi sistem, jaringan, dan karya kreatif digital.",
+      intro: "Saya Michael, seorang IT professional dan video editor yang membangun personal brand lewat optimasi sistem, jaringan, dan karya kreatif digital.",
       ctaProjects: "Lihat Proyek",
       ctaContact: "Hubungi Saya",
     },
@@ -114,9 +114,9 @@ export const translations = {
       contact: "Contact",
     },
     hero: {
-      label: "SMK Dwija Bhakti Student — IT & Editor",
+      label: "IT & Editor",
       title: "Michael Labs",
-      intro: "I'm Michael, a vocational IT student and video editor building my personal brand through hands-on system optimization, networking, and creative digital work.",
+      intro: "I'm Michael, an IT professional and video editor building my personal brand through hands-on system optimization, networking, and creative digital work.",
       ctaProjects: "View Projects",
       ctaContact: "Contact Me",
     },

@@ -1,0 +1,469 @@
+---
+---
+
+<section
+  id="iphone-lab"
+  aria-label="Interactive iPhone 18 Pro Max 3D Showcase"
+  class="relative scroll-mt-24 px-4 pt-2 pb-10 sm:px-6"
+>
+  <div class="mx-auto w-full max-w-5xl">
+    <div class="liquid-glass rounded-4xl p-5 sm:p-7">
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p class="font-mono text-[11px] font-semibold tracking-widest text-rose-300 uppercase">
+            Interactive Hardware
+          </p>
+          <h2 class="font-display text-xl font-bold tracking-tight text-stone-900 sm:text-2xl dark:text-zinc-50">
+            iPhone 18 Pro Max — Burgundy Edition
+          </h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-phone-view="front" class="phone-ctrl liquid-glass-pill is-active cursor-pointer rounded-full px-3 py-1 text-xs font-medium text-zinc-100">Display</button>
+          <button type="button" data-phone-view="back" class="phone-ctrl liquid-glass-pill cursor-pointer rounded-full px-3 py-1 text-xs font-medium text-zinc-100">Case &amp; Camera</button>
+          <button type="button" data-phone-view="reset" class="phone-ctrl liquid-glass-pill cursor-pointer rounded-full px-3 py-1 text-xs font-medium text-zinc-300">Reset 360°</button>
+        </div>
+      </div>
+
+      <div id="iphone-stage" role="region" aria-label="Geser untuk memutar iPhone 18 Pro Max 360 derajat secara manual" class="iphone-stage relative flex h-148 w-full cursor-grab items-center justify-center overflow-hidden rounded-[28px] border border-white/10 bg-black/25 select-none sm:h-176 lg:h-202">
+        <div class="iphone-rig-wrap">
+          <div id="iphone-rig" class="iphone-rig">
+                        <!-- Sisi samping lengkung burgundy (atas - bawah menyatu) -->
+            <div aria-hidden="true" class="iphone-side-shell">
+              <span class="side-layer l1"></span>
+              <span class="side-layer l2"></span>
+              <span class="side-layer l3"></span>
+              <span class="side-layer l4"></span>
+            </div>
+
+            <!-- Sisi depan -->
+            <div class="iphone-face iphone-face-front">
+              <div class="iphone-bezel">
+                <div class="iphone-screen">
+                  <div id="iphone-hud" class="iphone-hud" aria-live="polite"></div>
+                  <div class="iphone-status-row">
+                    <span id="iphone-time" class="iphone-status-time">14:55</span>
+                    <div class="iphone-island" aria-hidden="true"><span class="iphone-island-dot"></span></div>
+                    <div class="iphone-status-icons" aria-label="5G, Wi-Fi, 100%">
+                      <div class="iphone-battery" aria-hidden="true"><div class="iphone-battery-level"></div></div>
+                    </div>
+                  </div>
+
+                  <div class="iphone-app-body">
+                    <!-- Home -->
+                    <div data-app-panel="home" class="app-panel is-visible">
+                      <div class="mt-3 grid grid-cols-3 gap-x-3 gap-y-5 text-center">
+                        <button type="button" data-open-app="appstore" class="app-icon-btn">
+                          <span class="app-icon bg-linear-to-b from-sky-400 to-blue-600">
+                            <svg class="size-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4.5 5.5 19.5M12 4.5 18.5 19.5M4 15.5h16" /></svg>
+                          </span>
+                          <span>App Store</span>
+                        </button>
+                        <button type="button" data-open-app="safari" class="app-icon-btn">
+                          <span class="app-icon bg-linear-to-b from-sky-400 to-indigo-700">
+                            <svg class="size-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.5" /><polygon points="15.8,8.2 13.4,13.4 8.2,15.8 10.6,10.6" fill="currentColor" stroke="none" /></svg>
+                          </span>
+                          <span>Safari</span>
+                        </button>
+                        <button type="button" data-open-app="camera" class="app-icon-btn">
+                          <span class="app-icon bg-linear-to-b from-zinc-700 to-zinc-950">
+                            <svg class="size-6 text-rose-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6H8l1.2-1.8h5.6L16 6h1.5A2.5 2.5 0 0 1 20 8.5v9A2.5 2.5 0 0 1 17.5 20h-11A2.5 2.5 0 0 1 4 17.5v-9Z" /><circle cx="12" cy="13" r="3.2" /></svg>
+                          </span>
+                          <span>Camera</span>
+                        </button>
+                        <button type="button" data-open-app="notes" class="app-icon-btn">
+                          <span class="app-icon bg-linear-to-b from-amber-300 to-amber-500">
+                            <svg class="size-6 text-zinc-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7.5h16M4 12h16M4 16.5h10" /></svg>
+                          </span>
+                          <span>Notes</span>
+                        </button>
+                        <button type="button" data-open-app="utools" class="app-icon-btn">
+                          <span class="app-icon bg-linear-to-br from-teal-400 via-cyan-600 to-slate-900">
+                            <svg class="size-7 text-white" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8" opacity="0.55" /><text x="12" y="15" text-anchor="middle" fill="currentColor" font-size="9.5" font-weight="800" font-family="system-ui, sans-serif">3U</text></svg>
+                          </span>
+                          <span>3uTools</span>
+                        </button>
+                        <button type="button" data-open-app="settings" class="app-icon-btn">
+                          <span class="app-icon bg-linear-to-b from-zinc-500 to-zinc-800">
+                            <svg class="size-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2" /><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" stroke-linecap="round" /></svg>
+                          </span>
+                          <span>Settings</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- App Store -->
+                    <div data-app-panel="appstore" class="app-panel appstore-ui">
+                      <div class="app-topbar">
+                        <button type="button" data-app-back class="app-back-btn">&lsaquo; Back</button>
+                        <span class="as-title">Cari</span>
+                        <span class="as-avatar">iD</span>
+                      </div>
+                      <div class="as-search"><input id="appstore-filter" type="text" placeholder="Game, App, Artikel..." class="as-search-input" /></div>
+                      <div id="appstore-list" class="as-list mt-2">
+                        <div class="as-row"><span class="as-app-badge bg-sky-600">DL</span><div class="as-meta"><div class="as-name">DaVinci Lab Pro</div><div class="as-sub">Color &amp; Timeline</div></div><button type="button" class="as-get-btn">Dapatkan</button></div>
+                        <div class="as-row"><span class="as-app-badge bg-teal-600">3U</span><div class="as-meta"><div class="as-name">3uTools Mobile</div><div class="as-sub">Diagnostics</div></div><button type="button" class="as-get-btn">Dapatkan</button></div>
+                        <div class="as-row"><span class="as-app-badge bg-indigo-600">RB</span><div class="as-meta"><div class="as-name">Roblox</div><div class="as-sub">Mainkan Jutaan Game</div></div><button type="button" class="as-get-btn">Dapatkan</button></div>
+                      </div>
+                    </div>
+
+                    <!-- 3uTools -->
+                    <div data-app-panel="utools" class="app-panel utools-ui">
+                      <div class="app-topbar border-b border-teal-300/20 pb-2">
+                        <button type="button" data-app-back class="app-back-btn">&lsaquo; Back</button>
+                        <span class="text-xs font-bold text-white">3uTools · 6,9"</span>
+                        <span class="rounded-full bg-emerald-500/20 px-2 py-0.5 font-mono text-[9px] text-emerald-300">OK</span>
+                      </div>
+                      <div class="mt-2 grid grid-cols-2 gap-1.5 text-[10px]">
+                        <button type="button" data-u3-action="Verification: Genuine Burgundy" class="u3-btn">Verification</button>
+                        <button type="button" data-u3-action="Smart Flash: Signed IPSW Ready" class="u3-btn">Smart Flash</button>
+                        <button type="button" data-u3-action="Backup: Snapshot OK" class="u3-btn">Backup</button>
+                        <button type="button" data-u3-action="Files: DCIM Synced" class="u3-btn">Files</button>
+                      </div>
+                      <div id="u3-log" class="mt-auto rounded-xl bg-slate-950/80 p-2 font-mono text-[9.5px] text-teal-200">Pilih modul 3uTools.</div>
+                    </div>
+
+                    <!-- Safari -->
+                    <div data-app-panel="safari" class="app-panel">
+                      <div class="app-topbar mb-2">
+                        <button type="button" data-app-back class="app-back-btn">&lsaquo; Back</button>
+                        <span class="text-xs font-semibold text-rose-200">Safari</span>
+                        <span class="w-10"></span>
+                      </div>
+                      <form id="safari-form" class="flex gap-1.5 rounded-full border border-white/20 bg-black/55 px-3 py-1.5">
+                        <input id="safari-input" type="text" placeholder="Cari di Safari..." class="w-full bg-transparent text-[11px] text-white focus:outline-none" />
+                        <button type="submit" class="text-[11px] text-rose-300">Go</button>
+                      </form>
+                      <div id="safari-results" class="mt-2 rounded-2xl bg-black/45 p-3 text-left text-[11px] text-zinc-200">mxch.id/search</div>
+                    </div>
+
+                    <!-- Camera -->
+                    <div data-app-panel="camera" class="app-panel">
+                      <div class="app-topbar mb-2">
+                        <button type="button" data-app-back class="app-back-btn">&lsaquo; Back</button>
+                        <span class="font-mono text-[10px] text-rose-200">4K 120 PRO</span>
+                        <button type="button" data-phone-view="back" class="rounded-full bg-white/15 px-2 py-0.5 text-[10px] text-white">Rear</button>
+                      </div>
+                      <div class="my-auto rounded-2xl border border-rose-300/20 bg-black/40 p-5 text-center font-mono text-xs text-rose-100">Triple Array Ready</div>
+                    </div>
+
+                    <!-- Notes -->
+                    <div data-app-panel="notes" class="app-panel">
+                      <div class="app-topbar mb-2">
+                        <button type="button" data-app-back class="app-back-btn">&lsaquo; Back</button>
+                        <span class="text-xs font-bold text-white">Notes</span>
+                        <span class="font-mono text-[10px] text-amber-300">iCloud</span>
+                      </div>
+                      <div class="space-y-1 rounded-2xl bg-black/40 p-3 text-left text-[11px] text-rose-50">
+                        <p class="font-semibold">Spesifikasi 6,9"</p>
+                        <p>• 163,4 × 78,0 × 8,75 mm</p>
+                        <p>• Burgundy Edition</p>
+                      </div>
+                    </div>
+
+                    <!-- Settings -->
+                    <div data-app-panel="settings" class="app-panel">
+                      <div class="app-topbar mb-2">
+                        <button type="button" data-app-back class="app-back-btn">&lsaquo; Back</button>
+                        <span class="text-xs font-bold text-white">Settings</span>
+                        <span class="w-10"></span>
+                      </div>
+                      <div class="space-y-1.5 text-left text-[11px] text-rose-50">
+                        <button type="button" data-setting-toggle="wifi" class="w-full rounded-xl bg-white/10 px-3 py-2 text-left">Wi-Fi: <span id="st-wifi">Connected</span></button>
+                        <button type="button" data-setting-toggle="haptics" class="w-full rounded-xl bg-white/10 px-3 py-2 text-left">Home Bar Motion: <span id="st-haptics">Active</span></button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Home Indicator Bar (Animasi gerak + Back/Kembali) -->
+                  <button id="iphone-home-bar" type="button" aria-label="Kembali ke layar sebelumnya atau Home" title="Klik untuk Back / Home" class="iphone-home-bar"></button>
+                </div>
+              </div>
+            </div>
+            <!-- Sisi belakang -->
+            <div class="iphone-face iphone-face-back">
+              <div class="iphone-back-shell">
+                <div class="iphone-camera-plateau">
+                  <div class="plateau-left">
+                    <div class="cam-lens cam-top"><div class="cam-glass"><div class="cam-pupil"></div></div></div>
+                    <div class="cam-lens cam-bot"><div class="cam-glass"><div class="cam-pupil"></div></div></div>
+                    <div class="cam-lens cam-mid"><div class="cam-glass"><div class="cam-pupil"></div></div></div>
+                  </div>
+                  <div class="plateau-right">
+                    <div class="cam-flash" title="True Tone Flash"></div>
+                    <div class="cam-mic" aria-label="Microphone"></div>
+                    <div class="cam-lidar" title="LiDAR Scanner"></div>
+                  </div>
+                </div>
+
+                <div class="iphone-magsafe-ring" aria-hidden="true"></div>
+
+                <div class="iphone-apple-logo" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor" class="size-15 text-rose-100/72">
+                    <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<style> 
+  .iphone-side-shell {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    transform-style: preserve-3d;
+  }
+  .side-layer {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--shell-r);
+    border: 1.5px solid rgba(255, 198, 214, 0.28);
+    background: linear-gradient(180deg, #9e1c3d 0%, #5c1024 50%, #320612 100%);
+    box-shadow: inset 0 0 0 1px rgba(255, 230, 236, 0.12);
+  }
+  .side-layer.l1 { transform: translateZ(calc(var(--depth) * -0.35)); }
+  .side-layer.l2 { transform: translateZ(calc(var(--depth) * -0.12)); }
+  .side-layer.l3 { transform: translateZ(calc(var(--depth) * 0.12)); }
+  .side-layer.l4 { transform: translateZ(calc(var(--depth) * 0.35)); }
+
+  .iphone-home-bar.is-lifting {
+    transform: translateY(-22px) scaleX(1.12);
+    background: #ffe4e6;
+    animation: none;
+  }
+
+  .iphone-stage { perspective: 1650px; touch-action: none; }
+  .iphone-stage.is-dragging { cursor: grabbing; }
+  .iphone-rig-wrap { --w: 244px; --h: calc(var(--w) * 163.4 / 78); --depth: calc(var(--w) * 8.75 / 78); --shell-r: 46px; --screen-r: 38px; transform-style: preserve-3d; }
+  @media (min-width: 640px) { .iphone-rig-wrap { --w: 292px; --shell-r: 52px; --screen-r: 44px; } }
+  @media (min-width: 1024px) { .iphone-rig-wrap { --w: 334px; --shell-r: 58px; --screen-r: 49px; } }
+  .iphone-rig { position: relative; width: var(--w); height: var(--h); transform-style: preserve-3d; will-change: transform; }
+  .iphone-face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: var(--shell-r); overflow: hidden; border: 2px solid rgba(255, 208, 220, 0.44); }
+  .iphone-face-front { transform: translateZ(calc(var(--depth) / 2)); }
+  .iphone-face-back { transform: rotateY(180deg) translateZ(calc(var(--depth) / 2)); }
+  .iphone-bezel { height: 100%; width: 100%; background: #070609; padding: 7px; border-radius: var(--shell-r); }
+  .iphone-screen { position: relative; display: flex; flex-direction: column; height: 100%; width: 100%; overflow: hidden; border-radius: var(--screen-r); background: #0d070b; padding: 11px 13px 10px; }
+  .iphone-hud { position: absolute; top: 44px; left: 50%; transform: translateX(-50%); z-index: 20; opacity: 0; pointer-events: none; border-radius: 9999px; background: rgba(15, 15, 20, 0.92); padding: 4px 12px; font-size: 10px; color: #fff; }
+  .iphone-hud.is-show { opacity: 1; }
+  .iphone-status-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; color: #fff5f7; font-size: 11px; font-weight: 600; }
+  .iphone-battery { width: 22px; height: 11px; border-radius: 3.5px; border: 1.5px solid rgba(255,255,255,.85); padding: 1.5px; }
+  .iphone-battery-level { width: 100%; height: 100%; border-radius: 1.5px; background: #34d399; }
+  .iphone-island { display: flex; height: 22px; width: 86px; align-items: center; justify-content: flex-end; border-radius: 9999px; background: #030305; padding-right: 7px; }
+  .iphone-island-dot { width: 8px; height: 8px; border-radius: 9999px; background: #38bdf8; }
+  .iphone-app-body { position: relative; flex: 1; min-height: 0; }
+   .app-panel {
+    display: none;
+    height: 100%;
+    flex-direction: column;
+    opacity: 0;
+    transform: scale(0.97) translateY(6px);
+    transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .app-panel.is-visible {
+    display: flex;
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  .app-topbar { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .app-back-btn { border-radius: 9999px; background: rgba(255,255,255,.12); padding: 2px 9px; font-size: 10px; font-weight: 600; color: #ffe4e6; cursor: pointer; }
+  .app-icon-btn { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 11px; color: #fff1f4; cursor: pointer; }
+  .app-icon { display: flex; width: 54px; height: 54px; align-items: center; justify-content: center; border-radius: 14px; font-weight: 700; color: #fff; }
+  .utools-ui { border-radius: 22px; background: #0b1922; padding: 11px; }
+  .u3-btn { border-radius: 10px; border: 1px solid rgba(45,212,191,.28); background: rgba(15,118,110,.22); padding: 7px 6px; color: #ccfbf1; cursor: pointer; }
+  .appstore-ui { border-radius: 22px; background: #f5f5f7; color: #111827; padding: 10px; overflow: hidden; }
+  .as-title { font-size: 16px; font-weight: 800; }
+  .as-avatar { display: flex; width: 26px; height: 26px; align-items: center; justify-content: center; border-radius: 9999px; background: #e0f2fe; font-size: 10px; font-weight: 700; color: #0284c7; }
+  .as-search { margin-top: 7px; border-radius: 10px; background: #e5e7eb; padding: 5px 8px; }
+  .as-search-input { width: 100%; background: transparent; font-size: 11px; color: #111827; }
+  .as-list { display: flex; flex-direction: column; gap: 6px; }
+  .as-row { display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 12px; padding: 6px 8px; }
+  .as-app-badge { display: flex; width: 34px; height: 34px; align-items: center; justify-content: center; border-radius: 9px; font-size: 11px; font-weight: 700; color: #fff; }
+  .as-meta { flex: 1; min-width: 0; text-align: left; }
+  .as-name { font-size: 11px; font-weight: 600; }
+  .as-sub { font-size: 9.5px; color: #6b7280; }
+  .as-get-btn { border-radius: 9999px; background: #e5e7eb; color: #0284c7; font-size: 10px; font-weight: 700; padding: 4px 10px; }
+  .iphone-home-bar {
+    margin: 9px auto 0;
+    width: 114px;
+    height: 5px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.82);
+    border: 0;
+    cursor: pointer;
+    animation: homeBarLift 2.2s ease-in-out infinite;
+    transition: transform 0.18s ease, background-color 0.18s ease, opacity 0.18s ease;
+  }
+  .iphone-home-bar:hover {
+    background: #ffffff;
+  }
+  .iphone-home-bar.is-back {
+    background: rgba(255, 228, 230, 0.92);
+  }
+  .iphone-home-bar.is-lifting {
+    animation: none;
+    transform: translateY(-22px) scaleX(1.12);
+    background: #ffe4e6;
+  }
+
+  @keyframes homeBarLift {
+    0%, 100% {
+      transform: translateY(0);
+      opacity: 0.78;
+    }
+    50% {
+      transform: translateY(-7px);
+      opacity: 1;
+    }
+  }
+
+  .iphone-back-shell { position: relative; display: flex; height: 100%; width: 100%; flex-direction: column; justify-content: space-between; padding: 14px; background: radial-gradient(circle at 72% 18%, rgba(212, 42, 86, 0.34), transparent 55%), linear-gradient(155deg, #561426 0%, #3a0c19 56%, #230710 100%); }
+  .iphone-camera-plateau { display: flex; justify-content: space-between; width: 100%; height: 132px; padding: 12px 14px; border-radius: 32px; background: #4b1021; border: 1px solid rgba(255,210,222,.28); }
+  .plateau-left { position: relative; width: 124px; height: 100%; }
+  .cam-lens { position: absolute; display: flex; width: 48px; height: 48px; align-items: center; justify-content: center; border-radius: 9999px; background: #2d0914; padding: 4px; }
+  .cam-glass { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; border-radius: 9999px; background: #06070c; }
+  .cam-pupil { width: 16px; height: 16px; border-radius: 9999px; background: #1e3a8a; }
+  .cam-top { top: 0; left: 0; }
+  .cam-bot { bottom: 0; left: 0; }
+  .cam-mid { top: 29px; left: 60px; }
+  .plateau-right { display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 4px 2px; }
+  .cam-flash { width: 18px; height: 18px; border-radius: 9999px; background: radial-gradient(circle at 35% 35%, #ffffff 0%, #fde047 65%, #ca8a04 100%); }
+  .cam-mic { width: 7px; height: 7px; border-radius: 9999px; background: #09090b; border: 1px solid rgba(255,255,255,.18); }
+  .cam-lidar { width: 18px; height: 18px; border-radius: 9999px; background: #09090b; border: 1px solid rgba(255,255,255,.22); }
+.iphone-magsafe-ring {
+    position: absolute;
+    top: 56%;
+    left: 50%;
+    width: 122px;
+    height: 122px;
+    transform: translate(-50%, -50%);
+    border-radius: 9999px;
+    border: 2px solid rgba(255, 228, 230, 0.22);
+    pointer-events: none;
+  }
+  .iphone-apple-logo {
+    position: absolute;
+    top: 56%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+    pointer-events: none;
+  }
+  .back-spec-strip { display: flex; justify-content: center; gap: 6px; padding-bottom: 4px; }
+  .phone-ctrl.is-active { border-color: rgba(244, 63, 94, 0.72); color: #ffe4e6; }
+</style>
+<script>
+  const stage = document.getElementById('iphone-stage');
+  const rig = document.getElementById('iphone-rig');
+  const clockEl = document.getElementById('iphone-time');
+  const homeBarBtn = document.getElementById('iphone-home-bar');
+  const hudEl = document.getElementById('iphone-hud');
+  let rotX = 0, rotY = 0, targetRotX = 0, targetRotY = 0, hudTimer = 0;
+  let isDragging = false, startX = 0, startY = 0, moved = false;
+  const historyStack: string[] = ['home'];
+
+  const showHud = (msg: string) => { if (!hudEl) return; hudEl.textContent = msg; hudEl.classList.add('is-show'); window.clearTimeout(hudTimer); hudTimer = window.setTimeout(() => hudEl.classList.remove('is-show'), 1300); };
+  const tickFrame = () => { const lerp = isDragging ? 0.65 : 0.16; rotX += (targetRotX - rotX) * lerp; rotY += (targetRotY - rotY) * lerp; if (rig) rig.style.transform = `translate3d(0,0,0) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`; rafId = requestAnimationFrame(tickFrame); };
+  let rafId = requestAnimationFrame(tickFrame);
+
+  const syncPanels = () => {
+    const active = historyStack[historyStack.length - 1] || 'home';
+    document.querySelectorAll<HTMLElement>('[data-app-panel]').forEach((p) => p.classList.toggle('is-visible', p.dataset.appPanel === active));
+    homeBarBtn?.classList.toggle('is-back', active !== 'home');
+  };
+  const openApp = (app: string) => { if (historyStack[historyStack.length - 1] !== app) historyStack.push(app); syncPanels(); };
+  const goBack = () => {
+    if (historyStack.length > 1) { historyStack.pop(); syncPanels(); showHud(`Back → ${historyStack[historyStack.length - 1]}`); }
+    else { setView('front'); showHud('Home'); }
+  };
+
+  const syncViewButtons = (active: string) => document.querySelectorAll<HTMLButtonElement>('[data-phone-view]').forEach((btn) => btn.classList.toggle('is-active', btn.dataset.phoneView === active));
+  const setView = (view: string) => {
+    targetRotX = 0;
+    if (view === 'back') targetRotY = Math.round(targetRotY / 360) * 360 + 180;
+    else if (view === 'reset') targetRotY = (Math.round(targetRotY / 360) + 1) * 360;
+    else targetRotY = Math.round(targetRotY / 360) * 360;
+    syncViewButtons(view === 'back' ? 'back' : 'front');
+  };
+
+  stage?.addEventListener('pointerdown', (e) => { if ((e.target as HTMLElement | null)?.closest('button, input, form')) return; isDragging = true; moved = false; startX = e.clientX; startY = e.clientY; stage.classList.add('is-dragging'); stage.setPointerCapture(e.pointerId); });
+  stage?.addEventListener('pointermove', (e) => { if (!isDragging) return; const dx = e.clientX - startX, dy = e.clientY - startY; if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true; startX = e.clientX; startY = e.clientY; targetRotY += dx * 0.75; targetRotX = Math.max(-45, Math.min(45, targetRotX - dy * 0.4)); });
+  const stopDrag = (e: PointerEvent) => { if (!isDragging) return; isDragging = false; stage?.classList.remove('is-dragging'); try { stage?.releasePointerCapture(e.pointerId); } catch {} if (moved) document.querySelectorAll<HTMLButtonElement>('[data-phone-view]').forEach((b) => b.classList.remove('is-active')); };
+  stage?.addEventListener('pointerup', stopDrag); stage?.addEventListener('pointercancel', stopDrag);
+
+  document.querySelectorAll<HTMLButtonElement>('[data-phone-view]').forEach((btn) => btn.addEventListener('click', () => setView(btn.dataset.phoneView || 'front')));
+  document.querySelectorAll<HTMLButtonElement>('[data-open-app]').forEach((btn) => btn.addEventListener('click', () => openApp(btn.dataset.openApp || 'home')));
+  document.querySelectorAll<HTMLButtonElement>('[data-app-back]').forEach((btn) => btn.addEventListener('click', goBack));
+  homeBarBtn?.addEventListener('click', goBack);
+    let barStartY = 0;
+  let barDragging = false;
+  let barSwipedHome = false;
+
+  const goHomeDirect = () => {
+    historyStack.splice(0, historyStack.length, 'home');
+    syncPanels();
+    showHud('Home');
+  };
+
+  homeBarBtn?.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    barDragging = true;
+    barSwipedHome = false;
+    barStartY = e.clientY;
+    homeBarBtn.setPointerCapture(e.pointerId);
+  });
+
+  homeBarBtn?.addEventListener('pointermove', (e) => {
+    if (!barDragging) return;
+    const lift = barStartY - e.clientY;
+    if (lift > 6) homeBarBtn.classList.add('is-lifting');
+    if (lift >= 28 && !barSwipedHome) {
+      barSwipedHome = true;
+      goHomeDirect();
+    }
+  });
+
+  const endBarLift = (e: PointerEvent) => {
+    if (!barDragging) return;
+    barDragging = false;
+    homeBarBtn?.classList.remove('is-lifting');
+    try { homeBarBtn?.releasePointerCapture(e.pointerId); } catch {}
+  };
+
+  homeBarBtn?.addEventListener('pointerup', endBarLift);
+  homeBarBtn?.addEventListener('pointercancel', endBarLift);
+
+  homeBarBtn?.addEventListener('click', () => {
+    if (barSwipedHome) {
+      barSwipedHome = false;
+      return;
+    }
+    goBack();
+  });
+
+
+  const filterInput = document.getElementById('appstore-filter') as HTMLInputElement | null;
+  filterInput?.addEventListener('input', () => { const q = (filterInput.value || '').trim().toLowerCase(); document.querySelectorAll<HTMLElement>('#appstore-list .as-row').forEach((row) => { row.style.display = !q || (row.textContent || '').toLowerCase().includes(q) ? '' : 'none'; }); });
+  document.querySelectorAll<HTMLButtonElement>('.as-get-btn').forEach((btn) => btn.addEventListener('click', () => { btn.textContent = btn.textContent === 'Dapatkan' ? 'Buka' : 'Dapatkan'; }));
+
+  const u3Log = document.getElementById('u3-log');
+  document.querySelectorAll<HTMLButtonElement>('[data-u3-action]').forEach((btn) => btn.addEventListener('click', () => { if (u3Log) u3Log.textContent = btn.dataset.u3Action || 'Ready'; }));
+
+  const safariForm = document.getElementById('safari-form') as HTMLFormElement | null;
+  const safariInput = document.getElementById('safari-input') as HTMLInputElement | null;
+  const safariResults = document.getElementById('safari-results');
+  safariForm?.addEventListener('submit', (e) => { e.preventDefault(); const q = (safariInput?.value || '').trim() || 'MXCH.ID'; if (safariResults) safariResults.textContent = `mxch.id/notes/${encodeURIComponent(q.toLowerCase())}`; });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-setting-toggle]').forEach((btn) => btn.addEventListener('click', () => {
+    const key = btn.dataset.settingToggle;
+    if (key === 'wifi') { const el = document.getElementById('st-wifi'); if (el) el.textContent = el.textContent === 'Connected' ? 'Off' : 'Connected'; }
+    if (key === 'haptics') { const el = document.getElementById('st-haptics'); if (el) el.textContent = el.textContent === 'Active' ? 'Paused' : 'Active'; homeBarBtn?.classList.toggle('animate-none'); }
+  }));
+
+  const syncClock = () => { if (clockEl) clockEl.textContent = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }); };
+  syncClock(); window.setInterval(syncClock, 30000); window.addEventListener('pagehide', () => cancelAnimationFrame(rafId), { once: true });
+</script>
