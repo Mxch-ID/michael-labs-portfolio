@@ -1,0 +1,2504 @@
+---
+---
+
+<section
+  id="windows-setup-preview"
+  class="mx-auto max-w-5xl scroll-mt-24 px-4 py-16 sm:px-6 sm:py-20"
+  aria-label="Simulasi Live Preview Instalasi Windows 11 All Pack"
+>
+  <div class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <p class="font-mono text-xs font-semibold uppercase tracking-widest text-rose-700 dark:text-rose-400">
+        Interactive Live Preview
+      </p>
+      <h2 class="mt-1 font-display text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl dark:text-zinc-50">
+        Simulasi Instalasi Windows 11
+      </h2>
+      <p class="mt-1.5 max-w-xl text-sm text-stone-600 dark:text-zinc-400">
+        Pratinjau langsung ISO Setup Windows 11 All Pack di dalam monitor <span class="hidden md:inline">24 inci</span><span class="md:hidden">20 inci</span>.
+        Pilih edisi (Home, Education, Pro), atur partisi storage, lalu lanjutkan hingga instalasi selesai.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        id="w11-btn-restart"
+        class="liquid-glass-pill inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 font-mono text-xs font-medium text-stone-900 transition-transform active:scale-95 dark:text-rose-100"
+      >
+        <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+        <span>Ulangi Setup</span>
+      </button>
+
+      <button
+        type="button"
+        id="w11-btn-fullscreen"
+        class="liquid-glass-accent inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 font-mono text-xs font-semibold transition-transform active:scale-95"
+      >
+        <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+          <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+          <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+          <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+        </svg>
+        <span>Fullscreen</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Outer Liquid Glass + Glow Container (murni memakai kelas global .liquid-glass) -->
+  <div class="liquid-glass w11-card relative overflow-hidden rounded-3xl px-3 py-6 sm:px-6 sm:py-9">
+    <div class="w11-ambient-burgundy" aria-hidden="true"></div>
+    <div class="w11-ambient-cyan" aria-hidden="true"></div>
+
+    <!-- Physical Monitor Assembly (24" desktop / 20" mobile) -->
+    <div class="w11-monitor-wrap">
+      <div id="w11-monitor-stage" class="w11-monitor-stage">
+        <!-- Floating exit button when fullscreen is active -->
+        <button
+          type="button"
+          id="w11-fs-exit"
+          class="w11-fs-exit"
+          aria-label="Keluar dari Fullscreen"
+        >
+          <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 3v3a2 2 0 0 1-2 2H3" />
+            <path d="M21 8h-3a2 2 0 0 1-2-2V3" />
+            <path d="M3 16h3a2 2 0 0 1 2 2v3" />
+            <path d="M16 21v-3a2 2 0 0 1 2-2h3" />
+          </svg>
+          <span>Keluar Fullscreen (Esc)</span>
+        </button>
+
+        <!-- Display Panel Viewport -->
+        <div class="w11-display-viewport">
+          <!-- Subtle IPS panel glare -->
+          <div class="w11-panel-glare" aria-hidden="true"></div>
+
+          <!-- === SCREEN 1: WINPE SETUP BACKDROP (STEPS 1 - 7, EXACT PHOTO 1 STYLE) === -->
+          <div id="w11-screen-winpe" class="w11-screen w11-screen-winpe">
+            <div class="w11-aero-window" role="dialog" aria-label="Windows Setup">
+              <!-- Classic Aero Titlebar -->
+              <div class="w11-titlebar">
+                <div class="w11-title-left">
+                  <button
+                    type="button"
+                    id="w11-tb-back"
+                    class="w11-tb-back"
+                    title="Back"
+                    aria-label="Back to previous step"
+                    hidden
+                  >
+                    &#8592;
+                  </button>
+                  <svg class="w11-setup-icon" viewBox="0 0 20 20" aria-hidden="true">
+                    <rect x="2" y="3" width="16" height="12" rx="1.5" fill="#1e88e5" stroke="#0d47a1" stroke-width="1" />
+                    <rect x="4" y="5" width="12" height="8" fill="#bbdefb" />
+                    <path d="M10 4v6m0 0-2.5-2.5M10 10l2.5-2.5" stroke="#2e7d32" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+                    <rect x="7" y="15.5" width="6" height="1.5" fill="#607d8b" />
+                  </svg>
+                  <span class="w11-title-text">Windows Setup</span>
+                </div>
+
+                <div class="w11-win-controls" aria-hidden="true">
+                  <span class="w11-wc w11-wc-min">_</span>
+                  <span class="w11-wc w11-wc-max">&#9633;</span>
+                  <button type="button" id="w11-wc-close" class="w11-wc w11-wc-close" title="Cancel Setup" aria-label="Cancel Setup">&#215;</button>
+                </div>
+              </div>
+
+              <!-- Dialog Body (Deep Indigo-Purple #1b0052) -->
+              <div class="w11-winpe-body">
+                <!-- STEP 1: Language / Time / Keyboard (Matches Photo 1) -->
+                <div class="w11-step" data-step="1">
+                  <div class="w11-brand-lockup">
+                    <svg class="w11-win-logo" viewBox="0 0 44 44" fill="#ffffff" aria-hidden="true">
+                      <rect x="2" y="2" width="18.5" height="18.5" />
+                      <rect x="23.5" y="2" width="18.5" height="18.5" />
+                      <rect x="2" y="23.5" width="18.5" height="18.5" />
+                      <rect x="23.5" y="23.5" width="18.5" height="18.5" />
+                    </svg>
+                    <span class="w11-brand-text">Windows</span>
+                  </div>
+
+                  <div class="w11-lang-form">
+                    <label class="w11-form-row" for="w11-sel-lang">
+                      <span><u>L</u>anguage to install:</span>
+                      <select id="w11-sel-lang" class="w11-select is-primary-focus">
+                        <option value="English (United States)">English (United States)</option>
+                        <option value="English (United Kingdom)">English (United Kingdom)</option>
+                        <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+                      </select>
+                    </label>
+
+                    <label class="w11-form-row" for="w11-sel-time">
+                      <span><u>T</u>ime and currency format:</span>
+                      <select id="w11-sel-time" class="w11-select">
+                        <option value="English (United States)">English (United States)</option>
+                        <option value="Indonesian (Indonesia)">Indonesian (Indonesia)</option>
+                        <option value="English (United Kingdom)">English (United Kingdom)</option>
+                      </select>
+                    </label>
+
+                    <label class="w11-form-row" for="w11-sel-kbd">
+                      <span><u>K</u>eyboard or input method:</span>
+                      <select id="w11-sel-kbd" class="w11-select">
+                        <option value="US">US</option>
+                        <option value="United Kingdom">United Kingdom</option>
+                        <option value="US-International">US-International</option>
+                      </select>
+                    </label>
+                  </div>
+
+                  <p class="w11-step1-hint">
+                    Enter your language and other preferences and click "Next" to continue.
+                  </p>
+
+                  <div class="w11-footer w11-footer-step1">
+                    <span class="w11-copyright">&copy; Microsoft Corporation. All rights reserved.</span>
+                    <button type="button" class="w11-aero-btn w11-btn-next" data-action="next">
+                      <u>N</u>ext
+                    </button>
+                  </div>
+                </div>
+
+                <!-- STEP 2: Install Now -->
+                <div class="w11-step" data-step="2" hidden>
+                  <div class="w11-install-now-center">
+                    <div class="w11-brand-lockup w11-brand-lg">
+                      <svg class="w11-win-logo" viewBox="0 0 44 44" fill="#ffffff" aria-hidden="true">
+                        <rect x="2" y="2" width="18.5" height="18.5" />
+                        <rect x="23.5" y="2" width="18.5" height="18.5" />
+                        <rect x="2" y="23.5" width="18.5" height="18.5" />
+                        <rect x="23.5" y="23.5" width="18.5" height="18.5" />
+                      </svg>
+                      <span class="w11-brand-text">Windows</span>
+                    </div>
+
+                    <button type="button" id="w11-btn-install-now" class="w11-install-now-btn">
+                      Install now
+                    </button>
+                  </div>
+
+                  <div class="w11-footer">
+                    <button type="button" id="w11-btn-repair" class="w11-text-link">
+                      Repair your computer
+                    </button>
+                    <button type="button" class="w11-aero-btn" data-action="back">
+                      <u>B</u>ack
+                    </button>
+                  </div>
+                </div>
+
+                <!-- STEP 3: Activate Windows (Product Key) -->
+                <div class="w11-step w11-step-white" data-step="3" hidden>
+                  <div class="w11-white-sheet">
+                    <h3 class="w11-sheet-heading">Activate Windows</h3>
+                    <p class="w11-sheet-sub">
+                      If this is the first time you're installing Windows on this PC (or you're installing a different edition),
+                      you need to enter a valid Windows product key.
+                    </p>
+                    <input
+                      id="w11-key-input"
+                      type="text"
+                      maxlength="29"
+                      placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"
+                      class="w11-key-input"
+                      autocomplete="off"
+                      spellcheck="false"
+                    />
+                    <p class="w11-sheet-note">
+                      Tip simulasi: biarkan kosong lalu tekan <b>I don't have a product key</b> untuk lanjut ke daftar edisi Windows 11 All Pack.
+                    </p>
+                  </div>
+                  <div class="w11-white-footer">
+                    <button type="button" id="w11-btn-skip-key" class="w11-sheet-link">
+                      I don't have a product key
+                    </button>
+                    <div class="w11-footer-btns">
+                      <button type="button" class="w11-aero-btn" data-action="back"><u>B</u>ack</button>
+                      <button type="button" class="w11-aero-btn w11-aero-default" data-action="next"><u>N</u>ext</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- STEP 4: Select OS Edition (Win 11 All Pack: Home, Edu, Pro, etc.) -->
+                <div class="w11-step w11-step-white" data-step="4" hidden>
+                  <div class="w11-white-sheet">
+                    <h3 class="w11-sheet-heading">Select the operating system you want to install</h3>
+                    <div class="w11-table-wrap">
+                      <table class="w11-win-table">
+                        <thead>
+                          <tr>
+                            <th>Operating system</th>
+                            <th>Architecture</th>
+                            <th>Date modified</th>
+                          </tr>
+                        </thead>
+                        <tbody id="w11-edition-body"></tbody>
+                      </table>
+                    </div>
+                    <div class="w11-desc-box">
+                      <b>Description:</b>
+                      <span id="w11-edition-desc">Windows 11 Pro — Workstation edition with BitLocker, Hyper-V, Group Policy, and Remote Desktop.</span>
+                    </div>
+                  </div>
+                  <div class="w11-white-footer">
+                    <span class="w11-status-mini">ISO: Win11_AllPack_24H2_x64.iso</span>
+                    <div class="w11-footer-btns">
+                      <button type="button" class="w11-aero-btn" data-action="back"><u>B</u>ack</button>
+                      <button type="button" class="w11-aero-btn w11-aero-default" data-action="next"><u>N</u>ext</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- STEP 5: License Terms -->
+                <div class="w11-step w11-step-white" data-step="5" hidden>
+                  <div class="w11-white-sheet">
+                    <h3 class="w11-sheet-heading">Applicable notices and license terms</h3>
+                    <div class="w11-eula-box" tabindex="0">
+                      <p><b>MICROSOFT SOFTWARE LICENSE TERMS</b></p>
+                      <p><b>WINDOWS OPERATING SYSTEM (SIMULATED PREVIEW)</b></p>
+                      <p>
+                        IF YOU LIVE IN (OR ARE A BUSINESS WITH YOUR PRINCIPAL PLACE OF BUSINESS IN) THE UNITED STATES,
+                        PLEASE READ THE "BINDING ARBITRATION AND CLASS ACTION WAIVER" SECTION.
+                      </p>
+                      <p>
+                        This interactive component is a visual portfolio simulation built for demonstration purposes.
+                        No real disk formatting, partition modification, or operating system installation occurs on your device.
+                      </p>
+                      <p>
+                        1. Overview. These terms govern the use of the Windows software preview environment shown inside this monitor simulator.
+                        2. Edition Selection. Choosing Home, Education, or Pro customizes the summary screen after completion.
+                        3. Storage Partitioning. Virtual Drive 0 (512 GB NVMe SSD) and Drive 1 (1 TB HDD) reset cleanly whenever you click Restart Setup.
+                      </p>
+                    </div>
+                    <label class="w11-eula-check" id="w11-eula-label">
+                      <input type="checkbox" id="w11-chk-accept" />
+                      <span><u>I</u> accept the Microsoft Software License Terms (simulation)</span>
+                    </label>
+                  </div>
+                  <div class="w11-white-footer">
+                    <span id="w11-eula-warn" class="w11-warn-inline" hidden>Centang persetujuan lisensi terlebih dahulu.</span>
+                    <div class="w11-footer-btns">
+                      <button type="button" class="w11-aero-btn" data-action="back"><u>B</u>ack</button>
+                      <button type="button" id="w11-btn-eula-next" class="w11-aero-btn w11-aero-default"><u>N</u>ext</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- STEP 6: Upgrade vs Custom -->
+                <div class="w11-step w11-step-white" data-step="6" hidden>
+                  <div class="w11-white-sheet">
+                    <h3 class="w11-sheet-heading">Which type of installation do you want?</h3>
+                    <div class="w11-type-list">
+                      <button type="button" class="w11-type-card" data-itype="upgrade">
+                        <span class="w11-type-title">Upgrade: Install Windows and keep files, settings, and applications</span>
+                        <span class="w11-type-desc">
+                          The files, settings, and applications are moved to Windows with this option. This option is only available when a supported version of Windows is already running.
+                        </span>
+                      </button>
+                      <button type="button" class="w11-type-card is-selected" data-itype="custom">
+                        <span class="w11-type-title">Custom: Install Windows only (advanced)</span>
+                        <span class="w11-type-desc">
+                          The files, settings, and applications aren't moved to Windows with this option. If you want to make changes to partitions and drives, start the computer using the installation disc.
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="w11-white-footer">
+                    <button type="button" id="w11-btn-help-type" class="w11-sheet-link">Help me decide</button>
+                    <div class="w11-footer-btns">
+                      <button type="button" class="w11-aero-btn" data-action="back"><u>B</u>ack</button>
+                      <button type="button" class="w11-aero-btn w11-aero-default" data-action="next"><u>N</u>ext</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- STEP 7: Storage & Partition Manager -->
+                <div class="w11-step w11-step-white" data-step="7" hidden>
+                  <div class="w11-white-sheet">
+                    <h3 class="w11-sheet-heading">Where do you want to install Windows?</h3>
+                    <div class="w11-table-wrap w11-disk-table-wrap">
+                      <table class="w11-win-table">
+                        <thead>
+                          <tr>
+                            <th>Name</th>
+                            <th>Total size</th>
+                            <th>Free space</th>
+                            <th>Type</th>
+                          </tr>
+                        </thead>
+                        <tbody id="w11-disk-body"></tbody>
+                      </table>
+                    </div>
+
+                    <div class="w11-disk-actions">
+                      <button type="button" id="w11-disk-refresh" class="w11-disk-tool">
+                        <span aria-hidden="true">&#8635;</span> Refresh
+                      </button>
+                      <button type="button" id="w11-disk-delete" class="w11-disk-tool">
+                        <span aria-hidden="true">&#10006;</span> Delete
+                      </button>
+                      <button type="button" id="w11-disk-format" class="w11-disk-tool">
+                        <span aria-hidden="true">&#9635;</span> Format
+                      </button>
+                      <button type="button" id="w11-disk-new" class="w11-disk-tool">
+                        <span aria-hidden="true">&#10035;</span> New
+                      </button>
+                      <button type="button" id="w11-disk-driver" class="w11-disk-tool">
+                        Load driver
+                      </button>
+                      <button type="button" id="w11-disk-extend" class="w11-disk-tool">
+                        Extend
+                      </button>
+                    </div>
+
+                    <!-- Inline Size Bar for New / Extend -->
+                    <div id="w11-size-bar" class="w11-size-bar" hidden>
+                      <label for="w11-size-input" id="w11-size-label">Size:</label>
+                      <input type="number" id="w11-size-input" min="1000" step="100" class="w11-size-input" />
+                      <span class="w11-size-unit">MB</span>
+                      <button type="button" id="w11-size-apply" class="w11-aero-btn w11-btn-sm">Apply</button>
+                      <button type="button" id="w11-size-cancel" class="w11-aero-btn w11-btn-sm">Cancel</button>
+                    </div>
+
+                    <!-- Validation / Guidance Banner -->
+                    <div id="w11-disk-msg" class="w11-disk-msg" role="status">
+                      <span class="w11-warn-badge" aria-hidden="true">!</span>
+                      <span id="w11-disk-msg-text">
+                        Klik <b>New &rarr; Apply</b> pada Drive 0 Unallocated Space untuk membuat partisi OS otomatis (&ge; 64 GB), lalu tekan <b>Next</b>.
+                      </span>
+                    </div>
+                  </div>
+                  <div class="w11-white-footer">
+                    <span id="w11-disk-selected-note" class="w11-status-mini">NVMe 512 GB &middot; GPT</span>
+                    <div class="w11-footer-btns">
+                      <button type="button" class="w11-aero-btn" data-action="back"><u>B</u>ack</button>
+                      <button type="button" id="w11-btn-disk-next" class="w11-aero-btn w11-aero-default"><u>N</u>ext</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Classic WinPE Modal Overlay (for OK/Cancel popups) -->
+              <div id="w11-modal" class="w11-modal-backdrop" hidden>
+                <div class="w11-modal-box" role="alertdialog" aria-modal="true">
+                  <div class="w11-modal-head">
+                    <span id="w11-modal-title">Windows Setup</span>
+                    <button type="button" id="w11-modal-x" class="w11-wc w11-wc-close" aria-label="Tutup popup">&#215;</button>
+                  </div>
+                  <div class="w11-modal-body">
+                    <span class="w11-modal-ico" aria-hidden="true">i</span>
+                    <p id="w11-modal-text"></p>
+                  </div>
+                  <div class="w11-modal-foot">
+                    <button type="button" id="w11-modal-ok" class="w11-aero-btn w11-aero-default">OK</button>
+                    <button type="button" id="w11-modal-cancel" class="w11-aero-btn">Cancel</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- === SCREEN 2: INSTALLING WINDOWS 11 (EXACT PHOTO 2 STYLE) === -->
+          <div id="w11-screen-install" class="w11-screen w11-screen-install" hidden>
+            <div class="w11-inst-content">
+              <h3 class="w11-inst-title">Installing Windows 11</h3>
+              <p class="w11-inst-sub">Your PC will restart several times. This might take a while.</p>
+
+              <div class="w11-inst-progress-row">
+                <div class="w11-dot-ring" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <span id="w11-inst-pct" class="w11-inst-pct">0% complete</span>
+              </div>
+
+              <button type="button" id="w11-inst-cancel" class="w11-inst-cancel-btn">
+                Cancel
+              </button>
+            </div>
+
+            <div class="w11-inst-bottom-meta">
+              <span id="w11-inst-phase">Copying Windows files...</span>
+              <span id="w11-inst-edition-pill">Windows 11 Pro</span>
+            </div>
+
+            <!-- Cancel confirmation overlay on blue screen -->
+            <div id="w11-inst-confirm" class="w11-modal-backdrop" hidden>
+              <div class="w11-modal-box" role="alertdialog" aria-modal="true">
+                <div class="w11-modal-head">
+                  <span>Windows Setup</span>
+                </div>
+                <div class="w11-modal-body">
+                  <span class="w11-modal-ico" aria-hidden="true">!</span>
+                  <p>Are you sure you want to quit? Any installation progress will be lost.</p>
+                </div>
+                <div class="w11-modal-foot">
+                  <button type="button" id="w11-inst-yes" class="w11-aero-btn w11-aero-default">Yes</button>
+                  <button type="button" id="w11-inst-no" class="w11-aero-btn">No</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- === SCREEN 3: RESTARTING & BOOT LOGO === -->
+          <div id="w11-screen-boot" class="w11-screen w11-screen-boot" hidden>
+            <div id="w11-boot-restart" class="w11-boot-inner">
+              <h3 class="w11-inst-title">Windows needs to restart to continue</h3>
+              <p class="w11-inst-sub">Restarting in <b id="w11-reboot-sec">3</b> seconds...</p>
+              <button type="button" id="w11-btn-reboot-now" class="w11-inst-cancel-btn">Restart now</button>
+            </div>
+            <div id="w11-boot-logo" class="w11-boot-inner w11-boot-dark" hidden>
+              <svg class="w11-boot-win11" viewBox="0 0 64 64" fill="#00a4ef" aria-hidden="true">
+                <rect x="4" y="4" width="26" height="26" />
+                <rect x="34" y="4" width="26" height="26" />
+                <rect x="4" y="34" width="26" height="26" />
+                <rect x="34" y="34" width="26" height="26" />
+              </svg>
+              <div class="w11-dot-ring w11-dot-ring-lg" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <p id="w11-boot-status" class="w11-boot-status">Getting devices ready 0%</p>
+            </div>
+          </div>
+
+          <!-- === SCREEN 4: DONE! WINDOWS 11 DESKTOP === -->
+          <div id="w11-screen-done" class="w11-screen w11-screen-done" hidden>
+            <div class="w11-bloom-petal w11-bp-1" aria-hidden="true"></div>
+            <div class="w11-bloom-petal w11-bp-2" aria-hidden="true"></div>
+            <div class="w11-bloom-petal w11-bp-3" aria-hidden="true"></div>
+
+            <div class="w11-done-card">
+              <div class="w11-done-badge">
+                <span class="w11-done-dot" aria-hidden="true"></span>
+                <span>Installation Complete</span>
+              </div>
+              <h3 class="w11-done-title" id="w11-done-edition">Windows 11 Pro</h3>
+              <p class="w11-done-sub">Sistem berhasil dipasang dan siap digunakan.</p>
+
+              <div class="w11-done-grid">
+                <div>
+                  <span>Language &amp; Keyboard</span>
+                  <b id="w11-done-lang">English (US) &middot; US</b>
+                </div>
+                <div>
+                  <span>Target Storage</span>
+                  <b id="w11-done-disk">Drive 0 Partition 3</b>
+                </div>
+                <div>
+                  <span>Edition Pack</span>
+                  <b>Win 11 All Pack (x64)</b>
+                </div>
+                <div>
+                  <span>Status</span>
+                  <b class="w11-done-ok">Ready &middot; Done</b>
+                </div>
+              </div>
+
+              <div class="w11-done-actions">
+                <button type="button" id="w11-done-restart" class="w11-done-btn-primary">
+                  Ulangi Simulasi
+                </button>
+                <button type="button" id="w11-done-fs" class="w11-done-btn-sec">
+                  Toggle Fullscreen
+                </button>
+              </div>
+            </div>
+
+            <!-- Simulated Windows 11 Taskbar -->
+            <div class="w11-taskbar" aria-hidden="true">
+              <div class="w11-tb-icons">
+                <span class="w11-tb-win">
+                  <svg viewBox="0 0 24 24" class="size-4" fill="#38bdf8">
+                    <rect x="2" y="2" width="9" height="9" />
+                    <rect x="13" y="2" width="9" height="9" />
+                    <rect x="2" y="13" width="9" height="9" />
+                    <rect x="13" y="13" width="9" height="9" />
+                  </svg>
+                </span>
+                <span class="w11-tb-pill"></span>
+                <span class="w11-tb-app w11-tb-explorer"></span>
+                <span class="w11-tb-app w11-tb-term"></span>
+              </div>
+              <div class="w11-tb-clock">
+                <span id="w11-clock-time">12:00</span>
+                <span id="w11-clock-date">25/12/2026</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Physical Monitor Chin (24" desktop / 20" mobile) -->
+        <div class="w11-monitor-chin" aria-hidden="true">
+          <span class="w11-chin-brand">
+            <span class="hidden md:inline">MXCH &middot; 24" IPS DISPLAY</span>
+            <span class="md:hidden">MXCH &middot; 20" HD DISPLAY</span>
+          </span>
+          <span id="w11-power-led" class="w11-power-led"></span>
+        </div>
+      </div>
+
+      <!-- Monitor Metallic Neck & Weighted Base Stand -->
+      <div class="w11-stand-neck" aria-hidden="true"></div>
+      <div class="w11-stand-base" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .w11-ambient-burgundy {
+    position: absolute;
+    left: 20%;
+    top: 22%;
+    width: 48%;
+    height: 56%;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgba(162, 16, 52, 0.24), transparent 68%);
+    filter: blur(52px);
+    pointer-events: none;
+  }
+  .w11-ambient-cyan {
+    position: absolute;
+    right: 12%;
+    bottom: 12%;
+    width: 42%;
+    height: 46%;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.22), transparent 68%);
+    filter: blur(48px);
+    pointer-events: none;
+  }
+
+  /* Monitor Wrap: 24" on desktop, compact 20" feel on mobile */
+  .w11-monitor-wrap {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 900px;
+  }
+
+  .w11-monitor-stage {
+    position: relative;
+    width: 100%;
+    padding: 8px 8px 0;
+    border-radius: 14px;
+    background: linear-gradient(165deg, #272229 0%, #141216 48%, #09080a 100%);
+    border: 1px solid rgba(255, 224, 232, 0.22);
+    box-shadow:
+      0 26px 56px -14px rgba(0, 0, 0, 0.72),
+      0 0 0 1px rgba(255, 255, 255, 0.06),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    box-sizing: border-box;
+  }
+
+  @media (min-width: 768px) {
+    .w11-monitor-stage {
+      padding: 11px 11px 0;
+      border-radius: 16px;
+    }
+  }
+
+  /* True Fullscreen Mode (API & CSS fallback) */
+  .w11-monitor-stage:fullscreen,
+  .w11-monitor-stage.is-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    width: 100vw;
+    height: 100vh;
+    max-width: none;
+    padding: 0;
+    margin: 0;
+    border-radius: 0;
+    border: 0;
+    background: #1b0052;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+  }
+  .w11-monitor-stage:fullscreen .w11-monitor-chin,
+  .w11-monitor-stage.is-fullscreen .w11-monitor-chin {
+    display: none;
+  }
+  .w11-monitor-stage:fullscreen .w11-display-viewport,
+  .w11-monitor-stage.is-fullscreen .w11-display-viewport {
+    flex: 1;
+    aspect-ratio: auto;
+    min-height: 100vh;
+    border-radius: 0;
+  }
+  .w11-monitor-stage:fullscreen .w11-panel-glare,
+  .w11-monitor-stage.is-fullscreen .w11-panel-glare {
+    display: none;
+  }
+
+  .w11-fs-exit {
+    display: none;
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 10005;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(15, 10, 20, 0.72);
+    color: #fff;
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 11px;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+  }
+  .w11-fs-exit:hover { background: rgba(128, 0, 32, 0.85); }
+  .w11-monitor-stage:fullscreen .w11-fs-exit,
+  .w11-monitor-stage.is-fullscreen .w11-fs-exit {
+    display: inline-flex;
+  }
+
+  /* Monitor Chin & Stand */
+  .w11-monitor-chin {
+    position: relative;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 12px;
+  }
+  .w11-chin-brand {
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 8.5px;
+    letter-spacing: 0.24em;
+    color: rgba(244, 224, 232, 0.56);
+  }
+  .w11-power-led {
+    position: absolute;
+    right: 14px;
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: #38bdf8;
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.9);
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+  }
+  .w11-power-led.is-busy {
+    background: #fbbf24;
+    box-shadow: 0 0 8px rgba(251, 191, 36, 0.95);
+    animation: w11Pulse 1s ease-in-out infinite;
+  }
+  .w11-power-led.is-done {
+    background: #34d399;
+    box-shadow: 0 0 8px rgba(52, 211, 153, 0.95);
+  }
+
+  .w11-stand-neck {
+    width: 64px;
+    height: 36px;
+    background: linear-gradient(90deg, #1b171d 0%, #4b434f 35%, #2e2930 70%, #161318 100%);
+    box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.65);
+  }
+  .w11-stand-base {
+    width: 190px;
+    height: 11px;
+    border-radius: 6px 6px 3px 3px;
+    background: linear-gradient(180deg, #524a56 0%, #2b252d 55%, #161217 100%);
+    border-top: 1px solid rgba(255, 224, 232, 0.25);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.6);
+  }
+  @media (min-width: 768px) {
+    .w11-monitor-chin { height: 28px; }
+    .w11-stand-neck { width: 88px; height: 48px; }
+    .w11-stand-base { width: 256px; height: 13px; }
+  }
+
+  /* Display Screen Viewport */
+  .w11-display-viewport {
+    position: relative;
+    width: 100%;
+    min-height: 390px;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #1b0052;
+    font-family: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.85);
+  }
+  @media (min-width: 768px) {
+    .w11-display-viewport {
+      aspect-ratio: 16 / 9;
+      min-height: 0;
+    }
+  }
+
+  .w11-panel-glare {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    pointer-events: none;
+    background: linear-gradient(
+      118deg,
+      rgba(255, 255, 255, 0.05) 0%,
+      rgba(255, 255, 255, 0.015) 28%,
+      transparent 38%,
+      transparent 100%
+    );
+  }
+
+  .w11-screen {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .w11-screen[hidden] { display: none; }
+
+  /* ========================================================
+     SCREEN 1 — WINPE SETUP (PHOTO 1 EXACT VIBE)
+     ======================================================== */
+  .w11-screen-winpe {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    background:
+      radial-gradient(circle at 50% 42%, #240066 0%, #1b0052 55%, #12003a 100%);
+  }
+
+  .w11-aero-window {
+    position: relative;
+    width: min(94%, 640px);
+    height: min(92%, 400px);
+    min-height: 336px;
+    display: flex;
+    flex-direction: column;
+    border-radius: 5px;
+    overflow: hidden;
+    border: 1.5px solid #cbd9e8;
+    background: linear-gradient(180deg, #b8cde2 0%, #8fa9c4 36px, #6e88a6 100%);
+    box-shadow:
+      0 18px 46px rgba(0, 0, 0, 0.65),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+  @media (min-width: 768px) {
+    .w11-aero-window {
+      width: min(74%, 680px);
+      height: min(76%, 410px);
+    }
+  }
+  .w11-monitor-stage:fullscreen .w11-aero-window,
+  .w11-monitor-stage.is-fullscreen .w11-aero-window {
+    width: min(88vw, 720px);
+    height: min(76vh, 460px);
+  }
+
+  .w11-titlebar {
+    height: 27px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px 0 6px;
+    background: linear-gradient(180deg, #dce8f5 0%, #b7cde3 55%, #9cb5ce 100%);
+    border-bottom: 1px solid #6c839e;
+    color: #0b1622;
+    font-size: 11px;
+  }
+  .w11-title-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .w11-tb-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 19px;
+    height: 19px;
+    border-radius: 9999px;
+    border: 1px solid #1d4e89;
+    background: linear-gradient(180deg, #64b5f6 0%, #1976d2 100%);
+    color: #fff;
+    font-size: 11px;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  }
+  .w11-tb-back[hidden] { display: none; }
+  .w11-tb-back:hover { filter: brightness(1.1); }
+  .w11-setup-icon { width: 15px; height: 15px; flex-shrink: 0; }
+  .w11-title-text { font-weight: 500; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65); }
+
+  .w11-win-controls {
+    display: flex;
+    align-items: center;
+    gap: 1px;
+  }
+  .w11-wc {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 17px;
+    border-radius: 2px;
+    border: 1px solid rgba(25, 45, 70, 0.4);
+    background: linear-gradient(180deg, #e5eef7 0%, #c1d1e3 100%);
+    color: #4f5e70;
+    font-size: 11px;
+    line-height: 1;
+  }
+  .w11-wc-close {
+    width: 34px;
+    border-color: #6b241d;
+    background: linear-gradient(180deg, #e49186 0%, #c4574a 52%, #ab3d30 100%);
+    color: #fff;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .w11-wc-close:hover { filter: brightness(1.1); }
+
+  /* Inner body */
+  .w11-winpe-body {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    margin: 0 4px 4px;
+    border: 1px solid #3c5470;
+    background: #1a004f;
+    overflow: hidden;
+  }
+
+  .w11-step {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 16px 20px 14px;
+    color: #ffffff;
+    box-sizing: border-box;
+    background:
+      linear-gradient(120deg, rgba(255, 255, 255, 0.04) 0%, transparent 18%, transparent 82%, rgba(255, 255, 255, 0.03) 100%),
+      radial-gradient(ellipse at 50% 25%, #230068 0%, #19004e 70%, #12003a 100%);
+  }
+  .w11-step[hidden] { display: none; }
+  .w11-step-white {
+    padding: 0;
+    background: #ffffff;
+    color: #111111;
+  }
+
+  /* Step 1 Exact Photo 1 Styling */
+  .w11-brand-lockup {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 14px 0 22px;
+  }
+  .w11-brand-lg { margin: 0 0 26px; }
+  .w11-win-logo { width: 32px; height: 32px; }
+  .w11-brand-text {
+    font-size: 28px;
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    color: #ffffff;
+  }
+  @media (min-width: 768px) {
+    .w11-brand-lockup { margin: 18px 0 28px; }
+    .w11-win-logo { width: 38px; height: 38px; }
+    .w11-brand-text { font-size: 32px; }
+  }
+
+  .w11-lang-form {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+  }
+  .w11-form-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4px;
+    align-items: center;
+    font-size: 11px;
+    color: #f4f4f8;
+  }
+  @media (min-width: 540px) {
+    .w11-form-row {
+      grid-template-columns: 162px 1fr;
+      gap: 10px;
+    }
+    .w11-form-row > span { text-align: right; }
+  }
+
+  .w11-select {
+    height: 24px;
+    padding: 0 6px;
+    border-radius: 1px;
+    border: 1px solid #596b80;
+    background: #ffffff;
+    color: #111827;
+    font-size: 11px;
+    outline: none;
+    cursor: pointer;
+  }
+  .w11-select.is-primary-focus,
+  .w11-select:focus {
+    background: #0078d7;
+    color: #ffffff;
+    border-color: #7cc5ff;
+  }
+  .w11-select option {
+    background: #ffffff;
+    color: #111827;
+  }
+
+  .w11-step1-hint {
+    margin: auto 0 10px;
+    text-align: center;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.92);
+  }
+
+  .w11-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 8px;
+  }
+  .w11-copyright {
+    font-size: 9.5px;
+    color: rgba(255, 255, 255, 0.78);
+  }
+
+  /* Classic Aero Silver Button */
+  .w11-aero-btn {
+    min-width: 74px;
+    height: 23px;
+    padding: 0 14px;
+    border-radius: 2px;
+    border: 1px solid #707070;
+    background: linear-gradient(180deg, #f2f2f2 0%, #ebebeb 48%, #dddddd 51%, #cfcfcf 100%);
+    color: #000000;
+    font-size: 11px;
+    font-weight: 400;
+    cursor: pointer;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75);
+  }
+  .w11-aero-btn:hover:not(:disabled) {
+    border-color: #3c7fb1;
+    background: linear-gradient(180deg, #eaf6fd 0%, #d9f0fc 48%, #bee6fd 51%, #a7d9f5 100%);
+  }
+  .w11-aero-btn:active:not(:disabled) {
+    background: linear-gradient(180deg, #e5f4fc 0%, #c4e5f6 50%, #98d1ef 100%);
+  }
+  .w11-aero-btn:disabled {
+    opacity: 0.52;
+    cursor: not-allowed;
+  }
+  .w11-aero-default {
+    border-color: #3c7fb1;
+    box-shadow: inset 0 0 0 1px #6cc2f5;
+  }
+  .w11-btn-sm {
+    min-width: 58px;
+    height: 21px;
+    padding: 0 10px;
+    font-size: 10.5px;
+  }
+
+  /* Step 2: Install Now */
+  .w11-install-now-center {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .w11-install-now-btn {
+    padding: 9px 28px;
+    border-radius: 2px;
+    border: 1px solid #9bd1f9;
+    background: linear-gradient(180deg, #e8f3fb 0%, #c9e1f6 50%, #a9cee9 100%);
+    color: #0b2442;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 #fff;
+  }
+  .w11-install-now-btn:hover {
+    filter: brightness(1.06);
+  }
+  .w11-text-link {
+    border: 0;
+    background: transparent;
+    color: #e0f2fe;
+    font-size: 11px;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 0;
+  }
+
+  /* White Sheets (Steps 3 - 7) */
+  .w11-white-sheet {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 18px 10px;
+    overflow-y: auto;
+  }
+  .w11-sheet-heading {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 400;
+    color: #003399;
+  }
+  .w11-sheet-sub {
+    margin: 0 0 14px;
+    font-size: 11px;
+    line-height: 1.45;
+    color: #333;
+  }
+  .w11-key-input {
+    max-width: 300px;
+    height: 26px;
+    padding: 0 8px;
+    border: 1px solid #8a8a8a;
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: #111;
+    background: #fff;
+  }
+  .w11-sheet-note {
+    margin: 12px 0 0;
+    font-size: 10px;
+    color: #555;
+  }
+
+  .w11-white-footer {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 16px;
+    background: #f0f0f0;
+    border-top: 1px solid #dfdfdf;
+  }
+  .w11-footer-btns {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .w11-sheet-link {
+    border: 0;
+    background: transparent;
+    color: #0066cc;
+    font-size: 11px;
+    cursor: pointer;
+    padding: 0;
+    text-decoration: underline;
+  }
+  .w11-status-mini {
+    font-size: 9.5px;
+    color: #555;
+    font-family: ui-monospace, SFMono-Regular, monospace;
+  }
+  .w11-warn-inline {
+    font-size: 10px;
+    color: #b91c1c;
+    font-weight: 600;
+  }
+
+  /* Tables (Editions & Storage) */
+  .w11-table-wrap {
+    flex: 1;
+    min-height: 120px;
+    max-height: 196px;
+    border: 1px solid #8f9db2;
+    background: #ffffff;
+    overflow: auto;
+  }
+  .w11-disk-table-wrap {
+    max-height: 146px;
+  }
+  .w11-win-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10.5px;
+    min-width: 390px;
+  }
+  .w11-win-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    text-align: left;
+    font-weight: 400;
+    padding: 4px 8px;
+    color: #334155;
+    background: linear-gradient(180deg, #ffffff 0%, #edf2f7 100%);
+    border-bottom: 1px solid #c5cfd9;
+    border-right: 1px solid #e2e8f0;
+    white-space: nowrap;
+  }
+  :global(.w11-row) {
+    cursor: pointer;
+    color: #111827;
+  }
+  :global(.w11-row td) {
+    padding: 4px 8px;
+    border-bottom: 1px solid #f1f5f9;
+    white-space: nowrap;
+  }
+  :global(.w11-row:hover) {
+    background: #eef6ff;
+  }
+  :global(.w11-row.is-selected) {
+    background: #0078d7;
+    color: #ffffff;
+  }
+  :global(.w11-row.is-selected td) {
+    border-bottom-color: #0066cc;
+  }
+  .w11-desc-box {
+    margin-top: 7px;
+    font-size: 10px;
+    color: #333;
+    line-height: 1.35;
+  }
+
+  /* EULA */
+  .w11-eula-box {
+    flex: 1;
+    min-height: 120px;
+    max-height: 185px;
+    padding: 8px 10px;
+    border: 1px solid #8a8a8a;
+    background: #fff;
+    overflow-y: auto;
+    font-size: 10px;
+    line-height: 1.45;
+    color: #222;
+  }
+  .w11-eula-box p { margin: 0 0 6px; }
+  .w11-eula-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    font-size: 11px;
+    cursor: pointer;
+    color: #111;
+  }
+  .w11-eula-check.is-shake {
+    animation: w11Shake 0.35s ease;
+    color: #b91c1c;
+  }
+
+  /* Upgrade vs Custom */
+  .w11-type-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .w11-type-card {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    text-align: left;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    cursor: pointer;
+  }
+  .w11-type-card:hover { border-color: #0078d7; background: #eff6ff; }
+  .w11-type-card.is-selected {
+    border-color: #0078d7;
+    background: #e5f1fc;
+    box-shadow: inset 0 0 0 1px #0078d7;
+  }
+  .w11-type-title {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #003399;
+  }
+  .w11-type-desc {
+    font-size: 10px;
+    line-height: 1.38;
+    color: #334155;
+  }
+
+  /* Storage Action Tools */
+  .w11-disk-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    padding: 7px 0 4px;
+  }
+  .w11-disk-tool {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    border: 0;
+    background: transparent;
+    color: #004b9b;
+    font-size: 10.5px;
+    padding: 2px 4px;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+  .w11-disk-tool:hover:not(:disabled) {
+    background: #e5f1fc;
+    text-decoration: underline;
+  }
+  .w11-disk-tool:disabled {
+    color: #9ca3af;
+    cursor: not-allowed;
+  }
+
+  .w11-size-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px 8px;
+    margin-top: 2px;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    font-size: 10.5px;
+  }
+  .w11-size-bar[hidden] { display: none; }
+  .w11-size-input {
+    width: 96px;
+    height: 21px;
+    padding: 0 5px;
+    border: 1px solid #64748b;
+    background: #fff;
+    color: #111;
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 10.5px;
+  }
+  .w11-size-unit { font-weight: 600; color: #334155; }
+
+  .w11-disk-msg {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin-top: 6px;
+    font-size: 10px;
+    line-height: 1.35;
+    color: #334155;
+  }
+  .w11-disk-msg.is-error { color: #b91c1c; }
+  .w11-warn-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background: #f59e0b;
+    color: #111;
+    font-weight: 800;
+    font-size: 9px;
+  }
+  .w11-disk-msg.is-error .w11-warn-badge {
+    background: #dc2626;
+    color: #fff;
+  }
+
+  /* Classic Modal Overlay */
+  .w11-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    background: rgba(0, 0, 0, 0.36);
+  }
+  .w11-modal-backdrop[hidden] { display: none; }
+  .w11-modal-box {
+    width: min(92%, 340px);
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid #6b8096;
+    background: #f0f0f0;
+    color: #111;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  }
+  .w11-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3px 4px 3px 8px;
+    background: linear-gradient(180deg, #dce8f5 0%, #b5cbe2 100%);
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .w11-modal-body {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px 12px;
+    background: #ffffff;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .w11-modal-body p { margin: 0; }
+  .w11-modal-ico {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background: #0078d7;
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+  }
+  .w11-modal-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 8px 10px;
+    border-top: 1px solid #dcdcdc;
+    background: #f0f0f0;
+  }
+
+  /* ========================================================
+     SCREEN 2 — INSTALLING WINDOWS 11 (EXACT PHOTO 2)
+     ======================================================== */
+  .w11-screen-install {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background:
+      radial-gradient(ellipse at 65% 45%, #0077d6 0%, #0066bf 52%, #00509e 100%);
+    color: #ffffff;
+    padding: 24px 10%;
+    box-sizing: border-box;
+  }
+  .w11-inst-content {
+    max-width: 540px;
+  }
+  .w11-inst-title {
+    margin: 0 0 10px;
+    font-size: clamp(24px, 4.2vw, 44px);
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+    color: #ffffff;
+  }
+  .w11-inst-sub {
+    margin: 0 0 22px;
+    font-size: clamp(12px, 1.4vw, 15px);
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.92);
+  }
+  .w11-inst-progress-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .w11-inst-pct {
+    font-size: clamp(13px, 1.5vw, 16px);
+    font-weight: 300;
+    color: #ffffff;
+  }
+  .w11-inst-cancel-btn {
+    min-width: 98px;
+    height: 29px;
+    padding: 0 20px;
+    border-radius: 1px;
+    border: 1px solid #d4d4d8;
+    background: linear-gradient(180deg, #f8fafc 0%, #e5e7eb 100%);
+    color: #111827;
+    font-size: 12px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  }
+  .w11-inst-cancel-btn:hover {
+    background: linear-gradient(180deg, #ffffff 0%, #dbeafe 100%);
+    border-color: #93c5fd;
+  }
+  .w11-inst-bottom-meta {
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.72);
+    font-family: ui-monospace, SFMono-Regular, monospace;
+  }
+
+  /* Classic Windows Dotted Ring Spinner */
+  .w11-dot-ring {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+  .w11-dot-ring-lg {
+    width: 34px;
+    height: 34px;
+  }
+  .w11-dot-ring span {
+    position: absolute;
+    inset: 0;
+    animation: w11Orbit 2.1s cubic-bezier(0.38, 0.08, 0.62, 0.92) infinite;
+  }
+  .w11-dot-ring span::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 3.5px;
+    height: 3.5px;
+    border-radius: 9999px;
+    background: #ffffff;
+  }
+  .w11-dot-ring-lg span::after {
+    width: 5px;
+    height: 5px;
+  }
+  .w11-dot-ring span:nth-child(2) { animation-delay: 0.14s; }
+  .w11-dot-ring span:nth-child(3) { animation-delay: 0.28s; }
+  .w11-dot-ring span:nth-child(4) { animation-delay: 0.42s; }
+  .w11-dot-ring span:nth-child(5) { animation-delay: 0.56s; }
+  .w11-dot-ring span:nth-child(6) { animation-delay: 0.7s; }
+
+  @keyframes w11Orbit {
+    0% { transform: rotate(0deg); opacity: 1; }
+    65% { transform: rotate(360deg); opacity: 1; }
+    85% { opacity: 0.2; }
+    100% { transform: rotate(360deg); opacity: 0; }
+  }
+
+  /* ========================================================
+     SCREEN 3 — RESTART & BOOT LOGO
+     ======================================================== */
+  .w11-screen-boot {
+    background: #0067c0;
+  }
+  .w11-boot-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: 24px 10%;
+    box-sizing: border-box;
+    color: #fff;
+  }
+  .w11-boot-inner[hidden] { display: none; }
+  .w11-boot-dark {
+    align-items: center;
+    gap: 24px;
+    background: #000000;
+  }
+  .w11-boot-win11 {
+    width: 60px;
+    height: 60px;
+    filter: drop-shadow(0 0 24px rgba(0, 164, 239, 0.35));
+  }
+  .w11-boot-status {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  /* ========================================================
+     SCREEN 4 — DONE! WINDOWS 11 BLOOM DESKTOP
+     ======================================================== */
+  .w11-screen-done {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 18px 54px;
+    background: linear-gradient(155deg, #071936 0%, #0b2c63 52%, #071226 100%);
+    overflow: hidden;
+  }
+  .w11-bloom-petal {
+    position: absolute;
+    border-radius: 50% 50% 45% 45%;
+    filter: blur(18px);
+    opacity: 0.72;
+    pointer-events: none;
+  }
+  .w11-bp-1 {
+    width: 46%;
+    height: 70%;
+    left: 27%;
+    bottom: -10%;
+    background: radial-gradient(circle at 50% 30%, #60a5fa 0%, #2563eb 52%, #1d4ed8 100%);
+  }
+  .w11-bp-2 {
+    width: 38%;
+    height: 62%;
+    left: 14%;
+    bottom: -18%;
+    transform: rotate(-28deg);
+    background: radial-gradient(circle, #38bdf8 0%, #0284c7 65%, transparent 100%);
+  }
+  .w11-bp-3 {
+    width: 38%;
+    height: 62%;
+    right: 14%;
+    bottom: -18%;
+    transform: rotate(28deg);
+    background: radial-gradient(circle, #818cf8 0%, #4f46e5 65%, transparent 100%);
+  }
+
+  .w11-done-card {
+    position: relative;
+    z-index: 4;
+    width: min(92%, 440px);
+    padding: 18px 20px;
+    border-radius: 14px;
+    background: rgba(15, 23, 42, 0.56);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+    color: #fff;
+    text-align: center;
+  }
+  .w11-done-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    background: rgba(16, 185, 129, 0.2);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 10px;
+    color: #6ee7b7;
+  }
+  .w11-done-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: #34d399;
+    box-shadow: 0 0 8px #34d399;
+  }
+  .w11-done-title {
+    margin: 8px 0 2px;
+    font-size: 21px;
+    font-weight: 600;
+    color: #ffffff;
+  }
+  .w11-done-sub {
+    margin: 0 0 12px;
+    font-size: 11px;
+    color: rgba(226, 232, 240, 0.85);
+  }
+  .w11-done-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    text-align: left;
+    margin-bottom: 14px;
+  }
+  .w11-done-grid > div {
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .w11-done-grid span {
+    display: block;
+    font-size: 8.5px;
+    color: rgba(203, 213, 225, 0.8);
+  }
+  .w11-done-grid b {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #f8fafc;
+    margin-top: 1px;
+  }
+  .w11-done-ok { color: #6ee7b7 !important; }
+  .w11-done-actions {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+  }
+  .w11-done-btn-primary,
+  .w11-done-btn-sec {
+    padding: 6px 14px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+  }
+  .w11-done-btn-primary {
+    background: #0078d4;
+    border-color: #60a5fa;
+    color: #fff;
+  }
+  .w11-done-btn-primary:hover { background: #1084df; }
+  .w11-done-btn-sec {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+  }
+  .w11-done-btn-sec:hover { background: rgba(255, 255, 255, 0.22); }
+
+  /* Simulated Win11 Taskbar */
+  .w11-taskbar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 36px;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(15, 23, 42, 0.58);
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(18px);
+  }
+  .w11-tb-icons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .w11-tb-win { display: inline-flex; align-items: center; }
+  .w11-tb-pill {
+    width: 68px;
+    height: 18px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  .w11-tb-app {
+    width: 16px;
+    height: 14px;
+    border-radius: 3px;
+  }
+  .w11-tb-explorer { background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%); }
+  .w11-tb-term { background: #1e293b; border: 1px solid #64748b; }
+  .w11-tb-clock {
+    position: absolute;
+    right: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    font-size: 8.5px;
+    line-height: 1.15;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  @keyframes w11Pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.28; }
+  }
+  @keyframes w11Shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .w11-dot-ring span,
+    .w11-power-led.is-busy {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  interface EditionDef {
+    id: string;
+    name: string;
+    arch: string;
+    date: string;
+    desc: string;
+  }
+
+  type PartType = 'Unallocated' | 'System' | 'MSR (Reserved)' | 'Primary';
+
+  interface StoragePart {
+    id: string;
+    drive: number;
+    label: string;
+    totalMB: number;
+    freeMB: number;
+    type: PartType;
+  }
+
+  const EDITIONS: EditionDef[] = [
+    {
+      id: 'home',
+      name: 'Windows 11 Home',
+      arch: 'x64',
+      date: '10/2026',
+      desc: 'Edisi standar untuk penggunaan harian, gaming, dan hiburan pribadi.',
+    },
+    {
+      id: 'home-n',
+      name: 'Windows 11 Home N',
+      arch: 'x64',
+      date: '10/2026',
+      desc: 'Windows 11 Home tanpa komponen aplikasi media bawaan tertentu.',
+    },
+    {
+      id: 'home-sl',
+      name: 'Windows 11 Home Single Language',
+      arch: 'x64',
+      date: '10/2026',
+      desc: 'Edisi OEM ringan dengan satu bahasa tampilan sistem.',
+    },
+    {
+      id: 'edu',
+      name: 'Windows 11 Education',
+      arch: 'x64',
+      date: '10/2026',
+      desc: 'Edisi khusus pelajar, kampus, dan SMK/institusi pendidikan dengan fitur keamanan kelas enterprise.',
+    },
+    {
+      id: 'pro',
+      name: 'Windows 11 Pro',
+      arch: 'x64',
+      date: '10/2026',
+      desc: 'Edisi profesional dengan BitLocker, Hyper-V, Group Policy, Windows Sandbox, dan Remote Desktop.',
+    },
+    {
+      id: 'pro-edu',
+      name: 'Windows 11 Pro Education',
+      arch: 'x64',
+      date: '10/2026',
+      desc: 'Kombinasi fitur Windows 11 Pro dengan optimasi perangkat sekolah & laboratorium komputer.',
+    },
+    {
+      id: 'pro-ws',
+      name: 'Windows 11 Pro for Workstations',
+      arch: 'x64',
+      date: '10/2026',
+      desc: 'Edisi performa tinggi dengan dukungan ReFS, NVMe cepat, dan beban kerja berat.',
+    },
+  ];
+
+  const MIN_OS_MB = 65536; // 64 GB minimum Windows 11
+
+  const initialParts = (): StoragePart[] => [
+    { id: 'd0-unalloc', drive: 0, label: 'Unallocated Space', totalMB: 488346, freeMB: 488346, type: 'Unallocated' },
+    { id: 'd1-p1', drive: 1, label: 'Partition 1: DATA', totalMB: 953856, freeMB: 627098, type: 'Primary' },
+  ];
+
+  let step = 1;
+  let selectedEditionId = 'pro';
+  let installType: 'upgrade' | 'custom' = 'custom';
+  let parts: StoragePart[] = initialParts();
+  let selectedPartId = 'd0-unalloc';
+  let partSeq = 1;
+  let sizeMode: 'new' | 'extend' | null = null;
+  let installTimer: number | null = null;
+  let bootTimers: number[] = [];
+  let isFallbackFs = false;
+
+  // DOM References
+  const monitorStage = document.getElementById('w11-monitor-stage');
+  const powerLed = document.getElementById('w11-power-led');
+  const btnRestart = document.getElementById('w11-btn-restart');
+  const btnFullscreen = document.getElementById('w11-btn-fullscreen');
+  const btnFsExit = document.getElementById('w11-fs-exit');
+
+  const scrWinpe = document.getElementById('w11-screen-winpe');
+  const scrInstall = document.getElementById('w11-screen-install');
+  const scrBoot = document.getElementById('w11-screen-boot');
+  const scrDone = document.getElementById('w11-screen-done');
+
+  const tbBack = document.getElementById('w11-tb-back');
+  const wcClose = document.getElementById('w11-wc-close');
+  const selLang = document.getElementById('w11-sel-lang') as HTMLSelectElement | null;
+  const selTime = document.getElementById('w11-sel-time') as HTMLSelectElement | null;
+  const selKbd = document.getElementById('w11-sel-kbd') as HTMLSelectElement | null;
+
+  const btnInstallNow = document.getElementById('w11-btn-install-now');
+  const btnRepair = document.getElementById('w11-btn-repair');
+  const keyInput = document.getElementById('w11-key-input') as HTMLInputElement | null;
+  const btnSkipKey = document.getElementById('w11-btn-skip-key');
+
+  const editionBody = document.getElementById('w11-edition-body');
+  const editionDesc = document.getElementById('w11-edition-desc');
+  const chkAccept = document.getElementById('w11-chk-accept') as HTMLInputElement | null;
+  const eulaLabel = document.getElementById('w11-eula-label');
+  const eulaWarn = document.getElementById('w11-eula-warn');
+  const btnEulaNext = document.getElementById('w11-btn-eula-next');
+  const btnHelpType = document.getElementById('w11-btn-help-type');
+
+  const diskBody = document.getElementById('w11-disk-body');
+  const btnDiskRefresh = document.getElementById('w11-disk-refresh') as HTMLButtonElement | null;
+  const btnDiskDelete = document.getElementById('w11-disk-delete') as HTMLButtonElement | null;
+  const btnDiskFormat = document.getElementById('w11-disk-format') as HTMLButtonElement | null;
+  const btnDiskNew = document.getElementById('w11-disk-new') as HTMLButtonElement | null;
+  const btnDiskDriver = document.getElementById('w11-disk-driver') as HTMLButtonElement | null;
+  const btnDiskExtend = document.getElementById('w11-disk-extend') as HTMLButtonElement | null;
+  const btnDiskNext = document.getElementById('w11-btn-disk-next') as HTMLButtonElement | null;
+
+  const sizeBar = document.getElementById('w11-size-bar');
+  const sizeLabel = document.getElementById('w11-size-label');
+  const sizeInput = document.getElementById('w11-size-input') as HTMLInputElement | null;
+  const sizeApply = document.getElementById('w11-size-apply');
+  const sizeCancel = document.getElementById('w11-size-cancel');
+  const diskMsg = document.getElementById('w11-disk-msg');
+  const diskMsgText = document.getElementById('w11-disk-msg-text');
+  const diskSelectedNote = document.getElementById('w11-disk-selected-note');
+
+  const modal = document.getElementById('w11-modal');
+  const modalTitle = document.getElementById('w11-modal-title');
+  const modalText = document.getElementById('w11-modal-text');
+  const modalOk = document.getElementById('w11-modal-ok');
+  const modalCancel = document.getElementById('w11-modal-cancel');
+  const modalX = document.getElementById('w11-modal-x');
+
+  const instPct = document.getElementById('w11-inst-pct');
+  const instPhase = document.getElementById('w11-inst-phase');
+  const instEditionPill = document.getElementById('w11-inst-edition-pill');
+  const instCancel = document.getElementById('w11-inst-cancel');
+  const instConfirm = document.getElementById('w11-inst-confirm');
+  const instYes = document.getElementById('w11-inst-yes');
+  const instNo = document.getElementById('w11-inst-no');
+
+  const bootRestart = document.getElementById('w11-boot-restart');
+  const bootLogo = document.getElementById('w11-boot-logo');
+  const rebootSec = document.getElementById('w11-reboot-sec');
+  const btnRebootNow = document.getElementById('w11-btn-reboot-now');
+  const bootStatus = document.getElementById('w11-boot-status');
+
+  const doneEdition = document.getElementById('w11-done-edition');
+  const doneLang = document.getElementById('w11-done-lang');
+  const doneDisk = document.getElementById('w11-done-disk');
+  const doneRestart = document.getElementById('w11-done-restart');
+  const doneFs = document.getElementById('w11-done-fs');
+  const clockTime = document.getElementById('w11-clock-time');
+  const clockDate = document.getElementById('w11-clock-date');
+
+  // Helpers
+  const fmtSize = (mb: number): string => {
+    if (mb < 1024) return `${mb.toFixed(0)} MB`;
+    return `${(mb / 1024).toFixed(1)} GB`;
+  };
+
+  const clearTimers = () => {
+    if (installTimer !== null) {
+      window.clearTimeout(installTimer);
+      installTimer = null;
+    }
+    bootTimers.forEach((id) => window.clearTimeout(id));
+    bootTimers = [];
+  };
+
+  let modalCallback: (() => void) | null = null;
+  const openModal = (title: string, msg: string, showCancel: boolean, onOk?: () => void) => {
+    if (!modal || !modalTitle || !modalText || !modalCancel) return;
+    modalTitle.textContent = title;
+    modalText.textContent = msg;
+    modalCancel.style.display = showCancel ? 'inline-block' : 'none';
+    modalCallback = onOk ?? null;
+    modal.hidden = false;
+  };
+  const closeModal = () => {
+    if (modal) modal.hidden = true;
+    modalCallback = null;
+  };
+  modalOk?.addEventListener('click', () => {
+    const fn = modalCallback;
+    closeModal();
+    if (fn) fn();
+  });
+  modalCancel?.addEventListener('click', closeModal);
+  modalX?.addEventListener('click', closeModal);
+
+  const showScreen = (name: 'winpe' | 'install' | 'boot' | 'done') => {
+    if (scrWinpe) scrWinpe.hidden = name !== 'winpe';
+    if (scrInstall) scrInstall.hidden = name !== 'install';
+    if (scrBoot) scrBoot.hidden = name !== 'boot';
+    if (scrDone) scrDone.hidden = name !== 'done';
+
+    powerLed?.classList.remove('is-busy', 'is-done');
+    if (name === 'install' || name === 'boot') powerLed?.classList.add('is-busy');
+    if (name === 'done') powerLed?.classList.add('is-done');
+  };
+
+  const goStep = (next: number) => {
+    step = Math.max(1, Math.min(7, next));
+    showScreen('winpe');
+    document.querySelectorAll<HTMLElement>('.w11-step').forEach((el) => {
+      el.hidden = Number(el.dataset.step) !== step;
+    });
+    if (tbBack) tbBack.hidden = step === 1;
+    hideSizeBar();
+    if (step === 4) renderEditions();
+    if (step === 7) renderDisks();
+  };
+
+  // Focus aesthetic on Step 1 dropdowns
+  [selLang, selTime, selKbd].forEach((sel) => {
+    sel?.addEventListener('focus', () => {
+      [selLang, selTime, selKbd].forEach((s) => s?.classList.remove('is-primary-focus'));
+      sel.classList.add('is-primary-focus');
+    });
+  });
+
+  // Back / Next generic controls
+  document.querySelectorAll<HTMLButtonElement>('[data-action="back"]').forEach((b) => {
+    b.addEventListener('click', () => goStep(step - 1));
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-action="next"]').forEach((b) => {
+    b.addEventListener('click', () => {
+      if (step === 3 && keyInput && keyInput.value.trim().length > 0 && keyInput.value.trim().length < 10) {
+        openModal('Windows Setup', 'The product key format is incomplete. Click "I don\'t have a product key" to continue without a key.', false);
+        return;
+      }
+      if (step === 6 && installType === 'upgrade') {
+        openModal(
+          'Compatibility Report',
+          'The upgrade option isn\'t available when you start your computer using Windows installation media. Select Custom to continue installing.',
+          false,
+          () => setInstallType('custom'),
+        );
+        return;
+      }
+      goStep(step + 1);
+    });
+  });
+  tbBack?.addEventListener('click', () => goStep(step - 1));
+
+  wcClose?.addEventListener('click', () => {
+    openModal(
+      'Windows Setup',
+      'Are you sure you want to quit? Setup will return to the first screen.',
+      true,
+      () => resetSimulation(),
+    );
+  });
+
+  // Step 2
+  btnInstallNow?.addEventListener('click', () => goStep(3));
+  btnRepair?.addEventListener('click', () => {
+    openModal('Recovery Environment', 'Simulasi ini fokus pada instalasi bersih (Clean Install). Tekan OK lalu klik "Install now" untuk melanjutkan.', false);
+  });
+
+  // Step 3
+  btnSkipKey?.addEventListener('click', () => goStep(4));
+
+  // Step 4: Editions
+  const renderEditions = () => {
+    if (!editionBody) return;
+    editionBody.textContent = '';
+    EDITIONS.forEach((ed) => {
+      const tr = document.createElement('tr');
+      tr.className = `w11-row${ed.id === selectedEditionId ? ' is-selected' : ''}`;
+      const td1 = document.createElement('td');
+      td1.textContent = ed.name;
+      const td2 = document.createElement('td');
+      td2.textContent = ed.arch;
+      const td3 = document.createElement('td');
+      td3.textContent = ed.date;
+      tr.append(td1, td2, td3);
+      tr.addEventListener('click', () => {
+        selectedEditionId = ed.id;
+        renderEditions();
+      });
+      editionBody.appendChild(tr);
+    });
+    const active = EDITIONS.find((e) => e.id === selectedEditionId);
+    if (editionDesc && active) editionDesc.textContent = active.desc;
+  };
+
+  // Step 5: EULA
+  chkAccept?.addEventListener('change', () => {
+    if (eulaWarn && chkAccept.checked) eulaWarn.hidden = true;
+  });
+  btnEulaNext?.addEventListener('click', () => {
+    if (!chkAccept?.checked) {
+      if (eulaWarn) eulaWarn.hidden = false;
+      eulaLabel?.classList.remove('is-shake');
+      void eulaLabel?.offsetWidth;
+      eulaLabel?.classList.add('is-shake');
+      return;
+    }
+    goStep(6);
+  });
+
+  // Step 6: Install type
+  const setInstallType = (mode: 'upgrade' | 'custom') => {
+    installType = mode;
+    document.querySelectorAll<HTMLButtonElement>('.w11-type-card').forEach((card) => {
+      card.classList.toggle('is-selected', card.dataset.itype === mode);
+    });
+  };
+  document.querySelectorAll<HTMLButtonElement>('.w11-type-card').forEach((card) => {
+    card.addEventListener('click', () => {
+      const t = card.dataset.itype as 'upgrade' | 'custom' | undefined;
+      if (t) setInstallType(t);
+    });
+  });
+  btnHelpType?.addEventListener('click', () => {
+    openModal('Help me decide', 'Pilih "Custom: Install Windows only (advanced)" untuk membuka pengaturan partisi SSD/HDD seperti instalasi ISO bersih.', false);
+  });
+
+  // Step 7: Storage Manager
+  const getSelectedPart = (): StoragePart | undefined => parts.find((p) => p.id === selectedPartId);
+
+  const reindexAndMerge = (driveNum: number) => {
+    const others = parts.filter((p) => p.drive !== driveNum);
+    const onDrive = parts.filter((p) => p.drive === driveNum);
+    const merged: StoragePart[] = [];
+    for (const item of onDrive) {
+      if (item.totalMB <= 0) continue;
+      const prev = merged[merged.length - 1];
+      if (item.type === 'Unallocated' && prev && prev.type === 'Unallocated') {
+        prev.totalMB += item.totalMB;
+        prev.freeMB += item.totalMB;
+      } else {
+        merged.push({ ...item });
+      }
+    }
+    let pCounter = 1;
+    merged.forEach((m) => {
+      if (m.type !== 'Unallocated') {
+        const customSuffix = m.label.includes(':') ? m.label.slice(m.label.indexOf(':')) : '';
+        m.label = `Partition ${pCounter++}${customSuffix}`;
+      } else {
+        m.label = 'Unallocated Space';
+      }
+    });
+    const combined = [...others, ...merged].sort((a, b) => a.drive - b.drive);
+    parts = combined;
+  };
+
+  const setDiskNotice = (htmlMsg: string, isErr: boolean) => {
+    if (!diskMsg || !diskMsgText) return;
+    diskMsg.classList.toggle('is-error', isErr);
+    if (isErr) {
+      diskMsgText.textContent = htmlMsg;
+    } else {
+      diskMsgText.textContent = htmlMsg;
+    }
+  };
+
+  const hideSizeBar = () => {
+    sizeMode = null;
+    if (sizeBar) sizeBar.hidden = true;
+  };
+
+  const updateDiskButtons = () => {
+    const sel = getSelectedPart();
+    const isUnalloc = sel?.type === 'Unallocated';
+    const isPrimary = sel?.type === 'Primary';
+    const hasUnallocOnDrive = sel ? parts.some((p) => p.drive === sel.drive && p.type === 'Unallocated') : false;
+
+    if (btnDiskNew) btnDiskNew.disabled = !isUnalloc;
+    if (btnDiskDelete) btnDiskDelete.disabled = !sel || isUnalloc;
+    if (btnDiskFormat) btnDiskFormat.disabled = !isPrimary;
+    if (btnDiskExtend) btnDiskExtend.disabled = !isPrimary || !hasUnallocOnDrive;
+
+    if (sel && diskSelectedNote) {
+      diskSelectedNote.textContent = `Drive ${sel.drive} · ${sel.type} (${fmtSize(sel.totalMB)})`;
+    }
+
+    if (!sel) {
+      setDiskNotice('Pilih salah satu drive atau partisi untuk melanjutkan.', true);
+    } else if (isUnalloc) {
+      setDiskNotice('Drive belum dipartisi. Klik New → Apply untuk membuat partisi OS otomatis, lalu tekan Next.', false);
+    } else if (sel.type !== 'Primary') {
+      setDiskNotice('Windows tidak dapat dipasang di partisi System/MSR. Pilih partisi Primary (>= 64 GB).', true);
+    } else if (sel.totalMB < MIN_OS_MB) {
+      setDiskNotice('Ukuran partisi kurang dari 64 GB minimum Windows 11. Hapus/perbesar partisi terlebih dahulu.', true);
+    } else {
+      setDiskNotice(`Siap dipasang ke Drive ${sel.drive} ${sel.label} (${fmtSize(sel.totalMB)}). Tekan Next untuk mulai instalasi.`, false);
+    }
+  };
+
+  const renderDisks = () => {
+    if (!diskBody) return;
+    diskBody.textContent = '';
+    parts.forEach((p) => {
+      const tr = document.createElement('tr');
+      tr.className = `w11-row${p.id === selectedPartId ? ' is-selected' : ''}`;
+      const tdName = document.createElement('td');
+      tdName.textContent = `Drive ${p.drive} ${p.label}`;
+      const tdTotal = document.createElement('td');
+      tdTotal.textContent = fmtSize(p.totalMB);
+      const tdFree = document.createElement('td');
+      tdFree.textContent = fmtSize(p.freeMB);
+      const tdType = document.createElement('td');
+      tdType.textContent = p.type === 'Unallocated' ? '' : p.type;
+      tr.append(tdName, tdTotal, tdFree, tdType);
+      tr.addEventListener('click', () => {
+        selectedPartId = p.id;
+        hideSizeBar();
+        renderDisks();
+      });
+      diskBody.appendChild(tr);
+    });
+    updateDiskButtons();
+  };
+
+  btnDiskRefresh?.addEventListener('click', () => {
+    setDiskNotice('Memindai ulang NVMe & SATA controller...', false);
+    window.setTimeout(() => renderDisks(), 350);
+  });
+
+  btnDiskDriver?.addEventListener('click', () => {
+    openModal('Load Driver', 'Driver penyimpanan NVMe / AHCI / Intel VMD sudah aktif di lingkungan simulasi.', false);
+  });
+
+  btnDiskNew?.addEventListener('click', () => {
+    const sel = getSelectedPart();
+    if (!sel || sel.type !== 'Unallocated' || !sizeBar || !sizeInput || !sizeLabel) return;
+    sizeMode = 'new';
+    sizeLabel.textContent = 'Size:';
+    sizeInput.max = String(sel.totalMB);
+    sizeInput.value = String(sel.totalMB);
+    sizeBar.hidden = false;
+    sizeInput.focus();
+  });
+
+  btnDiskExtend?.addEventListener('click', () => {
+    const sel = getSelectedPart();
+    if (!sel || sel.type !== 'Primary' || !sizeBar || !sizeInput || !sizeLabel) return;
+    const unalloc = parts.find((p) => p.drive === sel.drive && p.type === 'Unallocated');
+    if (!unalloc) return;
+    sizeMode = 'extend';
+    sizeLabel.textContent = 'New total size:';
+    sizeInput.max = String(sel.totalMB + unalloc.totalMB);
+    sizeInput.value = String(sel.totalMB + unalloc.totalMB);
+    sizeBar.hidden = false;
+    sizeInput.focus();
+  });
+
+  sizeCancel?.addEventListener('click', hideSizeBar);
+
+  sizeApply?.addEventListener('click', () => {
+    const sel = getSelectedPart();
+    if (!sel || !sizeInput) return;
+    const entered = Math.round(Number(sizeInput.value));
+
+    if (sizeMode === 'new' && sel.type === 'Unallocated') {
+      if (!Number.isFinite(entered) || entered < 1024 || entered > sel.totalMB) {
+        openModal('Windows Setup', `Masukkan ukuran antara 1024 MB hingga ${sel.totalMB} MB.`, false);
+        return;
+      }
+      const needsSys = !parts.some((p) => p.drive === sel.drive && p.type === 'System');
+      const doCreate = () => {
+        const idx = parts.findIndex((p) => p.id === sel.id);
+        if (idx === -1) return;
+        const leftover = sel.totalMB - entered;
+        const created: StoragePart[] = [];
+        if (needsSys && entered > 200) {
+          created.push({ id: `p-${partSeq++}`, drive: sel.drive, label: 'Partition', totalMB: 100, freeMB: 99, type: 'System' });
+          created.push({ id: `p-${partSeq++}`, drive: sel.drive, label: 'Partition', totalMB: 16, freeMB: 16, type: 'MSR (Reserved)' });
+          const primaryMB = entered - 116;
+          const osPart: StoragePart = { id: `p-${partSeq++}`, drive: sel.drive, label: 'Partition', totalMB: primaryMB, freeMB: primaryMB, type: 'Primary' };
+          created.push(osPart);
+          selectedPartId = osPart.id;
+        } else {
+          const osPart: StoragePart = { id: `p-${partSeq++}`, drive: sel.drive, label: 'Partition', totalMB: entered, freeMB: entered, type: 'Primary' };
+          created.push(osPart);
+          selectedPartId = osPart.id;
+        }
+        if (leftover > 0) {
+          created.push({ id: `u-${partSeq++}`, drive: sel.drive, label: 'Unallocated Space', totalMB: leftover, freeMB: leftover, type: 'Unallocated' });
+        }
+        parts.splice(idx, 1, ...created);
+        reindexAndMerge(sel.drive);
+        hideSizeBar();
+        renderDisks();
+      };
+
+      if (needsSys) {
+        openModal(
+          'Windows Setup',
+          'To ensure that all Windows features work correctly, Windows might create additional partitions for system files.',
+          true,
+          doCreate,
+        );
+      } else {
+        doCreate();
+      }
+      return;
+    }
+
+    if (sizeMode === 'extend' && sel.type === 'Primary') {
+      const unalloc = parts.find((p) => p.drive === sel.drive && p.type === 'Unallocated');
+      if (!unalloc) return;
+      const maxTotal = sel.totalMB + unalloc.totalMB;
+      if (!Number.isFinite(entered) || entered <= sel.totalMB || entered > maxTotal) {
+        openModal('Windows Setup', `Masukkan ukuran antara ${sel.totalMB + 1} MB hingga ${maxTotal} MB.`, false);
+        return;
+      }
+      const addMB = entered - sel.totalMB;
+      sel.totalMB += addMB;
+      sel.freeMB += addMB;
+      unalloc.totalMB -= addMB;
+      unalloc.freeMB -= addMB;
+      reindexAndMerge(sel.drive);
+      hideSizeBar();
+      renderDisks();
+    }
+  });
+
+  btnDiskDelete?.addEventListener('click', () => {
+    const sel = getSelectedPart();
+    if (!sel || sel.type === 'Unallocated') return;
+    openModal(
+      'Windows Setup',
+      `This partition (Drive ${sel.drive} ${sel.label}) might contain important files or applications. Delete this partition?`,
+      true,
+      () => {
+        const dNum = sel.drive;
+        sel.type = 'Unallocated';
+        sel.label = 'Unallocated Space';
+        sel.freeMB = sel.totalMB;
+        reindexAndMerge(dNum);
+        const firstUnalloc = parts.find((p) => p.drive === dNum && p.type === 'Unallocated');
+        if (firstUnalloc) selectedPartId = firstUnalloc.id;
+        hideSizeBar();
+        renderDisks();
+      },
+    );
+  });
+
+  btnDiskFormat?.addEventListener('click', () => {
+    const sel = getSelectedPart();
+    if (!sel || sel.type !== 'Primary') return;
+    openModal(
+      'Windows Setup',
+      `This partition (Drive ${sel.drive} ${sel.label}) might contain important files. Format it as NTFS?`,
+      true,
+      () => {
+        setDiskNotice(`Memformat Drive ${sel.drive} ${sel.label}...`, false);
+        window.setTimeout(() => {
+          sel.freeMB = sel.totalMB;
+          sel.label = sel.label.replace(': DATA', '');
+          renderDisks();
+        }, 550);
+      },
+    );
+  });
+
+  btnDiskNext?.addEventListener('click', () => {
+    const sel = getSelectedPart();
+    if (!sel || sel.type !== 'Primary' || sel.totalMB < MIN_OS_MB) {
+      openModal(
+        'Windows Setup',
+        'Pilih partisi bertipe Primary dengan kapasitas minimal 64 GB. Jika Drive 0 masih Unallocated Space, klik tombol New lalu Apply terlebih dahulu.',
+        false,
+      );
+      return;
+    }
+    startInstalling();
+  });
+
+  // ========================================================
+  // SCREEN 2 -> 3 -> 4: INSTALLING & REBOOT SEQUENCE (~15s)
+  // ========================================================
+  const getPhaseLabel = (pct: number): string => {
+    if (pct < 12) return 'Copying Windows files...';
+    if (pct < 68) return 'Getting files ready for installation...';
+    if (pct < 84) return 'Installing features...';
+    if (pct < 95) return 'Installing updates...';
+    return 'Finishing up...';
+  };
+
+  const startInstalling = () => {
+    clearTimers();
+    showScreen('install');
+    if (instConfirm) instConfirm.hidden = true;
+    const ed = EDITIONS.find((e) => e.id === selectedEditionId) ?? EDITIONS[4];
+    if (instEditionPill) instEditionPill.textContent = ed.name;
+
+    let pct = 0;
+    const tick = () => {
+      if (instPct) instPct.textContent = `${pct}% complete`;
+      if (instPhase) instPhase.textContent = getPhaseLabel(pct);
+      if (pct >= 100) {
+        installTimer = window.setTimeout(() => startRebootSequence(), 650);
+        return;
+      }
+      // Realistic Windows pacing: slightly longer around 57% & 88%, still finishes in ~13-15s
+      let stepInc = 2 + Math.floor(Math.random() * 4);
+      let delay = 220;
+      if (pct >= 54 && pct <= 60) {
+        stepInc = 1;
+        delay = 480;
+      } else if (pct >= 86 && pct <= 92) {
+        stepInc = 1;
+        delay = 420;
+      } else if (pct < 14) {
+        stepInc = 3;
+        delay = 190;
+      }
+      pct = Math.min(100, pct + stepInc);
+      installTimer = window.setTimeout(tick, delay);
+    };
+    tick();
+  };
+
+  instCancel?.addEventListener('click', () => {
+    if (instConfirm) instConfirm.hidden = false;
+  });
+  instNo?.addEventListener('click', () => {
+    if (instConfirm) instConfirm.hidden = true;
+  });
+  instYes?.addEventListener('click', () => {
+    clearTimers();
+    if (instConfirm) instConfirm.hidden = true;
+    goStep(7);
+  });
+
+  const runBootLogo = () => {
+    clearTimers();
+    if (bootRestart) bootRestart.hidden = true;
+    if (bootLogo) bootLogo.hidden = false;
+    if (bootStatus) bootStatus.textContent = 'Getting devices ready 18%';
+
+    bootTimers.push(window.setTimeout(() => {
+      if (bootStatus) bootStatus.textContent = 'Getting devices ready 76%';
+    }, 900));
+    bootTimers.push(window.setTimeout(() => {
+      if (bootStatus) bootStatus.textContent = 'Getting ready...';
+    }, 1850));
+    bootTimers.push(window.setTimeout(() => {
+      showDoneDesktop();
+    }, 2800));
+  };
+
+  const startRebootSequence = () => {
+    showScreen('boot');
+    if (bootRestart) bootRestart.hidden = false;
+    if (bootLogo) bootLogo.hidden = true;
+    let secLeft = 3;
+    if (rebootSec) rebootSec.textContent = String(secLeft);
+    const count = () => {
+      secLeft -= 1;
+      if (secLeft <= 0) {
+        runBootLogo();
+        return;
+      }
+      if (rebootSec) rebootSec.textContent = String(secLeft);
+      bootTimers.push(window.setTimeout(count, 800));
+    };
+    bootTimers.push(window.setTimeout(count, 800));
+  };
+  btnRebootNow?.addEventListener('click', runBootLogo);
+
+  const showDoneDesktop = () => {
+    clearTimers();
+    showScreen('done');
+    const ed = EDITIONS.find((e) => e.id === selectedEditionId) ?? EDITIONS[4];
+    const sel = getSelectedPart();
+    if (doneEdition) doneEdition.textContent = ed.name;
+    if (doneLang) doneLang.textContent = `${selLang?.value ?? 'English (US)'} · ${selKbd?.value ?? 'US'}`;
+    if (doneDisk) doneDisk.textContent = sel ? `Drive ${sel.drive} ${sel.label} (${fmtSize(sel.totalMB)})` : 'Drive 0 Partition 3';
+
+    const now = new Date();
+    if (clockTime) {
+      clockTime.textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    }
+    if (clockDate) {
+      clockDate.textContent = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+    }
+  };
+
+  const resetSimulation = () => {
+    clearTimers();
+    selectedEditionId = 'pro';
+    installType = 'custom';
+    parts = initialParts();
+    selectedPartId = 'd0-unalloc';
+    partSeq = 1;
+    if (chkAccept) chkAccept.checked = false;
+    if (eulaWarn) eulaWarn.hidden = true;
+    if (keyInput) keyInput.value = '';
+    setInstallType('custom');
+    if (instConfirm) instConfirm.hidden = true;
+    goStep(1);
+  };
+
+  btnRestart?.addEventListener('click', resetSimulation);
+  doneRestart?.addEventListener('click', resetSimulation);
+
+  // Fullscreen toggle (Native API + CSS fallback)
+  const toggleFullscreen = () => {
+    if (!monitorStage) return;
+    const isNativeFs = document.fullscreenElement === monitorStage;
+    if (isNativeFs) {
+      document.exitFullscreen().catch(() => {});
+      return;
+    }
+    if (isFallbackFs) {
+      isFallbackFs = false;
+      monitorStage.classList.remove('is-fullscreen');
+      document.body.style.overflow = '';
+      return;
+    }
+    if (typeof monitorStage.requestFullscreen === 'function') {
+      monitorStage.requestFullscreen().catch(() => {
+        isFallbackFs = true;
+        monitorStage.classList.add('is-fullscreen');
+        document.body.style.overflow = 'hidden';
+      });
+    } else {
+      isFallbackFs = true;
+      monitorStage.classList.add('is-fullscreen');
+      document.body.style.overflow = 'hidden';
+    }
+  };
+
+  btnFullscreen?.addEventListener('click', toggleFullscreen);
+  btnFsExit?.addEventListener('click', toggleFullscreen);
+  doneFs?.addEventListener('click', toggleFullscreen);
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isFallbackFs && monitorStage) {
+      isFallbackFs = false;
+      monitorStage.classList.remove('is-fullscreen');
+      document.body.style.overflow = '';
+    }
+  });
+
+  // Init
+  renderEditions();
+  renderDisks();
+  goStep(1);
+
+  window.addEventListener('pagehide', clearTimers, { once: true });
+</script>

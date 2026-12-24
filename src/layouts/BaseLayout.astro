@@ -18,9 +18,9 @@ const { title = translations.id.siteTitle, description = translations.id.siteDes
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     <title>{title}</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://googleapis.com" />
+    <link rel="preconnect" href="https://gstatic.com" crossorigin />
+    <link href="https://googleapis.com" rel="stylesheet" />
     <script is:inline>
       const t = localStorage.getItem('theme');
       const d = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -32,57 +32,307 @@ const { title = translations.id.siteTitle, description = translations.id.siteDes
   <body class="bg-stone-50 text-stone-900 antialiased transition-colors duration-300 dark:bg-zinc-950 dark:text-zinc-100">
     <StudioOpeningIntro />
 
-    <div id="win-lockscreen" role="dialog" aria-modal="true" class="win-lockscreen fixed inset-0 z-60 select-none overflow-hidden">
-      <div class="win-door-grid pointer-events-none" aria-hidden="true">
-        <div class="win-door win-door-left"></div>
-        <div class="win-door win-door-right"></div>
+    <div
+      id="win-lockscreen"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Lockscreen Michael Labs"
+      class="win-lockscreen fixed inset-0 z-60 select-none overflow-hidden"
+    >
+      <!-- Lembar kaca liquid glass utuh (tanpa garis tengah saat tertutup) -->
+      <div id="win-glass-base" class="win-glass-base pointer-events-none" aria-hidden="true">
+        <div class="win-door-sheen"></div>
       </div>
-      <div id="win-lock-content" class="relative z-10 flex h-full w-full flex-col items-center justify-between px-6 py-10 text-zinc-50 transition-all duration-500">
-        <div class="mt-3 text-center">
-          <div id="win-clock" class="font-display text-5xl font-semibold tracking-tight drop-shadow-[0_6px_24px_rgba(0,0,0,0.55)] sm:text-7xl">12:00</div>
-          <div id="win-date" class="mt-2 text-sm font-medium text-zinc-100/95 drop-shadow-[0_2px_12px_rgba(0,0,0,0.5)] sm:text-base">Kamis, 24 Desember</div>
+
+      <!-- Dua daun pintu liquid glass seamless (muncul tepat saat mulai mengayun terbuka) -->
+      <div id="win-door-grid" class="win-door-grid pointer-events-none" aria-hidden="true" style="visibility: hidden;">
+        <div id="win-door-left" class="win-door win-door-left">
+          <div id="win-sheen-left" class="win-door-sheen"></div>
         </div>
-        <button id="win-unlock-btn" type="button" class="group flex flex-col items-center gap-4 rounded-3xl px-8 py-6 transition-transform duration-300 hover:scale-[1.03] active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80">
-          <div class="relative flex size-28 items-center justify-center overflow-hidden rounded-full border border-white/45 bg-white/15 shadow-[0_18px_45px_rgba(0,0,0,0.48)] backdrop-blur-xl">
-            <img
-              src="/images/user-lockscreen.webp"
-              alt="MXCH.ID"
-              class="size-full object-cover object-top"
-              loading="eager"
-              decoding="async"
-            />
+        <div id="win-door-right" class="win-door win-door-right">
+          <div id="win-sheen-right" class="win-door-sheen"></div>
+        </div>
+      </div>
+
+      <!-- Lapisan glow bloom yang memancar saat transisi masuk ke web -->
+      <div id="win-glow-bloom" class="win-glow-bloom pointer-events-none" aria-hidden="true"></div>
+
+      <!-- Konten lockscreen -->
+      <div
+        id="win-lock-content"
+        class="relative z-10 flex h-full w-full flex-col items-center justify-between px-6 py-10 text-zinc-50"
+      >
+        <div class="mt-3 text-center">
+          <div id="win-clock" class="font-display text-5xl font-semibold tracking-tight drop-shadow-[0_6px_28px_rgba(0,0,0,0.6)] sm:text-7xl">12:00</div>
+          <div id="win-date" class="mt-2 text-sm font-medium text-zinc-100/95 drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)] sm:text-base">Kamis, 24 Desember</div>
+        </div>
+
+        <div id="win-unlock-card" class="win-unlock-card flex flex-col items-center gap-4 px-8 py-4">
+          <!-- Avatar dengan ring progres glow saat diseret/scroll -->
+          <div class="relative flex size-[132px] items-center justify-center">
+            <div id="win-avatar-glow" class="win-avatar-glow pointer-events-none" aria-hidden="true"></div>
+            <svg class="pointer-events-none absolute inset-0 size-full -rotate-90" viewBox="0 0 132 132" aria-hidden="true">
+              <defs>
+                <linearGradient id="win-ring-grad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#fb7185" />
+                  <stop offset="50%" stop-color="#fff1f4" />
+                  <stop offset="100%" stop-color="#34d399" />
+                </linearGradient>
+              </defs>
+              <circle cx="66" cy="66" r="60" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2.5" />
+              <circle
+                id="win-progress-ring"
+                cx="66"
+                cy="66"
+                r="60"
+                fill="none"
+                stroke="url(#win-ring-grad)"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-dasharray="377"
+                stroke-dashoffset="377"
+                style="opacity: 0;"
+              />
+            </svg>
+            <div class="relative flex size-28 items-center justify-center overflow-hidden rounded-full border border-white/45 bg-white/15 shadow-[0_18px_45px_rgba(0,0,0,0.48)] backdrop-blur-xl">
+              <img
+                src="/images/user-lockscreen.webp"
+                alt="MXCH.ID"
+                draggable="false"
+                class="pointer-events-none size-full object-cover object-top"
+                loading="eager"
+                decoding="async"
+              />
+            </div>
           </div>
+
           <div class="text-center">
-            <div class="font-display text-2xl font-semibold tracking-tight drop-shadow-[0_4px_18px_rgba(0,0,0,0.55)] sm:text-3xl">MXCH.ID</div>
-            <div class="mt-2 inline-flex rounded-full border border-white/30 bg-black/40 px-4 py-1.5 text-xs font-medium backdrop-blur-md group-hover:bg-white/20">Tekan untuk masuk</div>
+            <div class="font-display text-2xl font-semibold tracking-tight drop-shadow-[0_4px_18px_rgba(0,0,0,0.58)] sm:text-3xl">MXCH.ID</div>
+
+            <!-- Teks tutorial berkedip halus ala opening depan -->
+            <div id="win-hint-wrap" class="win-hint-wrap mt-4 flex flex-col items-center gap-1">
+              <svg class="win-chevron size-4 text-rose-200/90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m18 15-6-6-6 6" />
+                <path d="m18 9-6-6-6 6" opacity="0.45" />
+              </svg>
+              <span class="win-blink-hint">Swipe up to unlock</span>
+              <span class="win-sub-hint">Drag up or scroll down</span>
+            </div>
           </div>
-        </button>
-        <div class="font-mono text-[11px] tracking-wide text-zinc-200/85">IT &amp; Video Editor Portfolio</div>
+        </div>
+
+        <div class="flex flex-col items-center gap-3">
+          <div id="win-drag-handle" class="win-drag-handle" aria-hidden="true"></div>
+          <div class="font-mono text-[11px] tracking-wide text-zinc-200/85">IT &amp; Video Editor Portfolio</div>
+        </div>
       </div>
     </div>
 
     <slot />
 
     <style>
-      .win-lockscreen { perspective: 1900px; }
-      .win-door-grid { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; transform-style: preserve-3d; }
-      .win-door { height: 100%; backdrop-filter: blur(18px) saturate(135%); -webkit-backdrop-filter: blur(18px) saturate(135%); transition: transform 1.08s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease, backdrop-filter 0.75s ease, -webkit-backdrop-filter 0.75s ease; will-change: transform, opacity; }
-      .win-door-left { transform-origin: left center; background: radial-gradient(circle at 85% 28%, rgba(162, 16, 52, 0.24), transparent 58%), linear-gradient(135deg, rgba(14, 16, 24, 0.36), rgba(28, 16, 26, 0.28)); border-right: 1px solid rgba(255, 255, 255, 0.26); }
-      .win-door-right { transform-origin: right center; background: radial-gradient(circle at 15% 72%, rgba(16, 185, 129, 0.16), transparent 58%), linear-gradient(225deg, rgba(14, 16, 24, 0.36), rgba(24, 20, 32, 0.28)); border-left: 1px solid rgba(255, 255, 255, 0.26); }
-      .win-lockscreen.is-unlocking #win-lock-content { opacity: 0; transform: scale(0.94) translateY(-12px); pointer-events: none; }
-      .win-lockscreen.is-unlocking .win-door-left { transform: rotateY(-104deg) translateZ(48px); backdrop-filter: blur(0px); -webkit-backdrop-filter: blur(0px); opacity: 0; }
-      .win-lockscreen.is-unlocking .win-door-right { transform: rotateY(104deg) translateZ(48px); backdrop-filter: blur(0px); -webkit-backdrop-filter: blur(0px); opacity: 0; }
+      .win-lockscreen {
+        perspective: 1900px;
+        background: transparent;
+        touch-action: none;
+        overscroll-behavior: contain;
+        cursor: grab;
+        transition: opacity 0.45s ease;
+      }
+      .win-lockscreen.is-dragging {
+        cursor: grabbing;
+      }
+      .win-lockscreen.is-unlocking {
+        pointer-events: none;
+      }
+
+      .win-glass-base {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        background-size: 100% 100%;
+        background-position: 0% 0%;
+      }
+
+      .win-door-grid {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        transform-style: preserve-3d;
+      }
+
+      .win-glass-base,
+      .win-door {
+        backdrop-filter: blur(18px) saturate(140%);
+        -webkit-backdrop-filter: blur(18px) saturate(140%);
+        background-image:
+          radial-gradient(circle at 28% 28%, rgba(190, 18, 60, 0.28), transparent 48%),
+          radial-gradient(circle at 72% 72%, rgba(16, 185, 129, 0.2), transparent 48%),
+          linear-gradient(135deg, rgba(14, 16, 24, 0.38), rgba(28, 16, 26, 0.32), rgba(14, 16, 24, 0.38));
+        background-repeat: no-repeat;
+      }
+
+      .win-door {
+        position: relative;
+        height: 100%;
+        overflow: hidden;
+        border: 0;
+        background-size: 200% 100%;
+        will-change: transform, opacity, backdrop-filter;
+      }
+
+      .win-door-left {
+        transform-origin: left center;
+        background-position: 0% 0%;
+      }
+
+      .win-door-right {
+        transform-origin: right center;
+        background-position: 100% 0%;
+      }
+
+      .win-door-sheen {
+        position: absolute;
+        inset: 0;
+        background-image: linear-gradient(
+          115deg,
+          transparent 30%,
+          rgba(255, 255, 255, 0.06) 46%,
+          rgba(255, 255, 255, 0.14) 50%,
+          rgba(255, 255, 255, 0.05) 54%,
+          transparent 70%
+        );
+        background-repeat: no-repeat;
+        will-change: transform;
+      }
+
+      .win-glass-base .win-door-sheen {
+        background-size: 100% 100%;
+        background-position: 0% 0%;
+      }
+
+      .win-door-left .win-door-sheen {
+        background-size: 200% 100%;
+        background-position: 0% 0%;
+      }
+
+      .win-door-right .win-door-sheen {
+        background-size: 200% 100%;
+        background-position: 100% 0%;
+      }
+
+      /* Gelombang glow bloom saat website fade-in di balik pintu kaca */
+      .win-glow-bloom {
+        position: absolute;
+        inset: -12%;
+        background:
+          radial-gradient(circle at 50% 48%, rgba(255, 240, 245, 0.32) 0%, rgba(244, 63, 94, 0.26) 28%, rgba(16, 185, 129, 0.16) 54%, transparent 74%);
+        filter: blur(42px);
+        opacity: 0.12;
+        will-change: opacity, transform;
+      }
+
+      .win-avatar-glow {
+        position: absolute;
+        inset: -10px;
+        border-radius: 9999px;
+        background: radial-gradient(circle, rgba(251, 113, 133, 0.45) 0%, rgba(16, 185, 129, 0.2) 56%, transparent 74%);
+        filter: blur(18px);
+        opacity: 0.32;
+        will-change: opacity, transform;
+      }
+
+      #win-lock-content {
+        will-change: transform, opacity;
+      }
+      #win-progress-ring {
+        filter: drop-shadow(0 0 8px rgba(251, 113, 133, 0.65));
+      }
+
+      .win-hint-wrap.is-nudge .win-blink-hint {
+        animation: none;
+        opacity: 1;
+        text-shadow: 0 0 18px rgba(251, 113, 133, 0.9);
+      }
+
+      .win-chevron {
+        animation: winFloatUp 2s ease-in-out infinite;
+      }
+
+      .win-blink-hint {
+        font-family: ui-monospace, SFMono-Regular, monospace;
+        font-size: 13px;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        color: #ffe4e6;
+        text-shadow: 0 0 12px rgba(244, 63, 94, 0.45);
+        animation: winBlink 2.2s ease-in-out infinite;
+      }
+
+      .win-sub-hint {
+        font-family: ui-monospace, SFMono-Regular, monospace;
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        color: rgba(244, 214, 222, 0.68);
+      }
+
+      .win-drag-handle {
+        width: 112px;
+        height: 4px;
+        border-radius: 9999px;
+        background: rgba(255, 241, 244, 0.65);
+        box-shadow: 0 0 14px rgba(251, 113, 133, 0.45);
+        will-change: transform, opacity;
+      }
+
+      @keyframes winBlink {
+        0%, 100% { opacity: 0.2; }
+        50% { opacity: 1; }
+      }
+
+      @keyframes winFloatUp {
+        0%, 100% {
+          transform: translateY(3px);
+          opacity: 0.35;
+        }
+        50% {
+          transform: translateY(-4px);
+          opacity: 1;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .win-blink-hint,
+        .win-chevron {
+          animation: none;
+          opacity: 0.92;
+        }
+      }
     </style>
 
     <script is:inline>
       (() => {
         const lock = document.getElementById('win-lockscreen');
-        const btn = document.getElementById('win-unlock-btn');
+        const content = document.getElementById('win-lock-content');
+        const glassBase = document.getElementById('win-glass-base');
+        const doorGrid = document.getElementById('win-door-grid');
+        const doorLeft = document.getElementById('win-door-left');
+        const doorRight = document.getElementById('win-door-right');
+        const sheenLeft = document.getElementById('win-sheen-left');
+        const sheenRight = document.getElementById('win-sheen-right');
+        const glowBloom = document.getElementById('win-glow-bloom');
+        const avatarGlow = document.getElementById('win-avatar-glow');
+        const progressRing = document.getElementById('win-progress-ring');
+        const dragHandle = document.getElementById('win-drag-handle');
+        const hintWrap = document.getElementById('win-hint-wrap');
         const clockEl = document.getElementById('win-clock');
         const dateEl = document.getElementById('win-date');
-        if (!lock || !btn) return;
+        if (!lock || !content || !doorLeft || !doorRight) return;
+
         const prevOverflow = document.documentElement.style.overflow;
         document.documentElement.style.overflow = 'hidden';
+
         const tick = () => {
           const now = new Date();
           const locale = document.documentElement.lang === 'en' ? 'en-US' : 'id-ID';
@@ -91,14 +341,283 @@ const { title = translations.id.siteTitle, description = translations.id.siteDes
         };
         tick();
         const timer = window.setInterval(tick, 15000);
-        let done = false;
-        btn.addEventListener('click', () => {
-          if (done) return;
-          done = true;
+
+        const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+        const seg = (p, a, b) => clamp01((p - a) / (b - a));
+        const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+        const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+        const RING_LEN = 377;
+        let targetP = 0;
+        let currentP = 0;
+        let rafId = 0;
+        let lastTs = 0;
+        let unlocked = false;
+
+        // State drag manual (mouse & touch)
+        let isDragging = false;
+        let dragStartY = 0;
+        let dragStartP = 0;
+        let lastMoveY = 0;
+        let lastMoveTs = 0;
+        let velocityUp = 0;
+        let touchStartY = 0;
+
+        const isIntroBlocking = () => {
+          const intro = document.getElementById('so-opening');
+          if (!intro || intro.classList.contains('is-done')) return false;
+          const cs = window.getComputedStyle(intro);
+          return cs.pointerEvents !== 'none' && parseFloat(cs.opacity || '1') > 0.15;
+        };
+
+        const render = (p) => {
+          const liftT = easeOutCubic(seg(p, 0, 0.85));
+          const doorT = easeInOutCubic(seg(p, 0.04, 0.96));
+          const contentFade = 1 - easeOutCubic(seg(p, 0.18, 0.78));
+          const doorFade = 1 - easeInOutCubic(seg(p, 0.42, 0.98));
+
+          const blurT = easeOutCubic(seg(p, 0.14, 0.92));
+          const blurPx = Math.max(0, 18 * (1 - blurT));
+          const satPct = Math.round(140 - 40 * blurT);
+          const filterStr = blurPx <= 0.15 ? 'none' : 'blur(' + blurPx.toFixed(1) + 'px) saturate(' + satPct + '%)';
+
+          // Pakai 1 lembar kaca utuh saat belum mengayun terbuka agar mustahil muncul celah tengah
+          const isClosed = p <= 0.038;
+          if (glassBase) glassBase.style.visibility = isClosed ? 'visible' : 'hidden';
+          if (doorGrid) doorGrid.style.visibility = isClosed ? 'hidden' : 'visible';
+
+          // Konten lockscreen naik & memudar lembut saat diseret ke atas
+          content.style.transform = 'translate3d(0, ' + (-128 * liftT).toFixed(1) + 'px, 0) scale(' + (1 - 0.06 * liftT).toFixed(3) + ')';
+          content.style.opacity = contentFade.toFixed(3);
+
+          // Dua daun pintu liquid glass mengayun 3D + blur memudar ke web tajam
+          if (doorT <= 0.001) {
+            doorLeft.style.transform = 'none';
+            doorRight.style.transform = 'none';
+          } else {
+            doorLeft.style.transform = 'rotateY(' + (-102 * doorT).toFixed(2) + 'deg) translateZ(' + (48 * doorT).toFixed(1) + 'px)';
+            doorRight.style.transform = 'rotateY(' + (102 * doorT).toFixed(2) + 'deg) translateZ(' + (48 * doorT).toFixed(1) + 'px)';
+          }
+          doorLeft.style.opacity = doorFade.toFixed(3);
+          doorRight.style.opacity = doorFade.toFixed(3);
+          doorLeft.style.backdropFilter = filterStr;
+          doorLeft.style.webkitBackdropFilter = filterStr;
+          doorRight.style.backdropFilter = filterStr;
+          doorRight.style.webkitBackdropFilter = filterStr;
+
+          if (sheenLeft) sheenLeft.style.transform = 'translateX(' + (-42 * doorT).toFixed(1) + '%)';
+          if (sheenRight) sheenRight.style.transform = 'translateX(' + (42 * doorT).toFixed(1) + '%)';
+
+          // Gelombang glow bloom menyeluruh saat transisi fade-in ke web
+          if (glowBloom) {
+            const bloomBell = Math.sin(Math.PI * seg(p, 0.0, 0.99));
+            glowBloom.style.opacity = (0.12 + 0.66 * bloomBell).toFixed(3);
+            glowBloom.style.transform = 'scale(' + (0.86 + 0.42 * easeOutCubic(p)).toFixed(3) + ')';
+          }
+
+          if (progressRing) {
+            progressRing.style.strokeDashoffset = (RING_LEN * (1 - p)).toFixed(1);
+            progressRing.style.opacity = p > 0.005 ? '1' : '0';
+          }
+          if (avatarGlow) {
+            const avBell = Math.sin(Math.PI * seg(p, 0, 0.95));
+            avatarGlow.style.opacity = (0.32 + 0.68 * avBell).toFixed(3);
+            avatarGlow.style.transform = 'scale(' + (1 + 0.28 * easeOutCubic(p)).toFixed(3) + ')';
+          }
+          if (dragHandle) {
+            dragHandle.style.opacity = (1 - seg(p, 0.22, 0.62)).toFixed(3);
+            dragHandle.style.transform = 'scaleX(' + (1 + 0.34 * easeOutCubic(seg(p, 0, 0.28))).toFixed(2) + ')';
+          }
+        };
+
+        const completeUnlock = () => {
+          if (unlocked) return;
+          unlocked = true;
+          if (rafId) {
+            window.cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
           window.clearInterval(timer);
           lock.classList.add('is-unlocking');
-          window.setTimeout(() => { lock.remove(); document.documentElement.style.overflow = prevOverflow; }, 1150);
-        });
+          const intro = document.getElementById('so-opening');
+          if (intro) intro.classList.add('is-done');
+          cleanup();
+          lock.style.opacity = '0';
+          window.setTimeout(() => {
+            lock.remove();
+            document.documentElement.style.overflow = prevOverflow;
+          }, 480);
+        };
+
+        const stepLoop = (ts) => {
+          if (unlocked) {
+            rafId = 0;
+            return;
+          }
+          const dt = Math.min(0.05, Math.max(0.001, (ts - (lastTs || ts)) / 1000));
+          lastTs = ts;
+
+          const diff = targetP - currentP;
+          const speed = isDragging ? 22 : 9.2;
+          if (Math.abs(diff) > 0.0004) {
+            currentP += diff * (1 - Math.exp(-speed * dt));
+          } else {
+            currentP = targetP;
+          }
+
+          render(currentP);
+
+          if (!isDragging && currentP >= 0.985 && targetP >= 0.985) {
+            completeUnlock();
+            return;
+          }
+
+          if (Math.abs(targetP - currentP) > 0.0004) {
+            rafId = window.requestAnimationFrame(stepLoop);
+          } else {
+            rafId = 0;
+            lastTs = 0;
+          }
+        };
+
+        const ensureLoop = () => {
+          if (!rafId && !unlocked) {
+            lastTs = 0;
+            rafId = window.requestAnimationFrame(stepLoop);
+          }
+        };
+
+        const onPointerDown = (e) => {
+          if (unlocked || isIntroBlocking()) return;
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          isDragging = true;
+          lock.classList.add('is-dragging');
+          dragStartY = e.clientY;
+          dragStartP = targetP;
+          lastMoveY = e.clientY;
+          lastMoveTs = performance.now();
+          velocityUp = 0;
+          try { lock.setPointerCapture(e.pointerId); } catch {}
+        };
+
+        const onPointerMove = (e) => {
+          if (!isDragging || unlocked) return;
+          const now = performance.now();
+          const dtMs = now - lastMoveTs;
+          if (dtMs > 0 && dtMs < 120) {
+            velocityUp = (lastMoveY - e.clientY) / dtMs;
+          }
+          lastMoveY = e.clientY;
+          lastMoveTs = now;
+
+          const dist = Math.max(240, Math.min(430, window.innerHeight * 0.45));
+          const dy = dragStartY - e.clientY;
+          targetP = clamp01(dragStartP + dy / dist);
+          ensureLoop();
+        };
+
+        const onPointerEnd = (e) => {
+          if (!isDragging) return;
+          isDragging = false;
+          lock.classList.remove('is-dragging');
+          try { lock.releasePointerCapture(e.pointerId); } catch {}
+
+          const totalMove = Math.abs(dragStartY - e.clientY);
+          if (totalMove < 6) {
+            targetP = 0.085;
+            hintWrap?.classList.add('is-nudge');
+            ensureLoop();
+            window.setTimeout(() => {
+              hintWrap?.classList.remove('is-nudge');
+              if (!isDragging && !unlocked && targetP <= 0.1) {
+                targetP = 0;
+                ensureLoop();
+              }
+            }, 240);
+            return;
+          }
+
+          if (targetP >= 0.56 || (velocityUp > 0.55 && targetP >= 0.2)) {
+            targetP = 1;
+          } else {
+            targetP = 0;
+          }
+          ensureLoop();
+        };
+
+        const onTouchStart = (e) => {
+          touchStartY = e.touches[0]?.clientY ?? 0;
+        };
+
+        const onTouchMove = (e) => {
+          if (unlocked || isIntroBlocking()) return;
+          const y = e.touches[0]?.clientY ?? touchStartY;
+          const dy = touchStartY - y;
+          if (dy < 0 && targetP <= 0.002 && currentP <= 0.005) return;
+          e.stopPropagation();
+        };
+
+        const onWheel = (e) => {
+          if (unlocked || isIntroBlocking()) return;
+          let dy = e.deltaY;
+          if (e.deltaMode === 1) dy *= 32;
+          else if (e.deltaMode === 2) dy *= window.innerHeight;
+
+          if (dy < 0 && targetP <= 0.002 && currentP <= 0.005) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const clamped = Math.max(-140, Math.min(140, dy));
+          targetP = clamp01(targetP + clamped / 920);
+          ensureLoop();
+        };
+
+        const onKeyDown = (e) => {
+          if (unlocked || isIntroBlocking()) return;
+          if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            targetP = clamp01(targetP + 0.14);
+            ensureLoop();
+          } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+            if (targetP > 0.002 || currentP > 0.005) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+              targetP = clamp01(targetP - 0.14);
+              ensureLoop();
+            }
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            targetP = 1;
+            ensureLoop();
+          }
+        };
+
+        const cleanup = () => {
+          lock.removeEventListener('pointerdown', onPointerDown);
+          lock.removeEventListener('pointermove', onPointerMove);
+          lock.removeEventListener('pointerup', onPointerEnd);
+          lock.removeEventListener('pointercancel', onPointerEnd);
+          lock.removeEventListener('touchstart', onTouchStart);
+          lock.removeEventListener('touchmove', onTouchMove);
+          lock.removeEventListener('wheel', onWheel);
+          window.removeEventListener('keydown', onKeyDown, true);
+        };
+
+        lock.addEventListener('pointerdown', onPointerDown);
+        lock.addEventListener('pointermove', onPointerMove);
+        lock.addEventListener('pointerup', onPointerEnd);
+        lock.addEventListener('pointercancel', onPointerEnd);
+        lock.addEventListener('touchstart', onTouchStart, { passive: true });
+        lock.addEventListener('touchmove', onTouchMove, { passive: true });
+        lock.addEventListener('wheel', onWheel, { passive: false });
+        window.addEventListener('keydown', onKeyDown, true);
+        window.addEventListener('pagehide', () => {
+          window.clearInterval(timer);
+          cleanup();
+        }, { once: true });
+
+        render(0);
       })();
     </script>
 

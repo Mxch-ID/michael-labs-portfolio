@@ -3,21 +3,22 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Navbar from '../components/Navbar.astro';
 import Hero from '../components/Hero.astro';
 import IPhoneShowcase3D from '../components/IPhoneShowcase3D.astro';
+import LaptopResolvePreview from '../components/LaptopResolvePreview.astro';
+import WindowsSetupPreview from '../components/WindowsSetupPreview.astro';
 import Projects from '../components/Projects.astro';
 import Timeline from '../components/Timeline.astro';
 import ContactFooter from '../components/ContactFooter.astro';
-import StudioOpeningIntro from '../components/StudioOpeningIntro.astro';
 ---
 
 <BaseLayout>
   <Navbar />
-
   <main>
     <Hero />
     <IPhoneShowcase3D />
+    <LaptopResolvePreview />
+    <WindowsSetupPreview />
     <Projects />
     <Timeline />
   </main>
-
   <ContactFooter />
 </BaseLayout>

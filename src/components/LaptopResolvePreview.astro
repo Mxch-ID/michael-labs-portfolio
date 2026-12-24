@@ -1,0 +1,2743 @@
+---
+---
+
+<section
+  id="laptop-resolve-preview"
+  class="mx-auto max-w-5xl scroll-mt-24 px-4 py-16 sm:px-6 sm:py-20"
+  aria-label="Mini Preview Simulasi Laptop DaVinci Resolve"
+>
+  <div class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <p class="font-mono text-xs font-semibold uppercase tracking-widest text-rose-700 dark:text-rose-400">
+        Interactive Preview
+      </p>
+      <h2 class="mt-1 font-display text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl dark:text-zinc-50">
+        Mini Preview Simulasi
+      </h2>
+      <p class="mt-1.5 max-w-xl text-sm text-stone-600 dark:text-zinc-400">
+        Geser ke atas atau tekan laptop untuk membuka ruang kerja DaVinci Resolve mini dengan
+        footage otomatis. Coba potong klip, ganti LUT warna, atau simulasikan render.
+      </p>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button
+        type="button"
+        id="lrp-toggle-btn"
+        class="liquid-glass-pill inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 font-mono text-xs font-medium text-stone-900 transition-transform active:scale-95 dark:text-rose-100"
+      >
+        <span id="lrp-toggle-dot" class="size-2 rounded-full bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.9)]"></span>
+        <span id="lrp-toggle-label">Buka Laptop</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Container Liquid Glass + Glow (memakai class global .liquid-glass tanpa override bg/border Tailwind) -->
+  <div class="liquid-glass lrp-card relative overflow-hidden rounded-3xl px-3 pt-6 pb-8 sm:px-6 sm:pt-8 sm:pb-10">
+    <!-- Bias warna lembut di dalam kaca agar refleksi burgundy & cyan terasa -->
+    <div class="lrp-ambient-glow" aria-hidden="true"></div>
+    <div class="lrp-ambient-cyan" aria-hidden="true"></div>
+
+    <!-- Petunjuk interaksi saat tertutup -->
+    <div id="lrp-closed-hint" class="lrp-closed-hint">
+      <svg class="lrp-hint-arrow size-4 text-rose-700 dark:text-rose-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m18 15-6-6-6 6" />
+        <path d="m18 9-6-6-6 6" opacity="0.45" />
+      </svg>
+      <span class="lrp-blink-text text-rose-900 dark:text-rose-200">Swipe up to open &middot; Tap lid on mobile</span>
+    </div>
+
+    <!-- Responsive 3D Stage (rotasi terkunci permanen — user tidak bisa memutar manual) -->
+    <div id="lrp-stage-outer" class="lrp-stage-outer" data-open="false">
+      <div id="lrp-scaler" class="lrp-scaler">
+        <!-- Fixed 3D Camera World (subtle locked 3/4 angle so right side ports & front thickness stay visible!) -->
+        <div id="lrp-world" class="lrp-world">
+          <!-- Shadow di atas permukaan kaca -->
+          <div class="lrp-desk-shadow" aria-hidden="true"></div>
+
+          <!-- === BASE CHASSIS (HORIZONTAL SLAB, REAL EXTRUDED 3D THICKNESS) === -->
+          <div id="lrp-base-slab" class="lrp-base-slab" title="Geser ke atas/bawah atau tekan untuk buka-tutup laptop">
+            <!-- Top Face: Recessed Burgundy Keyboard Deck + Full RGB Gaming Keyboard + Trackpad -->
+            <div class="lrp-base-top">
+              <div class="lrp-deck-speakers lrp-deck-spk-l" aria-hidden="true"></div>
+
+              <div class="lrp-kb-well">
+                <div class="lrp-kb-rgb-plate" aria-hidden="true"></div>
+                <div id="lrp-keyboard" class="lrp-keyboard" aria-label="RGB Gaming Keyboard"></div>
+              </div>
+
+              <div class="lrp-deck-speakers lrp-deck-spk-r" aria-hidden="true"></div>
+
+              <div class="lrp-palm-row">
+                <span class="lrp-palm-badge">MXCH &middot; PRO</span>
+                <div class="lrp-trackpad" aria-hidden="true">
+                  <span class="lrp-trackpad-glint"></span>
+                </div>
+                <span class="lrp-palm-spec">RTX STUDIO</span>
+              </div>
+            </div>
+
+            <!-- Bottom Aluminum Plate -->
+            <div class="lrp-base-bottom" aria-hidden="true"></div>
+
+            <!-- Front Edge Wall (Thickness lip + Thumb Scoop + LED + Gaming RGB Lightbar) -->
+            <div class="lrp-base-front" aria-hidden="true">
+              <div class="lrp-front-left-detail">
+                <span class="lrp-front-led-dot" id="lrp-front-led"></span>
+                <span class="lrp-front-slot"></span>
+              </div>
+              <div class="lrp-front-scoop"></div>
+              <div class="lrp-front-right-detail">
+                <span class="lrp-front-speaker-slit"></span>
+              </div>
+              <div id="lrp-rgb-lightbar" class="lrp-rgb-lightbar"></div>
+            </div>
+
+            <!-- Back Hinge Wall -->
+            <div class="lrp-base-back" aria-hidden="true">
+              <span class="lrp-rear-vent"></span>
+              <span class="lrp-hinge-cap"></span>
+              <span class="lrp-rear-vent"></span>
+            </div>
+
+            <!-- RIGHT SIDE WALL (Visible in locked 3/4 view — like photo 2 with real ports!) -->
+            <div class="lrp-base-right" aria-hidden="true">
+              <span class="lrp-side-vent"></span>
+              <span class="lrp-side-port lrp-sp-hdmi" title="HDMI"></span>
+              <span class="lrp-side-port lrp-sp-usbc" title="USB-C"></span>
+              <span class="lrp-side-port lrp-sp-usbc" title="USB-C"></span>
+              <span class="lrp-side-port lrp-sp-sd" title="SDXC"></span>
+              <span class="lrp-side-port lrp-sp-jack" title="3.5mm Audio"></span>
+            </div>
+
+            <!-- Left Side Wall -->
+            <div class="lrp-base-left" aria-hidden="true">
+              <span class="lrp-side-vent"></span>
+              <span class="lrp-side-port lrp-sp-mag"></span>
+              <span class="lrp-side-port lrp-sp-usbc"></span>
+            </div>
+          </div>
+
+          <!-- Hinge Cylinder Connector -->
+          <div class="lrp-hinge-barrel" aria-hidden="true"></div>
+
+          <!-- === UPPER LID (REAL 3D THICKNESS, HINGED AT BACK EDGE) === -->
+          <div id="lrp-lid-pivot" class="lrp-lid-pivot">
+            <!-- Inner Display Side (Metallic Burgundy Bezel + Front Camera + Chin + DaVinci Resolve Mini) -->
+            <div class="lrp-lid-inner">
+              <!-- Top Bezel (Head) with Clearly Visible Front Camera, Sensors & LED -->
+              <div id="lrp-top-bezel" class="lrp-top-bezel" title="Geser ke bawah untuk menutup laptop">
+                <div class="lrp-cam-cluster">
+                  <span class="lrp-cam-mic" aria-hidden="true"></span>
+                  <span class="lrp-cam-ir" aria-hidden="true"></span>
+                  <span class="lrp-cam-lens" aria-hidden="true">
+                    <span class="lrp-cam-glint"></span>
+                  </span>
+                  <span id="lrp-cam-led" class="lrp-cam-led" aria-hidden="true"></span>
+                  <span class="lrp-cam-mic" aria-hidden="true"></span>
+                </div>
+              </div>
+
+              <!-- Display Screen Glass -->
+              <div class="lrp-screen">
+                <!-- Boot / Wake Layer -->
+                <div id="lrp-boot-layer" class="lrp-boot-layer" aria-hidden="true">
+                  <svg class="lrp-boot-icon" viewBox="0 0 64 64" fill="none">
+                    <circle cx="32" cy="21" r="10" fill="#22d3ee" fill-opacity="0.9" />
+                    <circle cx="22" cy="39" r="10" fill="#fb7185" fill-opacity="0.9" />
+                    <circle cx="42" cy="39" r="10" fill="#fbbf24" fill-opacity="0.9" />
+                    <circle cx="32" cy="33" r="4.5" fill="#09090b" />
+                  </svg>
+                  <span class="font-mono text-[10px] tracking-widest text-rose-100/85">DAVINCI RESOLVE STUDIO</span>
+                </div>
+
+                <!-- Active DaVinci Resolve Mini Workspace -->
+                <div id="lrp-resolve" class="lrp-resolve">
+                  <header class="lrp-r-header">
+                    <div class="lrp-r-dots">
+                      <button type="button" id="lrp-close-dot" class="lrp-dot lrp-dot-red" title="Tutup Laptop" aria-label="Tutup laptop"></button>
+                      <span class="lrp-dot lrp-dot-amber" aria-hidden="true"></span>
+                      <span class="lrp-dot lrp-dot-green" aria-hidden="true"></span>
+                    </div>
+                    <div class="lrp-r-proj">MXCH_Studio_Reel_2026 &mdash; <span class="text-rose-300/90">Edited</span></div>
+                    <div class="lrp-r-head-actions">
+                      <button type="button" id="lrp-reset-btn" class="lrp-mini-btn" title="Reset timeline &amp; grade">Reset</button>
+                      <button type="button" id="lrp-close-screen-btn" class="lrp-mini-btn lrp-mini-btn-accent" title="Tutup layar laptop">Tutup</button>
+                    </div>
+                  </header>
+
+                  <div class="lrp-r-body">
+                    <aside id="lrp-inspector" class="lrp-r-inspector" data-active-tab="media">
+                      <div class="lrp-panel-head">
+                        <span id="lrp-panel-title">Media Pool</span>
+                        <button type="button" id="lrp-drawer-close" class="lrp-drawer-close" aria-label="Tutup panel">&times;</button>
+                      </div>
+
+                      <div class="lrp-panel-pane" data-pane="media">
+                        <div id="lrp-media-list" class="lrp-media-list"></div>
+                        <p class="lrp-panel-note">Klik klip untuk loncat atau menambahkannya kembali ke timeline.</p>
+                      </div>
+
+                      <div class="lrp-panel-pane" data-pane="color" hidden>
+                        <div class="lrp-lut-grid" id="lrp-lut-grid">
+                          <button type="button" class="lrp-lut-btn is-active" data-lut="rec709">Rec.709</button>
+                          <button type="button" class="lrp-lut-btn" data-lut="burgundy">Burgundy</button>
+                          <button type="button" class="lrp-lut-btn" data-lut="tealOrange">Teal/Org</button>
+                          <button type="button" class="lrp-lut-btn" data-lut="noir">Noir B&amp;W</button>
+                          <button type="button" class="lrp-lut-btn" data-lut="cyber">Cyber</button>
+                        </div>
+                        <div class="lrp-sliders">
+                          <label class="lrp-slider-row">
+                            <span>Exp <b id="lrp-val-exp">100%</b></span>
+                            <input type="range" id="lrp-sl-exp" min="65" max="140" value="100" />
+                          </label>
+                          <label class="lrp-slider-row">
+                            <span>Con <b id="lrp-val-con">100%</b></span>
+                            <input type="range" id="lrp-sl-con" min="70" max="155" value="100" />
+                          </label>
+                          <label class="lrp-slider-row">
+                            <span>Sat <b id="lrp-val-sat">100%</b></span>
+                            <input type="range" id="lrp-sl-sat" min="0" max="180" value="100" />
+                          </label>
+                          <label class="lrp-slider-row">
+                            <span>Warm <b id="lrp-val-warm">0</b></span>
+                            <input type="range" id="lrp-sl-warm" min="-40" max="40" value="0" />
+                          </label>
+                          <label class="lrp-slider-row">
+                            <span>Vig <b id="lrp-val-vig">28%</b></span>
+                            <input type="range" id="lrp-sl-vig" min="0" max="85" value="28" />
+                          </label>
+                        </div>
+                      </div>
+
+                      <div class="lrp-panel-pane" data-pane="effects" hidden>
+                        <div class="lrp-fx-list">
+                          <label class="lrp-fx-item">
+                            <input type="checkbox" id="lrp-fx-letterbox" checked />
+                            <span>Cinema Bars 2.39:1</span>
+                          </label>
+                          <label class="lrp-fx-item">
+                            <input type="checkbox" id="lrp-fx-rec" />
+                            <span>REC Overlay &amp; Frame</span>
+                          </label>
+                          <label class="lrp-fx-item">
+                            <input type="checkbox" id="lrp-fx-lower" checked />
+                            <span>Lower Third (MXCH.ID)</span>
+                          </label>
+                          <label class="lrp-fx-item">
+                            <input type="checkbox" id="lrp-fx-grain" />
+                            <span>35mm Film Grain</span>
+                          </label>
+                        </div>
+                      </div>
+
+                      <div class="lrp-panel-pane" data-pane="deliver" hidden>
+                        <div class="lrp-deliver-box">
+                          <div class="lrp-deliver-spec"><span>Format</span><b>MP4 &middot; H.264</b></div>
+                          <div class="lrp-deliver-spec"><span>Res</span><b>3840 &times; 2160 (24p)</b></div>
+                          <div class="lrp-deliver-spec"><span>Color</span><b id="lrp-del-lut">Rec.709</b></div>
+                          <div class="lrp-deliver-spec"><span>Clips</span><b id="lrp-del-clips">4</b></div>
+                          <div class="lrp-render-bar"><span id="lrp-render-fill"></span></div>
+                          <button type="button" id="lrp-render-btn" class="lrp-render-btn">Add &amp; Start Render</button>
+                          <p id="lrp-render-msg" class="lrp-render-msg">Siap render timeline.</p>
+                        </div>
+                      </div>
+                    </aside>
+
+                    <div class="lrp-r-viewer">
+                      <div class="lrp-canvas-wrap">
+                        <canvas id="lrp-canvas" width="640" height="360"></canvas>
+                        <div class="lrp-viewer-badges">
+                          <span id="lrp-badge-lut" class="lrp-v-badge">Rec.709</span>
+                          <span class="lrp-v-badge">24 fps</span>
+                        </div>
+                      </div>
+
+                      <div class="lrp-transport">
+                        <div class="lrp-tp-group">
+                          <button type="button" id="lrp-btn-start" class="lrp-tp-btn" title="Ke awal" aria-label="Ke awal">
+                            <svg viewBox="0 0 24 24" class="size-3" fill="currentColor"><path d="M6 5h2v14H6V5zm3.5 7L19 19V5l-9.5 7z"/></svg>
+                          </button>
+                          <button type="button" id="lrp-btn-play" class="lrp-tp-btn lrp-tp-play" title="Play / Pause" aria-label="Play atau Pause">
+                            <svg id="lrp-ico-play" viewBox="0 0 24 24" class="size-3.5" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                            <svg id="lrp-ico-pause" viewBox="0 0 24 24" class="size-3.5 hidden" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+                          </button>
+                          <button type="button" id="lrp-btn-end" class="lrp-tp-btn" title="Ke akhir" aria-label="Ke akhir">
+                            <svg viewBox="0 0 24 24" class="size-3" fill="currentColor"><path d="M16 5h2v14h-2V5zM5 19l9.5-7L5 5v14z"/></svg>
+                          </button>
+                          <span id="lrp-timecode" class="lrp-timecode">00:00:00:00</span>
+                        </div>
+                        <div class="lrp-tp-group">
+                          <button type="button" id="lrp-btn-split" class="lrp-tp-btn lrp-tp-tool" title="Potong klip di playhead (Blade)">
+                            <svg viewBox="0 0 24 24" class="size-3" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></svg>
+                            <span>Split</span>
+                          </button>
+                          <button type="button" id="lrp-btn-delete" class="lrp-tp-btn lrp-tp-tool" title="Hapus klip terpilih">
+                            <svg viewBox="0 0 24 24" class="size-3" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+                            <span>Del</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="lrp-r-timeline">
+                    <div class="lrp-tl-labels">
+                      <div class="lrp-tl-ruler-sp"></div>
+                      <div class="lrp-tl-lbl">V2</div>
+                      <div class="lrp-tl-lbl lrp-tl-lbl-v1">V1</div>
+                      <div class="lrp-tl-lbl lrp-tl-lbl-a1">A1</div>
+                    </div>
+                    <div id="lrp-tl-area" class="lrp-tl-area">
+                      <div class="lrp-tl-ruler">
+                        <span>00:00</span>
+                        <span>00:03</span>
+                        <span>00:06</span>
+                        <span>00:09</span>
+                        <span>00:12</span>
+                        <span>00:15</span>
+                      </div>
+                      <div class="lrp-tl-track lrp-tl-v2">
+                        <div class="lrp-fx-clip" id="lrp-fx-bar">Adjustment Grade &middot; Rec.709</div>
+                      </div>
+                      <div id="lrp-tl-v1" class="lrp-tl-track lrp-tl-v1"></div>
+                      <div class="lrp-tl-track lrp-tl-a1">
+                        <div class="lrp-audio-clip">
+                          <span class="lrp-audio-name">Studio_Ambient_Mix.wav</span>
+                          <div class="lrp-waveform" aria-hidden="true"></div>
+                        </div>
+                      </div>
+                      <div id="lrp-playhead" class="lrp-playhead">
+                        <span class="lrp-ph-cap"></span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <nav class="lrp-r-tabs" aria-label="DaVinci Resolve pages">
+                    <button type="button" class="lrp-page-tab is-active" data-tab="media">Media</button>
+                    <button type="button" class="lrp-page-tab" data-tab="edit">Edit</button>
+                    <button type="button" class="lrp-page-tab" data-tab="color">Color</button>
+                    <button type="button" class="lrp-page-tab" data-tab="effects">Effects</button>
+                    <button type="button" class="lrp-page-tab" data-tab="deliver">Deliver</button>
+                  </nav>
+                </div>
+              </div>
+
+              <!-- Bottom Bezel / Chin -->
+              <div class="lrp-bottom-bezel">
+                <span class="lrp-chin-label">MXCH PRO STUDIO</span>
+              </div>
+            </div>
+
+            <!-- Outer Metallic Burgundy Shell (visible when closed — reads upright left-to-right!) -->
+            <div id="lrp-lid-outer" class="lrp-lid-outer" title="Geser ke atas atau tekan untuk membuka">
+              <div class="lrp-outer-sheen" aria-hidden="true"></div>
+              <div class="lrp-outer-emblem">
+                <span class="lrp-emblem-mark">MXCH</span>
+                <span class="lrp-emblem-sub">PRO STUDIO</span>
+              </div>
+              <div class="lrp-outer-front-notch" aria-hidden="true"></div>
+            </div>
+
+            <!-- Extruded Lid Thickness Rim Edges (Burgundy Metal) -->
+            <div class="lrp-lid-right" aria-hidden="true"></div>
+            <div class="lrp-lid-left" aria-hidden="true"></div>
+            <div class="lrp-lid-top-edge" aria-hidden="true">
+              <span class="lrp-lid-notch-groove"></span>
+            </div>
+            <div class="lrp-lid-bottom-edge" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p id="lrp-open-hint" class="lrp-open-hint text-stone-700 dark:text-rose-200/75">
+      Geser ke bawah pada bezel atas / bodi atau tekan <b>Tutup</b> untuk melipat laptop kembali
+    </p>
+  </div>
+</section>
+
+<style>
+  /* Bias warna internal di balik container .liquid-glass */
+  .lrp-ambient-glow {
+    position: absolute;
+    left: 50%;
+    top: 36%;
+    width: 68%;
+    height: 58%;
+    transform: translate(-50%, -50%);
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgba(162, 16, 52, 0.22), transparent 68%);
+    filter: blur(50px);
+    pointer-events: none;
+  }
+  .lrp-ambient-cyan {
+    position: absolute;
+    right: 6%;
+    bottom: 6%;
+    width: 32%;
+    height: 32%;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgba(34, 211, 238, 0.14), transparent 70%);
+    filter: blur(42px);
+    pointer-events: none;
+  }
+
+  .lrp-closed-hint {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    margin-bottom: 6px;
+    transition: opacity 0.35s ease;
+  }
+  .lrp-hint-arrow {
+    animation: lrpFloat 2s ease-in-out infinite;
+  }
+  .lrp-blink-text {
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    animation: lrpBlink 2.2s ease-in-out infinite;
+  }
+  .lrp-open-hint {
+    position: relative;
+    z-index: 5;
+    margin-top: 10px;
+    text-align: center;
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 11px;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  .lrp-open-hint b {
+    color: #be123c;
+  }
+  :global(html.dark) .lrp-open-hint b {
+    color: #fda4af;
+  }
+
+  @keyframes lrpBlink {
+    0%, 100% { opacity: 0.25; }
+    50% { opacity: 1; }
+  }
+  @keyframes lrpFloat {
+    0%, 100% { transform: translateY(2px); opacity: 0.4; }
+    50% { transform: translateY(-4px); opacity: 1; }
+  }
+
+  /* Responsive Fixed-Proportion 3D Stage */
+  .lrp-stage-outer {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: visible;
+    min-height: 150px;
+  }
+  .lrp-scaler {
+    position: relative;
+    width: 860px;
+    height: 340px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-origin: center center;
+    perspective: 1750px;
+    perspective-origin: 50% 50%;
+    flex-shrink: 0;
+  }
+
+   /* Locked 3D World Rig (dimensions: W = 620px, D = 350px) */
+  .lrp-world {
+    position: relative;
+    width: 620px;
+    height: 350px;
+    transform-style: preserve-3d;
+    /* Driven by JS: transitions smoothly from closed photo-2 angle to crisp open angle — NO user spin! */
+    --world-rx: -24deg;
+    --world-ry: -23deg;
+    --world-x: 7.4px;
+    --world-y: -23px;
+    --lid-rx: -90deg;
+    transform: translate3d(var(--world-x), var(--world-y), 0) rotateX(var(--world-rx)) rotateY(var(--world-ry));
+    will-change: transform;
+  }
+
+  .lrp-desk-shadow {
+    position: absolute;
+    left: -18px;
+    right: -24px;
+    top: 175px;
+    height: 350px;
+    transform-origin: center top;
+    transform: translateY(22px) translateZ(165px) rotateX(90deg);
+    border-radius: 24px;
+    background: radial-gradient(ellipse at center, rgba(16, 4, 10, 0.78) 0%, rgba(16, 4, 10, 0.35) 56%, transparent 78%);
+    filter: blur(18px);
+    pointer-events: none;
+  }
+
+  /* =========================================================
+     BASE CHASSIS SLAB (W=620, D=350, Thickness=20px Burgundy)
+     ========================================================= */
+  .lrp-base-slab {
+    position: absolute;
+    top: 175px;
+    left: 0;
+    width: 620px;
+    height: 350px;
+    transform-origin: center top;
+    transform-style: preserve-3d;
+    transform: translateZ(-175px) rotateX(90deg);
+    cursor: grab;
+    touch-action: none;
+  }
+  .lrp-base-slab:active {
+    cursor: grabbing;
+  }
+
+  /* Top Face: Keyboard Deck (Metallic Burgundy Chassis) */
+  .lrp-base-top {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px 12px 14px 14px;
+    padding: 18px 18px 14px;
+    display: grid;
+    grid-template-columns: 32px 1fr 32px;
+    grid-template-rows: 1fr 112px;
+    gap: 12px 10px;
+    background:
+      linear-gradient(155deg, #6d142c 0%, #4d0d1f 48%, #340815 100%);
+    border: 1.5px solid rgba(255, 196, 212, 0.34);
+    box-shadow:
+      inset 0 2px 10px rgba(255, 224, 232, 0.14),
+      inset 0 -8px 22px rgba(20, 4, 10, 0.55);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .lrp-deck-speakers {
+    grid-row: 1;
+    border-radius: 6px;
+    opacity: 0.52;
+    background-image: radial-gradient(circle, #140509 1.2px, transparent 1.5px);
+    background-size: 5px 5px;
+    border: 1px solid rgba(255, 200, 215, 0.08);
+  }
+  .lrp-deck-spk-l { grid-column: 1; }
+  .lrp-deck-spk-r { grid-column: 3; }
+
+  /* Recessed Keyboard Well + Animated RGB Underglow Plate */
+  .lrp-kb-well {
+    grid-column: 2;
+    grid-row: 1;
+    position: relative;
+    padding: 6px;
+    border-radius: 7px;
+    background: #14060b;
+    border: 1px solid rgba(255, 180, 200, 0.22);
+    box-shadow:
+      inset 0 3px 10px rgba(0, 0, 0, 0.8),
+      0 1px 0 rgba(255, 200, 215, 0.15);
+    overflow: hidden;
+  }
+  .lrp-kb-rgb-plate {
+    position: absolute;
+    inset: 2px;
+    border-radius: 5px;
+    opacity: 0.06;
+    background: linear-gradient(
+      115deg,
+      #ff0055 0%,
+      #ff9500 18%,
+      #ffe600 34%,
+      #00f5a0 52%,
+      #00d9ff 70%,
+      #9b5cff 86%,
+      #ff0055 100%
+    );
+    background-size: 300% 300%;
+    filter: blur(5px);
+    transition: opacity 0.45s ease;
+    animation: lrpRgbFlow 4.2s linear infinite;
+  }
+  .lrp-stage-outer[data-open="true"] .lrp-base-slab {
+    pointer-events: none;
+  }
+
+  .lrp-keyboard {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    gap: 3px;
+  }
+  :global(.lrp-kb-row) {
+    display: flex;
+    align-items: stretch;
+    gap: 3px;
+    flex: 1;
+  }
+  :global(.lrp-kb-row-fn) {
+    flex: 0.76;
+  }
+  :global(.lrp-key) {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    border-radius: 3.5px;
+    background: linear-gradient(180deg, #21161c 0%, #140c11 100%);
+    border: 1px solid rgba(255, 210, 222, 0.16);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      0 1.5px 0 #090306;
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 7.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: rgba(244, 220, 228, 0.55);
+    user-select: none;
+    transition: color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+  }
+  :global(.lrp-key-fn) {
+    font-size: 6.5px;
+  }
+  :global(.lrp-key-pwr) {
+    background: linear-gradient(180deg, #4b1022 0%, #240710 100%);
+    color: #fda4af;
+  }
+  :global(.lrp-key-arrow-stack) {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  :global(.lrp-key-arrow-stack .lrp-key) {
+    flex: 1;
+    font-size: 6px;
+    line-height: 1;
+  }
+
+  /* Active Per-Key Cycling RGB Wave when laptop opens! */
+  .lrp-stage-outer[data-open="true"] :global(.lrp-key) {
+    animation: lrpKeyRgb 4.2s linear infinite;
+    animation-delay: var(--rgb-delay, 0s);
+  }
+  .lrp-stage-outer[data-open="true"] :global(.lrp-key-space) {
+    box-shadow:
+      inset 0 -2px 0 currentColor,
+      0 0 8px currentColor,
+      0 1.5px 0 #090306;
+  }
+
+  @keyframes lrpRgbFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes lrpKeyRgb {
+    0%, 100% {
+      color: #ff6b93;
+      border-color: rgba(255, 68, 120, 0.85);
+      box-shadow: 0 0 6px rgba(255, 45, 105, 0.55), inset 0 1px 0 rgba(255, 160, 185, 0.25);
+    }
+    20% {
+      color: #ffc35a;
+      border-color: rgba(255, 184, 56, 0.85);
+      box-shadow: 0 0 6px rgba(255, 174, 0, 0.5), inset 0 1px 0 rgba(255, 224, 150, 0.25);
+    }
+    40% {
+      color: #5effb4;
+      border-color: rgba(34, 240, 152, 0.85);
+      box-shadow: 0 0 6px rgba(16, 225, 140, 0.52), inset 0 1px 0 rgba(160, 255, 210, 0.25);
+    }
+    60% {
+      color: #5be8ff;
+      border-color: rgba(34, 211, 238, 0.88);
+      box-shadow: 0 0 6px rgba(14, 195, 235, 0.55), inset 0 1px 0 rgba(165, 243, 252, 0.28);
+    }
+    80% {
+      color: #c58aff;
+      border-color: rgba(176, 104, 255, 0.85);
+      box-shadow: 0 0 6px rgba(160, 80, 255, 0.55), inset 0 1px 0 rgba(220, 190, 255, 0.25);
+    }
+  }
+
+  /* Palm Rest & Trackpad */
+  .lrp-palm-row {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 18px;
+  }
+  .lrp-palm-badge,
+  .lrp-palm-spec {
+    width: 112px;
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    color: rgba(255, 214, 226, 0.36);
+  }
+  .lrp-palm-spec {
+    text-align: right;
+  }
+  .lrp-trackpad {
+    position: relative;
+    width: 224px;
+    height: 100%;
+    border-radius: 10px;
+    background: linear-gradient(155deg, #4b0d1f 0%, #370916 100%);
+    border: 1.5px solid rgba(255, 196, 214, 0.24);
+    box-shadow:
+      inset 0 2px 6px rgba(0, 0, 0, 0.35),
+      0 1px 0 rgba(255, 214, 226, 0.14);
+    overflow: hidden;
+  }
+  .lrp-trackpad-glint {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(125deg, rgba(255, 255, 255, 0.08) 0%, transparent 45%);
+    pointer-events: none;
+  }
+
+  .lrp-base-bottom {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    background: #24050e;
+    transform: translateZ(-20px) rotateY(180deg);
+  }
+
+  /* Extruded Front Wall (20px Metallic Burgundy Thickness) */
+  .lrp-base-front {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 20px;
+    transform-origin: top center;
+    transform: rotateX(-90deg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    border-radius: 0 0 8px 8px;
+    background: linear-gradient(180deg, #982442 0%, #631228 45%, #370815 100%);
+    border: 1px solid rgba(255, 200, 216, 0.35);
+    border-top: 1px solid rgba(255, 232, 240, 0.45);
+    box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.45);
+  }
+  .lrp-front-left-detail,
+  .lrp-front-right-detail {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .lrp-front-led-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 9999px;
+    background: #f59e0b;
+    box-shadow: 0 0 6px #f59e0b;
+    transition: background 0.35s ease, box-shadow 0.35s ease;
+  }
+  .lrp-front-led-dot.is-awake {
+    background: #34d399;
+    box-shadow: 0 0 7px #34d399;
+  }
+  .lrp-front-slot {
+    width: 34px;
+    height: 4px;
+    border-radius: 9999px;
+    background: #140409;
+    border: 1px solid rgba(255, 200, 216, 0.2);
+  }
+  .lrp-front-scoop {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    transform: translateX(-50%);
+    width: 84px;
+    height: 8px;
+    border-radius: 0 0 8px 8px;
+    background: linear-gradient(180deg, #1b050b, #4a0d1e);
+    border: 1px solid rgba(255, 200, 216, 0.28);
+    border-top: 0;
+  }
+  .lrp-front-speaker-slit {
+    width: 96px;
+    height: 3.5px;
+    border-radius: 9999px;
+    background: #140409;
+    box-shadow: inset 0 1px 2px #000;
+  }
+  .lrp-rgb-lightbar {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 0;
+    height: 2.5px;
+    border-radius: 9999px;
+    opacity: 0;
+    background: linear-gradient(90deg, #ff0055, #ffe600, #00f5a0, #00d9ff, #9b5cff, #ff0055);
+    background-size: 250% 100%;
+    box-shadow: 0 0 12px rgba(255, 70, 120, 0.65);
+    transition: opacity 0.45s ease;
+    animation: lrpRgbFlow 4.2s linear infinite;
+  }
+  .lrp-stage-outer[data-open="true"] .lrp-rgb-lightbar {
+    opacity: 0.92;
+  }
+
+  /* Back Wall */
+  .lrp-base-back {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: 20px;
+    transform-origin: bottom center;
+    transform: rotateX(90deg);
+    background: linear-gradient(180deg, #3c0a18, #5c1226);
+    border: 1px solid rgba(255, 200, 216, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 36px;
+  }
+  .lrp-rear-vent {
+    width: 82px;
+    height: 8px;
+    border-radius: 2px;
+    background: repeating-linear-gradient(90deg, #100307 0px, #100307 3px, #4b1020 3px, #4b1020 5px);
+  }
+  .lrp-hinge-cap {
+    width: 210px;
+    height: 8px;
+    border-radius: 3px;
+    background: #1a060c;
+  }
+
+  /* RIGHT SIDE WALL (clearly visible in locked 3/4 view — photo 2 vibe!) */
+  .lrp-base-right {
+    position: absolute;
+    left: 100%;
+    top: 0;
+    bottom: 0;
+    width: 20px;
+    transform-origin: left center;
+    transform: rotateY(90deg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 18px;
+    padding-top: 30px;
+    background: linear-gradient(90deg, #88203c 0%, #581024 55%, #310713 100%);
+    border: 1px solid rgba(255, 200, 216, 0.36);
+    box-shadow: inset -2px 0 6px rgba(0, 0, 0, 0.4);
+  }
+  .lrp-side-vent {
+    width: 9px;
+    height: 54px;
+    border-radius: 2px;
+    background: repeating-linear-gradient(180deg, #120408 0px, #120408 3px, #4a1020 3px, #4a1020 5px);
+    border: 1px solid rgba(255, 195, 212, 0.16);
+  }
+  .lrp-side-port {
+    border-radius: 2px;
+    background: #0e0407;
+    border: 1px solid rgba(255, 204, 218, 0.28);
+    box-shadow: inset 0 0 3px #000;
+  }
+  .lrp-sp-hdmi { width: 8px; height: 22px; }
+  .lrp-sp-usbc { width: 6px; height: 15px; border-radius: 9999px; }
+  .lrp-sp-sd { width: 6px; height: 34px; }
+  .lrp-sp-jack { width: 7px; height: 7px; border-radius: 9999px; }
+  .lrp-sp-mag { width: 8px; height: 20px; border-color: rgba(251, 191, 36, 0.55); }
+
+  .lrp-base-left {
+    position: absolute;
+    right: 100%;
+    top: 0;
+    bottom: 0;
+    width: 20px;
+    transform-origin: right center;
+    transform: rotateY(-90deg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    padding-top: 34px;
+    background: linear-gradient(270deg, #801e39 0%, #520f22 55%, #2f0612 100%);
+    border: 1px solid rgba(255, 200, 216, 0.3);
+  }
+
+  /* Hinge Barrel */
+  .lrp-hinge-barrel {
+    position: absolute;
+    left: 64px;
+    right: 64px;
+    top: 171px;
+    height: 10px;
+    border-radius: 9999px;
+    transform: translateZ(-173px);
+    background: linear-gradient(90deg, #2d0712 0%, #86203c 18%, #3c0a18 50%, #86203c 82%, #2d0712 100%);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+    pointer-events: none;
+  }
+
+  /* =========================================================
+     UPPER LID SLAB (W=620, H=350, Thickness=9px Metallic Burgundy)
+     ========================================================= */
+  .lrp-lid-pivot {
+    position: absolute;
+    top: -175px;
+    left: 0;
+    width: 620px;
+    height: 350px;
+    transform-origin: center bottom;
+    transform-style: preserve-3d;
+    transform: translateZ(-175px) translateY(-1px) rotateX(var(--lid-rx));
+    will-change: transform;
+  }
+
+  /* Inner Display Side (Metallic Burgundy Bezel + Clearly Visible Camera!) */
+  .lrp-lid-inner {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0 11px;
+    border-radius: 13px 13px 6px 6px;
+    background: linear-gradient(160deg, #741630 0%, #480c1e 48%, #2e0713 100%);
+    border: 2px solid rgba(255, 198, 214, 0.38);
+    box-shadow:
+      inset 0 1.5px 4px rgba(255, 226, 234, 0.22),
+      0 20px 44px rgba(0, 0, 0, 0.55);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    overflow: hidden;
+  }
+
+  /* Top Bezel (Head) — Burgundy Metallic Frame with Clear Camera Cluster */
+  .lrp-top-bezel {
+    position: relative;
+    height: 22px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    touch-action: none;
+  }
+  .lrp-top-bezel:active {
+    cursor: grabbing;
+  }
+  .lrp-cam-cluster {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 16px;
+    border-radius: 0 0 9px 9px;
+    background: rgba(18, 5, 10, 0.88);
+    border: 1px solid rgba(255, 190, 210, 0.26);
+    border-top: 0;
+  }
+  .lrp-cam-mic {
+    width: 3px;
+    height: 3px;
+    border-radius: 9999px;
+    background: #050204;
+    border: 1px solid rgba(255, 190, 210, 0.22);
+  }
+  .lrp-cam-ir {
+    width: 5px;
+    height: 5px;
+    border-radius: 9999px;
+    background: radial-gradient(circle, #4c1d2e 0%, #100308 75%);
+    border: 1px solid rgba(255, 180, 200, 0.2);
+  }
+  .lrp-cam-lens {
+    position: relative;
+    width: 9px;
+    height: 9px;
+    border-radius: 9999px;
+    background: radial-gradient(circle at 38% 36%, #38bdf8 0%, #1e3a8a 42%, #020617 85%);
+    border: 1.5px solid rgba(255, 210, 224, 0.45);
+    box-shadow: 0 0 6px rgba(56, 189, 248, 0.45);
+  }
+  .lrp-cam-glint {
+    position: absolute;
+    top: 1.5px;
+    left: 1.5px;
+    width: 2.5px;
+    height: 2.5px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.85);
+  }
+  .lrp-cam-led {
+    width: 5px;
+    height: 5px;
+    border-radius: 9999px;
+    background: #27272a;
+    transition: background 0.35s ease, box-shadow 0.35s ease;
+  }
+  .lrp-cam-led.is-on {
+    background: #34d399;
+    box-shadow: 0 0 8px #34d399;
+  }
+
+  /* Bottom Bezel / Chin */
+  .lrp-bottom-bezel {
+    height: 19px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .lrp-chin-label {
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 8px;
+    letter-spacing: 0.34em;
+    padding-left: 0.34em;
+    color: rgba(255, 218, 228, 0.6);
+  }
+
+  /* Outer Metallic Burgundy Lid Shell (upright left-to-right when folded closed!) */
+  .lrp-lid-outer {
+    position: absolute;
+    inset: 0;
+    border-radius: 13px 13px 6px 6px;
+    transform: translateZ(-9px) rotateX(180deg);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background:
+      linear-gradient(148deg, #881f3b 0%, #5c1227 42%, #320713 100%);
+    border: 1.5px solid rgba(255, 206, 220, 0.42);
+    box-shadow:
+      inset 0 2px 14px rgba(255, 226, 236, 0.22),
+      inset 0 -10px 26px rgba(18, 3, 8, 0.55);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    touch-action: none;
+    overflow: hidden;
+  }
+  .lrp-lid-outer:active {
+    cursor: grabbing;
+  }
+  .lrp-outer-sheen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      118deg,
+      transparent 16%,
+      rgba(255, 235, 240, 0.1) 38%,
+      rgba(255, 245, 248, 0.22) 45%,
+      transparent 58%
+    );
+    pointer-events: none;
+  }
+  .lrp-outer-emblem {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+  .lrp-emblem-mark {
+    font-family: "Space Grotesk", system-ui, sans-serif;
+    font-size: 40px;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    padding-left: 0.28em;
+    background: linear-gradient(180deg, #fff5f7 0%, #f5b8c8 56%, #b26178 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 3px 12px rgba(20, 3, 9, 0.55));
+  }
+  .lrp-emblem-sub {
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 10px;
+    letter-spacing: 0.36em;
+    padding-left: 0.36em;
+    color: rgba(255, 224, 234, 0.72);
+  }
+  .lrp-outer-front-notch {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 56px;
+    height: 3px;
+    border-radius: 9999px;
+    background: rgba(255, 224, 234, 0.42);
+  }
+
+  /* Lid 9px Metallic Burgundy Thickness Rim Edges */
+  .lrp-lid-right {
+    position: absolute;
+    left: 100%;
+    top: 0;
+    bottom: 0;
+    width: 9px;
+    transform-origin: left center;
+    transform: rotateY(90deg);
+    background: linear-gradient(90deg, #982442 0%, #5e1227 65%, #3a0917 100%);
+    border: 1px solid rgba(255, 200, 216, 0.35);
+  }
+  .lrp-lid-left {
+    position: absolute;
+    right: 100%;
+    top: 0;
+    bottom: 0;
+    width: 9px;
+    transform-origin: right center;
+    transform: rotateY(-90deg);
+    background: linear-gradient(270deg, #982442 0%, #5e1227 65%, #3a0917 100%);
+    border: 1px solid rgba(255, 200, 216, 0.3);
+  }
+  .lrp-lid-top-edge {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: 9px;
+    transform-origin: bottom center;
+    transform: rotateX(90deg);
+    background: linear-gradient(180deg, #a82b4b 0%, #68142b 65%, #3d0918 100%);
+    border: 1px solid rgba(255, 210, 224, 0.38);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .lrp-lid-notch-groove {
+    width: 74px;
+    height: 3px;
+    border-radius: 9999px;
+    background: rgba(25, 4, 10, 0.55);
+  }
+  .lrp-lid-bottom-edge {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 9px;
+    transform-origin: top center;
+    transform: rotateX(-90deg);
+    background: #3d0918;
+  }
+
+  /* =========================================================
+     DAVINCI RESOLVE MINI APP UI
+     ========================================================= */
+  .lrp-screen {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    border-radius: 5px;
+    overflow: hidden;
+    background: #09090b;
+    border: 1.5px solid #16050a;
+    box-shadow: 0 0 0 1px rgba(255, 204, 218, 0.14);
+  }
+  .lrp-boot-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: radial-gradient(circle at 50% 45%, #2b0a17, #070609 70%);
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+  .lrp-boot-icon {
+    width: 44px;
+    height: 44px;
+    filter: drop-shadow(0 0 18px rgba(251, 113, 133, 0.45));
+  }
+
+  .lrp-resolve {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    background: #141417;
+    color: #e4e4e7;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 9.5px;
+    pointer-events: none;
+    user-select: none;
+  }
+ .lrp-stage-outer[data-open="true"] .lrp-resolve {
+    pointer-events: auto;
+    transform: translateZ(2px);
+    z-index: 30;
+  }
+  .lrp-r-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: 23px;
+    flex-shrink: 0;
+    padding: 0 8px;
+    background: #1d1d22;
+    border-bottom: 1px solid #09090b;
+  }
+  .lrp-r-dots {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .lrp-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    border: 0;
+    padding: 0;
+  }
+  .lrp-dot-red { background: #ef4444; cursor: pointer; }
+  .lrp-dot-amber { background: #f59e0b; }
+  .lrp-dot-green { background: #22c55e; }
+  .lrp-r-proj {
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 8.5px;
+    color: #d4d4d8;
+    white-space: nowrap;
+  }
+  .lrp-r-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .lrp-mini-btn {
+    border-radius: 4px;
+    border: 1px solid #3f3f46;
+    background: #27272a;
+    color: #e4e4e7;
+    padding: 1.5px 6px;
+    font-size: 8px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .lrp-mini-btn:hover { background: #3f3f46; }
+  .lrp-mini-btn-accent {
+    border-color: rgba(251, 113, 133, 0.45);
+    background: rgba(159, 18, 57, 0.6);
+    color: #ffe4e6;
+  }
+  .lrp-mini-btn-accent:hover { background: rgba(190, 18, 60, 0.8); }
+
+  .lrp-r-body {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    overflow: hidden;
+    border-bottom: 1px solid #09090b;
+  }
+
+  .lrp-r-inspector {
+    width: 192px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    background: #1a1a1f;
+    border-right: 1px solid #09090b;
+    overflow-y: auto;
+  }
+  .lrp-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 8px;
+    background: #222228;
+    border-bottom: 1px solid #121215;
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: #fda4af;
+    text-transform: uppercase;
+  }
+  .lrp-drawer-close {
+    display: none;
+    border: 0;
+    background: transparent;
+    color: #d4d4d8;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .lrp-panel-pane {
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .lrp-panel-pane[hidden] { display: none; }
+
+  .lrp-media-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  :global(.lrp-media-item) {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    padding: 4px 5px;
+    border-radius: 4px;
+    border: 1px solid #2e2e36;
+    background: #121215;
+    color: #e4e4e7;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  :global(.lrp-media-item:hover) {
+    border-color: #fb7185;
+    background: #24141b;
+  }
+  :global(.lrp-media-thumb) {
+    width: 28px;
+    height: 17px;
+    flex-shrink: 0;
+    border-radius: 2px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  :global(.lrp-media-meta) {
+    min-width: 0;
+    flex: 1;
+  }
+  :global(.lrp-media-name) {
+    display: block;
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 7.5px;
+    color: #f4f4f5;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  :global(.lrp-media-dur) {
+    display: block;
+    font-size: 7px;
+    color: #a1a1aa;
+  }
+  .lrp-panel-note {
+    margin: 2px 0 0;
+    font-size: 7px;
+    line-height: 1.3;
+    color: #71717a;
+  }
+
+  .lrp-lut-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 3px;
+  }
+  .lrp-lut-btn {
+    border-radius: 4px;
+    border: 1px solid #32323b;
+    background: #141418;
+    color: #d4d4d8;
+    padding: 3px 4px;
+    font-size: 7.5px;
+    cursor: pointer;
+  }
+  .lrp-lut-btn.is-active {
+    border-color: #fb7185;
+    background: rgba(159, 18, 57, 0.5);
+    color: #fff1f4;
+  }
+  .lrp-sliders {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-top: 2px;
+  }
+  .lrp-slider-row {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    font-size: 7.5px;
+    color: #a1a1aa;
+  }
+  .lrp-slider-row span {
+    display: flex;
+    justify-content: space-between;
+  }
+  .lrp-slider-row b {
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    color: #f4f4f5;
+    font-weight: 500;
+  }
+  .lrp-slider-row input[type="range"] {
+    width: 100%;
+    height: 4px;
+    accent-color: #fb7185;
+    cursor: pointer;
+  }
+
+  .lrp-fx-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .lrp-fx-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3.5px 5px;
+    border-radius: 4px;
+    background: #121216;
+    border: 1px solid #2b2b34;
+    font-size: 8px;
+    cursor: pointer;
+  }
+  .lrp-fx-item input { accent-color: #fb7185; }
+
+  .lrp-deliver-box {
+    display: flex;
+    flex-direction: column;
+    gap: 3.5px;
+  }
+  .lrp-deliver-spec {
+    display: flex;
+    justify-content: space-between;
+    font-size: 7.5px;
+    color: #a1a1aa;
+    padding: 2px 0;
+    border-bottom: 1px solid #25252d;
+  }
+  .lrp-deliver-spec b {
+    color: #f4f4f5;
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-weight: 500;
+  }
+  .lrp-render-bar {
+    height: 5px;
+    margin-top: 3px;
+    border-radius: 9999px;
+    background: #27272f;
+    overflow: hidden;
+  }
+  .lrp-render-bar span {
+    display: block;
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #e11d48, #34d399);
+    transition: width 0.08s linear;
+  }
+  .lrp-render-btn {
+    margin-top: 2px;
+    border: 0;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #be123c, #e11d48);
+    color: #fff;
+    padding: 4.5px 7px;
+    font-size: 8px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .lrp-render-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .lrp-render-msg {
+    margin: 0;
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 7px;
+    color: #6ee7b7;
+  }
+
+  .lrp-r-viewer {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: #0d0d10;
+  }
+  .lrp-canvas-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+    background: #09090b;
+  }
+  #lrp-canvas {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border-radius: 2px;
+    background: #000;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.7);
+  }
+  .lrp-viewer-badges {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    gap: 4px;
+    pointer-events: none;
+  }
+  .lrp-v-badge {
+    border-radius: 3px;
+    background: rgba(9, 9, 11, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 1px 5px;
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 7px;
+    color: #e4e4e7;
+  }
+
+  .lrp-transport {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    height: 24px;
+    flex-shrink: 0;
+    padding: 0 8px;
+    background: #18181c;
+    border-top: 1px solid #09090b;
+  }
+  .lrp-tp-group { display: flex; align-items: center; gap: 4px; }
+  .lrp-tp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    height: 17px;
+    padding: 0 5px;
+    border-radius: 3px;
+    border: 1px solid #2e2e36;
+    background: #232329;
+    color: #e4e4e7;
+    font-size: 7.5px;
+    cursor: pointer;
+  }
+  .lrp-tp-btn:hover { border-color: #fb7185; color: #fff; }
+  .lrp-tp-play {
+    width: 24px;
+    background: rgba(190, 18, 60, 0.65);
+    border-color: rgba(251, 113, 133, 0.55);
+  }
+  .lrp-timecode {
+    margin-left: 4px;
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 8.5px;
+    letter-spacing: 0.04em;
+    color: #fda4af;
+  }
+
+  .lrp-r-timeline {
+    position: relative;
+    z-index: 10;
+    pointer-events: auto;
+    display: flex;
+    height: 76px;
+    flex-shrink: 0;
+    background: #111115;
+    border-bottom: 1px solid #09090b;
+    overflow: hidden;
+  }
+  .lrp-tl-labels {
+    width: 24px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    background: #19191f;
+    border-right: 1px solid #09090b;
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 7px;
+    color: #a1a1aa;
+  }
+  .lrp-tl-ruler-sp { height: 14px; border-bottom: 1px solid #09090b; }
+  .lrp-tl-lbl {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 1px solid #09090b;
+    height: 16px;
+  }
+  .lrp-tl-lbl-v1 { height: 25px; color: #67e8f9; }
+  .lrp-tl-lbl-a1 { flex: 1; color: #6ee7b7; }
+
+  .lrp-tl-area {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    cursor: ew-resize;
+    touch-action: none;
+  }
+  .lrp-tl-ruler {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 14px;
+    padding: 0 4px;
+    background: #18181d;
+    border-bottom: 1px solid #09090b;
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 6.5px;
+    color: #71717a;
+  }
+  .lrp-tl-track { position: relative; border-bottom: 1px solid #1c1c23; }
+  .lrp-tl-v2 { height: 16px; padding: 2px 3px; background: #141419; }
+  .lrp-fx-clip {
+    height: 100%;
+    border-radius: 2px;
+    padding: 0 5px;
+    display: flex;
+    align-items: center;
+    font-size: 6.5px;
+    color: #f5d0fe;
+    background: linear-gradient(90deg, rgba(162, 28, 175, 0.45), rgba(159, 18, 57, 0.45));
+    border: 1px solid rgba(240, 171, 252, 0.35);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .lrp-tl-v1 { height: 25px; background: #0f0f13; }
+  :global(.lrp-clip-block) {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    border-radius: 3px;
+    padding: 0 5px;
+    display: flex;
+    align-items: center;
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 6.8px;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    box-sizing: border-box;
+  }
+  :global(.lrp-clip-block.is-selected) {
+    border-color: #fb7185;
+    box-shadow: inset 0 0 0 1px #fda4af, 0 0 8px rgba(251, 113, 133, 0.55);
+    z-index: 2;
+  }
+  .lrp-tl-a1 { flex: 1; padding: 2px 3px; background: #0d1210; }
+  .lrp-audio-clip {
+    position: relative;
+    height: 100%;
+    border-radius: 2px;
+    background: rgba(16, 185, 129, 0.22);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+  .lrp-audio-name {
+    position: relative;
+    z-index: 2;
+    padding-left: 5px;
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 6px;
+    color: #a7f3d0;
+  }
+  .lrp-waveform {
+    position: absolute;
+    inset: 2px 0;
+    opacity: 0.45;
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(52, 211, 153, 0.8) 0px,
+      rgba(52, 211, 153, 0.8) 2px,
+      transparent 2px,
+      transparent 4px
+    );
+    clip-path: polygon(
+      0 65%, 4% 35%, 8% 72%, 12% 20%, 16% 68%, 22% 15%, 28% 78%, 34% 28%,
+      42% 62%, 48% 12%, 55% 75%, 62% 25%, 70% 60%, 78% 18%, 85% 72%, 92% 30%,
+      100% 55%, 100% 100%, 0 100%
+    );
+  }
+
+  .lrp-playhead {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0%;
+    width: 1.5px;
+    background: #fb7185;
+    box-shadow: 0 0 6px rgba(251, 113, 133, 0.9);
+    pointer-events: none;
+    z-index: 6;
+  }
+  .lrp-ph-cap {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 8px;
+    height: 10px;
+    background: #fb7185;
+    clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%);
+  }
+
+  .lrp-r-tabs {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    height: 21px;
+    flex-shrink: 0;
+    background: #1d1d22;
+  }
+  .lrp-page-tab {
+    border: 0;
+    background: transparent;
+    color: #a1a1aa;
+    padding: 2px 10px;
+    font-size: 8px;
+    font-weight: 500;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+  }
+  .lrp-page-tab:hover { color: #f4f4f5; }
+  .lrp-page-tab.is-active {
+    color: #fff1f4;
+    border-bottom-color: #fb7185;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lrp-hint-arrow,
+    .lrp-blink-text,
+    .lrp-kb-rgb-plate,
+    .lrp-rgb-lightbar {
+      animation: none;
+    }
+    .lrp-stage-outer[data-open="true"] :global(.lrp-key) {
+      animation: none;
+      border-color: rgba(251, 113, 133, 0.65);
+      color: #fecdd3;
+    }
+  }
+</style>
+
+<script>
+  type ResolveTab = 'media' | 'edit' | 'color' | 'effects' | 'deliver';
+  type MediaId = 'studio' | 'city' | 'audio' | 'outro';
+
+  interface MediaAsset {
+    id: MediaId;
+    name: string;
+    short: string;
+    duration: number;
+    color: string;
+    gradient: string;
+  }
+
+  interface TimelineClip {
+    uid: string;
+    mediaId: MediaId;
+    label: string;
+    color: string;
+    start: number;
+    duration: number;
+    offset: number;
+  }
+
+  interface GradeState {
+    lut: string;
+    exposure: number;
+    contrast: number;
+    saturation: number;
+    warmth: number;
+    vignette: number;
+  }
+
+  interface EffectsState {
+    letterbox: boolean;
+    recHud: boolean;
+    lowerThird: boolean;
+    grain: boolean;
+  }
+
+  interface KeyDef {
+    label: string;
+    grow?: number;
+    cls?: string;
+    arrows?: boolean;
+  }
+
+  const TOTAL_DUR = 15;
+  const FPS = 24;
+
+  // Layout keyboard gaming 6 baris lengkap (ANSI compact 75%)
+  const KEYBOARD_ROWS: { isFn?: boolean; keys: KeyDef[] }[] = [
+    {
+      isFn: true,
+      keys: [
+        { label: 'ESC', grow: 1.15, cls: 'lrp-key-fn' },
+        { label: 'F1', cls: 'lrp-key-fn' }, { label: 'F2', cls: 'lrp-key-fn' },
+        { label: 'F3', cls: 'lrp-key-fn' }, { label: 'F4', cls: 'lrp-key-fn' },
+        { label: 'F5', cls: 'lrp-key-fn' }, { label: 'F6', cls: 'lrp-key-fn' },
+        { label: 'F7', cls: 'lrp-key-fn' }, { label: 'F8', cls: 'lrp-key-fn' },
+        { label: 'F9', cls: 'lrp-key-fn' }, { label: 'F10', cls: 'lrp-key-fn' },
+        { label: 'F11', cls: 'lrp-key-fn' }, { label: 'F12', cls: 'lrp-key-fn' },
+        { label: 'DEL', grow: 1.1, cls: 'lrp-key-fn' },
+        { label: '⏻', grow: 0.95, cls: 'lrp-key-pwr' },
+      ],
+    },
+    {
+      keys: [
+        { label: '`' }, { label: '1' }, { label: '2' }, { label: '3' },
+        { label: '4' }, { label: '5' }, { label: '6' }, { label: '7' },
+        { label: '8' }, { label: '9' }, { label: '0' }, { label: '-' },
+        { label: '=' }, { label: '⌫', grow: 1.85 },
+      ],
+    },
+    {
+      keys: [
+        { label: 'TAB', grow: 1.45, cls: 'lrp-key-fn' },
+        { label: 'Q' }, { label: 'W' }, { label: 'E' }, { label: 'R' },
+        { label: 'T' }, { label: 'Y' }, { label: 'U' }, { label: 'I' },
+        { label: 'O' }, { label: 'P' }, { label: '[' }, { label: ']' },
+        { label: '\\', grow: 1.4 },
+      ],
+    },
+    {
+      keys: [
+        { label: 'CAPS', grow: 1.75, cls: 'lrp-key-fn' },
+        { label: 'A' }, { label: 'S' }, { label: 'D' }, { label: 'F' },
+        { label: 'G' }, { label: 'H' }, { label: 'J' }, { label: 'K' },
+        { label: 'L' }, { label: ';' }, { label: "'" },
+        { label: 'ENTER', grow: 2.15, cls: 'lrp-key-fn' },
+      ],
+    },
+    {
+      keys: [
+        { label: 'SHIFT', grow: 2.25, cls: 'lrp-key-fn' },
+        { label: 'Z' }, { label: 'X' }, { label: 'C' }, { label: 'V' },
+        { label: 'B' }, { label: 'N' }, { label: 'M' }, { label: ',' },
+        { label: '.' }, { label: '/' },
+        { label: 'SHIFT', grow: 2.55, cls: 'lrp-key-fn' },
+      ],
+    },
+    {
+      keys: [
+        { label: 'CTRL', grow: 1.25, cls: 'lrp-key-fn' },
+        { label: 'FN', grow: 1.05, cls: 'lrp-key-fn' },
+        { label: '⌘', grow: 1.05 },
+        { label: 'ALT', grow: 1.1, cls: 'lrp-key-fn' },
+        { label: '', grow: 5.5, cls: 'lrp-key-space' },
+        { label: 'ALT', grow: 1.05, cls: 'lrp-key-fn' },
+        { label: 'CTRL', grow: 1.1, cls: 'lrp-key-fn' },
+        { label: '←', grow: 0.9 },
+        { label: '', grow: 0.95, arrows: true },
+        { label: '→', grow: 0.9 },
+      ],
+    },
+  ];
+
+  const MEDIA_ASSETS: MediaAsset[] = [
+    {
+      id: 'studio',
+      name: '01_Studio_Orbit.mov',
+      short: 'Studio_Orbit',
+      duration: 4,
+      color: 'linear-gradient(135deg, #9f1239, #4c0519)',
+      gradient: 'linear-gradient(135deg, #be123c, #500724)',
+    },
+    {
+      id: 'city',
+      name: '02_Night_City.mov',
+      short: 'Night_City',
+      duration: 4,
+      color: 'linear-gradient(135deg, #0e7490, #1e1b4b)',
+      gradient: 'linear-gradient(135deg, #0891b2, #312e81)',
+    },
+    {
+      id: 'audio',
+      name: '03_Audio_Reactive.mov',
+      short: 'Audio_React',
+      duration: 4,
+      color: 'linear-gradient(135deg, #047857, #064e3b)',
+      gradient: 'linear-gradient(135deg, #059669, #065f46)',
+    },
+    {
+      id: 'outro',
+      name: '04_MXCH_Outro.mov',
+      short: 'MXCH_Outro',
+      duration: 3,
+      color: 'linear-gradient(135deg, #6b21a8, #3b0764)',
+      gradient: 'linear-gradient(135deg, #7e22ce, #4c1d95)',
+    },
+  ];
+
+  const LUT_PRESETS: Record<string, { label: string; exp: number; con: number; sat: number; warm: number; vig: number }> = {
+    rec709: { label: 'Rec.709', exp: 100, con: 100, sat: 100, warm: 0, vig: 28 },
+    burgundy: { label: 'Burgundy', exp: 96, con: 120, sat: 112, warm: 18, vig: 56 },
+    tealOrange: { label: 'Teal/Org', exp: 102, con: 124, sat: 124, warm: 10, vig: 44 },
+    noir: { label: 'Noir B&W', exp: 104, con: 138, sat: 0, warm: 0, vig: 62 },
+    cyber: { label: 'Cyber', exp: 105, con: 126, sat: 145, warm: -24, vig: 46 },
+  };
+
+  // DOM References
+  const stageOuter = document.getElementById('lrp-stage-outer');
+  const scaler = document.getElementById('lrp-scaler');
+  const world = document.getElementById('lrp-world');
+  const baseSlab = document.getElementById('lrp-base-slab');
+  const lidOuter = document.getElementById('lrp-lid-outer');
+  const topBezel = document.getElementById('lrp-top-bezel');
+  const camLed = document.getElementById('lrp-cam-led');
+  const frontLed = document.getElementById('lrp-front-led');
+  const bootLayer = document.getElementById('lrp-boot-layer');
+  const closedHint = document.getElementById('lrp-closed-hint');
+  const openHint = document.getElementById('lrp-open-hint');
+  const toggleBtn = document.getElementById('lrp-toggle-btn');
+  const toggleLabel = document.getElementById('lrp-toggle-label');
+  const toggleDot = document.getElementById('lrp-toggle-dot');
+  const closeDot = document.getElementById('lrp-close-dot');
+  const closeScreenBtn = document.getElementById('lrp-close-screen-btn');
+  const resetBtn = document.getElementById('lrp-reset-btn');
+  const keyboardEl = document.getElementById('lrp-keyboard');
+
+  const inspector = document.getElementById('lrp-inspector');
+  const panelTitle = document.getElementById('lrp-panel-title');
+  const drawerClose = document.getElementById('lrp-drawer-close');
+  const mediaListEl = document.getElementById('lrp-media-list');
+
+  const canvas = document.getElementById('lrp-canvas') as HTMLCanvasElement | null;
+  const ctx = canvas?.getContext('2d') ?? null;
+  const badgeLut = document.getElementById('lrp-badge-lut');
+  const fxBar = document.getElementById('lrp-fx-bar');
+  const timecodeEl = document.getElementById('lrp-timecode');
+  const playBtn = document.getElementById('lrp-btn-play');
+  const icoPlay = document.getElementById('lrp-ico-play');
+  const icoPause = document.getElementById('lrp-ico-pause');
+  const startBtn = document.getElementById('lrp-btn-start');
+  const endBtn = document.getElementById('lrp-btn-end');
+  const splitBtn = document.getElementById('lrp-btn-split');
+  const deleteBtn = document.getElementById('lrp-btn-delete');
+
+  const tlArea = document.getElementById('lrp-tl-area');
+  const tlV1 = document.getElementById('lrp-tl-v1');
+  const playheadEl = document.getElementById('lrp-playhead');
+
+  const slExp = document.getElementById('lrp-sl-exp') as HTMLInputElement | null;
+  const slCon = document.getElementById('lrp-sl-con') as HTMLInputElement | null;
+  const slSat = document.getElementById('lrp-sl-sat') as HTMLInputElement | null;
+  const slWarm = document.getElementById('lrp-sl-warm') as HTMLInputElement | null;
+  const slVig = document.getElementById('lrp-sl-vig') as HTMLInputElement | null;
+
+  const valExp = document.getElementById('lrp-val-exp');
+  const valCon = document.getElementById('lrp-val-con');
+  const valSat = document.getElementById('lrp-val-sat');
+  const valWarm = document.getElementById('lrp-val-warm');
+  const valVig = document.getElementById('lrp-val-vig');
+
+  const fxLetterbox = document.getElementById('lrp-fx-letterbox') as HTMLInputElement | null;
+  const fxRec = document.getElementById('lrp-fx-rec') as HTMLInputElement | null;
+  const fxLower = document.getElementById('lrp-fx-lower') as HTMLInputElement | null;
+  const fxGrain = document.getElementById('lrp-fx-grain') as HTMLInputElement | null;
+
+  const delLut = document.getElementById('lrp-del-lut');
+  const delClips = document.getElementById('lrp-del-clips');
+  const renderFill = document.getElementById('lrp-render-fill');
+  const renderBtn = document.getElementById('lrp-render-btn') as HTMLButtonElement | null;
+  const renderMsg = document.getElementById('lrp-render-msg');
+
+  // Render full 6-row gaming keyboard with staggered RGB wave delay
+  if (keyboardEl) {
+    const frag = document.createDocumentFragment();
+    KEYBOARD_ROWS.forEach((rowDef, rIdx) => {
+      const rowEl = document.createElement('div');
+      rowEl.className = `lrp-kb-row${rowDef.isFn ? ' lrp-kb-row-fn' : ''}`;
+      rowDef.keys.forEach((k, cIdx) => {
+        const delay = -((cIdx * 0.22 + rIdx * 0.16) % 4.2);
+        if (k.arrows) {
+          const stack = document.createElement('div');
+          stack.className = 'lrp-key-arrow-stack';
+          stack.style.flex = String(k.grow ?? 1);
+          ['▲', '▼'].forEach((sym, sIdx) => {
+            const ak = document.createElement('span');
+            ak.className = 'lrp-key';
+            ak.style.setProperty('--rgb-delay', `${(delay - sIdx * 0.1).toFixed(2)}s`);
+            ak.textContent = sym;
+            stack.appendChild(ak);
+          });
+          rowEl.appendChild(stack);
+          return;
+        }
+        const keyEl = document.createElement('span');
+        keyEl.className = `lrp-key${k.cls ? ` ${k.cls}` : ''}`;
+        keyEl.style.flex = String(k.grow ?? 1);
+        keyEl.style.setProperty('--rgb-delay', `${delay.toFixed(2)}s`);
+        keyEl.textContent = k.label;
+        rowEl.appendChild(keyEl);
+      });
+      frag.appendChild(rowEl);
+    });
+    keyboardEl.appendChild(frag);
+  }
+
+  // Editor State
+  const makeInitialClips = (): TimelineClip[] => [
+    { uid: 'c1', mediaId: 'studio', label: '01_Studio_Orbit', color: MEDIA_ASSETS[0].color, start: 0, duration: 4, offset: 0 },
+    { uid: 'c2', mediaId: 'city', label: '02_Night_City', color: MEDIA_ASSETS[1].color, start: 4, duration: 4, offset: 0 },
+    { uid: 'c3', mediaId: 'audio', label: '03_Audio_React', color: MEDIA_ASSETS[2].color, start: 8, duration: 4, offset: 0 },
+    { uid: 'c4', mediaId: 'outro', label: '04_MXCH_Outro', color: MEDIA_ASSETS[3].color, start: 12, duration: 3, offset: 0 },
+  ];
+
+  let clips: TimelineClip[] = makeInitialClips();
+  let selectedUid: string | null = 'c1';
+  let clipCounter = 5;
+  let playheadSec = 0;
+  let isPlaying = false;
+  let isRendering = false;
+  let playRaf = 0;
+  let lastPlayTs = 0;
+
+  let grade: GradeState = { lut: 'rec709', exposure: 100, contrast: 100, saturation: 100, warmth: 0, vignette: 28 };
+  const effects: EffectsState = { letterbox: true, recHud: false, lowerThird: true, grain: false };
+
+  // Hinge & Proportional Scaling State (Rotation stays strictly LOCKED to user!)
+  let openP = 0;
+  let openTarget = 0;
+  let hingeRaf = 0;
+  let lastHingeTs = 0;
+  let isLidDragging = false;
+  let dragStartY = 0;
+  let dragStartP = 0;
+  let currentScale = 1;
+
+  const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+    const applyScaleAndHeight = (p: number) => {
+    if (!stageOuter || !scaler) return;
+    const availW = stageOuter.clientWidth || 860;
+    currentScale = Math.min(1.04, Math.max(0.38, availW / 860));
+    const baseH = lerp(340, 640, p) + 64 * Math.sin(Math.PI * p);
+    scaler.style.height = `${baseH}px`;
+    scaler.style.transform = `scale(${currentScale.toFixed(3)})`;
+    stageOuter.style.height = `${Math.round(baseH * currentScale)}px`;
+  };
+
+
+    const renderHinge = (p: number) => {
+    if (!world || !stageOuter) return;
+    // Closed: -90deg (flat flush on top of burgundy deck). Open: +23deg (113deg real hinge angle!).
+    const lidRx = lerp(-90, 23, p);
+    // Subtle locked architectural tilt: shows right side ports & front edge like photo 2!
+    const worldRx = -24;
+    const worldRy = lerp(-23, -12, p);
+    const worldX = lerp(7.4, 4.6, p);
+    // Vertically center the chassis inside the scaler box as the lid swings up
+    const worldY = lerp(-23, 132.6, p) + 24 * Math.sin(Math.PI * p);
+
+    world.style.setProperty('--lid-rx', `${lidRx.toFixed(2)}deg`);
+    world.style.setProperty('--world-rx', `${worldRx.toFixed(2)}deg`);
+    world.style.setProperty('--world-ry', `${worldRy.toFixed(2)}deg`);
+    world.style.setProperty('--world-x', `${worldX.toFixed(1)}px`);
+    world.style.setProperty('--world-y', `${worldY.toFixed(1)}px`);
+
+
+    const isOpen = p >= 0.85;
+    stageOuter.dataset.open = isOpen ? 'true' : 'false';
+    if (lidOuter) lidOuter.style.pointerEvents = p > 0.48 ? 'none' : 'auto';
+    camLed?.classList.toggle('is-on', p >= 0.6);
+    frontLed?.classList.toggle('is-awake', p >= 0.45);
+
+    if (bootLayer) {
+      const wake = clamp((p - 0.7) / 0.25, 0, 1);
+      bootLayer.style.opacity = String((1 - wake).toFixed(3));
+      bootLayer.style.visibility = wake >= 0.99 ? 'hidden' : 'visible';
+    }
+    if (closedHint) closedHint.style.opacity = String(clamp(1 - p * 3.2, 0, 1).toFixed(3));
+    if (openHint) openHint.style.opacity = String(clamp((p - 0.78) / 0.22, 0, 1).toFixed(3));
+
+    if (toggleLabel) toggleLabel.textContent = p >= 0.5 ? 'Tutup Laptop' : 'Buka Laptop';
+    if (toggleDot) {
+      toggleDot.style.background = p >= 0.5 ? '#34d399' : '#f43f5e';
+      toggleDot.style.boxShadow = p >= 0.5 ? '0 0 8px rgba(52,211,153,0.9)' : '0 0 8px rgba(244,63,94,0.9)';
+    }
+
+    applyScaleAndHeight(p);
+    if (p < 0.7 && isPlaying) setPlaying(false);
+  };
+
+  const stepHinge = (ts: number) => {
+    const dt = Math.min(0.05, Math.max(0.001, (ts - (lastHingeTs || ts)) / 1000));
+    lastHingeTs = ts;
+    const diff = openTarget - openP;
+    const speed = isLidDragging ? 22 : 8.6;
+    if (Math.abs(diff) > 0.001) {
+      openP += diff * (1 - Math.exp(-speed * dt));
+      renderHinge(openP);
+      hingeRaf = requestAnimationFrame(stepHinge);
+    } else {
+      openP = openTarget;
+      renderHinge(openP);
+      hingeRaf = 0;
+      lastHingeTs = 0;
+    }
+  };
+
+  const setOpenTarget = (val: number) => {
+    openTarget = clamp(val, 0, 1);
+    if (!hingeRaf) {
+      lastHingeTs = 0;
+      hingeRaf = requestAnimationFrame(stepHinge);
+    }
+    if (openTarget === 1) drawFrame();
+  };
+
+  const bindDragSurface = (el: HTMLElement | null) => {
+    if (!el) return;
+    el.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      isLidDragging = true;
+      dragStartY = e.clientY;
+      dragStartP = openTarget;
+      try { el.setPointerCapture(e.pointerId); } catch {}
+    });
+
+    el.addEventListener('pointermove', (e) => {
+      if (!isLidDragging) return;
+      const dy = dragStartY - e.clientY;
+      const travel = Math.max(115, Math.min(240, window.innerHeight * 0.24));
+      openTarget = clamp(dragStartP + dy / travel, 0, 1);
+      if (!hingeRaf) {
+        lastHingeTs = 0;
+        hingeRaf = requestAnimationFrame(stepHinge);
+      }
+    });
+
+    const endDrag = (e: PointerEvent) => {
+      if (!isLidDragging) return;
+      isLidDragging = false;
+      try { el.releasePointerCapture(e.pointerId); } catch {}
+      const totalDy = dragStartY - e.clientY;
+      if (Math.abs(totalDy) < 8) {
+        setOpenTarget(openTarget < 0.5 ? 1 : 0);
+      } else {
+        setOpenTarget(openTarget >= 0.42 ? 1 : 0);
+      }
+    };
+
+    el.addEventListener('pointerup', endDrag);
+    el.addEventListener('pointercancel', endDrag);
+  };
+
+  bindDragSurface(lidOuter);
+  bindDragSurface(topBezel);
+  bindDragSurface(baseSlab);
+
+  toggleBtn?.addEventListener('click', () => setOpenTarget(openTarget < 0.5 ? 1 : 0));
+  closeDot?.addEventListener('click', () => setOpenTarget(0));
+  closeScreenBtn?.addEventListener('click', () => setOpenTarget(0));
+
+  // Keep responsive scaling locked whenever viewport resizes
+  if (stageOuter && typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => applyScaleAndHeight(openP));
+    ro.observe(stageOuter);
+  }
+  window.addEventListener('resize', () => applyScaleAndHeight(openP), { passive: true });
+
+  // --- DaVinci Resolve Procedural Footage Engine ---
+  const formatTimecode = (sec: number): string => {
+    const s = clamp(sec, 0, TOTAL_DUR);
+    const whole = Math.floor(s);
+    const fr = Math.floor((s - whole) * FPS);
+    return `00:${String(Math.floor(whole / 60)).padStart(2, '0')}:${String(whole % 60).padStart(2, '0')}:${String(fr).padStart(2, '0')}`;
+  };
+
+  const getActiveClip = (sec: number): TimelineClip | null => {
+    return clips.find((c) => sec >= c.start && sec < c.start + c.duration) ?? null;
+  };
+
+  const drawScene = (mediaId: MediaId, localT: number, w: number, h: number) => {
+    if (!ctx) return;
+
+    if (mediaId === 'studio') {
+      const bg = ctx.createRadialGradient(w * (0.4 + Math.sin(localT * 0.8) * 0.1), h * 0.35, 10, w * 0.5, h * 0.5, w * 0.72);
+      bg.addColorStop(0, '#9f1239');
+      bg.addColorStop(0.45, '#3b0720');
+      bg.addColorStop(1, '#09060b');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.globalAlpha = 0.22;
+      for (let i = 0; i < 4; i++) {
+        const bx = w * (0.15 + i * 0.24 + Math.sin(localT * 0.7 + i) * 0.04);
+        const ray = ctx.createLinearGradient(bx, 0, bx + 90, h);
+        ray.addColorStop(0, 'rgba(255, 228, 230, 0.85)');
+        ray.addColorStop(1, 'transparent');
+        ctx.fillStyle = ray;
+        ctx.beginPath();
+        ctx.moveTo(bx, 0);
+        ctx.lineTo(bx + 42, 0);
+        ctx.lineTo(bx + 150, h);
+        ctx.lineTo(bx + 62, h);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      for (let i = 0; i < 16; i++) {
+        const px = ((i * 97 + localT * (18 + (i % 4) * 9)) % (w + 60)) - 30;
+        const py = h * (0.18 + ((i * 53) % 66) / 100) + Math.sin(localT * 1.4 + i) * 14;
+        const r = 8 + (i % 5) * 6;
+        const orb = ctx.createRadialGradient(px, py, 0, px, py, r);
+        orb.addColorStop(0, i % 3 === 0 ? 'rgba(253,164,175,0.65)' : 'rgba(254,240,138,0.45)');
+        orb.addColorStop(1, 'transparent');
+        ctx.fillStyle = orb;
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = 'rgba(10, 6, 12, 0.65)';
+      ctx.fillRect(w * 0.34, h * 0.42, w * 0.32, h * 0.28);
+      ctx.strokeStyle = 'rgba(251, 113, 133, 0.45)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(w * 0.34, h * 0.42, w * 0.32, h * 0.28);
+      ctx.fillStyle = '#fff1f4';
+      ctx.font = 'bold 20px "Space Grotesk", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('STUDIO SHOT 01', w * 0.5, h * 0.58);
+      return;
+    }
+
+    if (mediaId === 'city') {
+      const sky = ctx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, '#09071a');
+      sky.addColorStop(0.55, '#172554');
+      sky.addColorStop(0.74, '#831843');
+      sky.addColorStop(1, '#05040a');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
+
+      const sunX = w * 0.5;
+      const sunY = h * 0.46;
+      const sun = ctx.createLinearGradient(sunX, sunY - 56, sunX, sunY + 56);
+      sun.addColorStop(0, '#fde047');
+      sun.addColorStop(0.6, '#fb7185');
+      sun.addColorStop(1, '#be123c');
+      ctx.fillStyle = sun;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 52, 0, Math.PI * 2);
+      ctx.fill();
+
+      const blds = [0.18, 0.28, 0.22, 0.36, 0.25, 0.19, 0.32, 0.24, 0.29, 0.21, 0.35, 0.23, 0.26, 0.17];
+      const bw = w / blds.length;
+      const scrollOff = (localT * 18) % bw;
+      ctx.fillStyle = '#070612';
+      blds.forEach((bh, i) => {
+        const x = i * bw - scrollOff;
+        const height = bh * h;
+        ctx.fillRect(x, h * 0.68 - height, bw - 3, height + 6);
+        ctx.fillRect(x + w, h * 0.68 - height, bw - 3, height + 6);
+      });
+
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.48)';
+      ctx.lineWidth = 1.2;
+      const horizonY = h * 0.68;
+      for (let i = -8; i <= 8; i++) {
+        ctx.beginPath();
+        ctx.moveTo(w * 0.5 + i * 26, horizonY);
+        ctx.lineTo(w * 0.5 + i * 110, h);
+        ctx.stroke();
+      }
+      for (let r = 0; r < 6; r++) {
+        const frac = (r + (localT * 1.4) % 1) / 6;
+        const y = horizonY + Math.pow(frac, 1.8) * (h - horizonY);
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.22)';
+      for (let i = 0; i < 24; i++) {
+        const rx = ((i * 59 + localT * 60) % (w + 40)) - 20;
+        const ry = ((i * 97 + localT * 310) % (h + 40)) - 20;
+        ctx.beginPath();
+        ctx.moveTo(rx, ry);
+        ctx.lineTo(rx - 8, ry + 22);
+        ctx.stroke();
+      }
+      return;
+    }
+
+    if (mediaId === 'audio') {
+      ctx.fillStyle = '#04110f';
+      ctx.fillRect(0, 0, w, h);
+      const glow = ctx.createRadialGradient(w * 0.5, h * 0.5, 16, w * 0.5, h * 0.5, w * 0.48);
+      glow.addColorStop(0, 'rgba(16, 185, 129, 0.34)');
+      glow.addColorStop(0.6, 'rgba(8, 145, 178, 0.14)');
+      glow.addColorStop(1, 'transparent');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, w, h);
+
+      const bars = 28;
+      const gap = 4;
+      const barW = (w * 0.72 - gap * (bars - 1)) / bars;
+      const startX = w * 0.14;
+      for (let i = 0; i < bars; i++) {
+        const amp = 0.25 + 0.65 * Math.abs(Math.sin(localT * 4.5 + i * 0.45) * Math.cos(localT * 2.2 + i * 0.18));
+        const bh = amp * h * 0.52;
+        const grad = ctx.createLinearGradient(0, h * 0.5 - bh / 2, 0, h * 0.5 + bh / 2);
+        grad.addColorStop(0, '#38bdf8');
+        grad.addColorStop(0.5, '#34d399');
+        grad.addColorStop(1, '#fb7185');
+        ctx.fillStyle = grad;
+        ctx.fillRect(startX + i * (barW + gap), h * 0.5 - bh / 2, barW, bh);
+      }
+
+      ctx.strokeStyle = 'rgba(103, 232, 249, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(w * 0.5, h * 0.5, 62 + Math.sin(localT * 6) * 14, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#a7f3d0';
+      ctx.font = '600 13px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('MASTER AUDIO · 48kHz / 24-BIT', w * 0.5, h * 0.84);
+      return;
+    }
+
+    const bg = ctx.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, '#120810');
+    bg.addColorStop(0.5, '#2b0d1e');
+    bg.addColorStop(1, '#09070c');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const flareX = ((localT / 3) * 1.4 - 0.2) * w;
+    const flare = ctx.createLinearGradient(flareX - 80, 0, flareX + 80, 0);
+    flare.addColorStop(0, 'transparent');
+    flare.addColorStop(0.5, 'rgba(255, 224, 232, 0.25)');
+    flare.addColorStop(1, 'transparent');
+    ctx.fillStyle = flare;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fff1f4';
+    ctx.font = '800 42px "Space Grotesk", system-ui, sans-serif';
+    ctx.fillText('MICHAEL LABS', w * 0.5, h * 0.49);
+
+    ctx.fillStyle = '#fb7185';
+    ctx.fillRect(w * 0.5 - 64, h * 0.54, 128, 3);
+
+    ctx.fillStyle = 'rgba(254, 205, 211, 0.82)';
+    ctx.font = '500 14px ui-monospace, monospace';
+    ctx.fillText('MXCH.ID · COLOR GRADED IN RESOLVE', w * 0.5, h * 0.63);
+  };
+
+  const drawFrame = () => {
+    if (!ctx || !canvas) return;
+    const w = canvas.width;
+    const h = canvas.height;
+    const active = getActiveClip(playheadSec);
+
+    ctx.save();
+    ctx.filter = `brightness(${grade.exposure}%) contrast(${grade.contrast}%) saturate(${grade.saturation}%)`;
+    if (active) {
+      drawScene(active.mediaId, active.offset + (playheadSec - active.start), w, h);
+    } else {
+      ctx.fillStyle = '#050507';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(244, 244, 245, 0.38)';
+      ctx.font = '600 15px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('NO CLIP AT PLAYHEAD', w * 0.5, h * 0.5);
+    }
+    ctx.restore();
+
+    if (Math.abs(grade.warmth) > 0) {
+      const alpha = Math.min(0.28, Math.abs(grade.warmth) / 140);
+      ctx.fillStyle = grade.warmth > 0 ? `rgba(251, 146, 60, ${alpha})` : `rgba(56, 189, 248, ${alpha})`;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    if (grade.vignette > 0) {
+      const vg = ctx.createRadialGradient(w * 0.5, h * 0.5, w * 0.2, w * 0.5, h * 0.5, w * 0.62);
+      vg.addColorStop(0, 'transparent');
+      vg.addColorStop(1, `rgba(0, 0, 0, ${(grade.vignette / 100) * 0.85})`);
+      ctx.fillStyle = vg;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    if (effects.grain) {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      for (let i = 0; i < 160; i++) {
+        ctx.fillRect((i * 73 + playheadSec * 911) % w, (i * 137 + playheadSec * 613) % h, 1.5, 1.5);
+      }
+    }
+
+    if (effects.letterbox) {
+      const barH = Math.round(h * 0.11);
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, w, barH);
+      ctx.fillRect(0, h - barH, w, barH);
+    }
+
+    if (effects.lowerThird && active && active.mediaId !== 'outro') {
+      const lx = 26;
+      const ly = h - (effects.letterbox ? 74 : 52);
+      ctx.fillStyle = 'rgba(15, 10, 14, 0.78)';
+      ctx.fillRect(lx, ly, 198, 34);
+      ctx.fillStyle = '#fb7185';
+      ctx.fillRect(lx, ly, 3, 34);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#fff1f4';
+      ctx.font = '700 12px "Space Grotesk", system-ui, sans-serif';
+      ctx.fillText('MXCH.ID SHOWREEL', lx + 10, ly + 15);
+      ctx.fillStyle = '#fda4af';
+      ctx.font = '500 9px ui-monospace, monospace';
+      ctx.fillText(active.label.toUpperCase(), lx + 10, ly + 27);
+    }
+
+    if (effects.recHud) {
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+      ctx.lineWidth = 1.5;
+      const pad = 18;
+      const arm = 18;
+      ctx.beginPath();
+      ctx.moveTo(pad, pad + arm); ctx.lineTo(pad, pad); ctx.lineTo(pad + arm, pad);
+      ctx.moveTo(w - pad - arm, pad); ctx.lineTo(w - pad, pad); ctx.lineTo(w - pad, pad + arm);
+      ctx.moveTo(pad, h - pad - arm); ctx.lineTo(pad, h - pad); ctx.lineTo(pad + arm, h - pad);
+      ctx.moveTo(w - pad - arm, h - pad); ctx.lineTo(w - pad, h - pad); ctx.lineTo(w - pad, h - pad - arm);
+      ctx.stroke();
+
+      ctx.fillStyle = Math.floor(playheadSec * 2) % 2 === 0 ? '#ef4444' : 'rgba(239,68,68,0.25)';
+      ctx.beginPath();
+      ctx.arc(36, 36, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = '700 12px ui-monospace, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('REC', 48, 40);
+    }
+
+    if (timecodeEl) timecodeEl.textContent = formatTimecode(playheadSec);
+    if (playheadEl) playheadEl.style.left = `${(clamp(playheadSec, 0, TOTAL_DUR) / TOTAL_DUR) * 100}%`;
+  };
+
+  const renderMediaPool = () => {
+    if (!mediaListEl) return;
+    mediaListEl.innerHTML = '';
+    MEDIA_ASSETS.forEach((asset) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'lrp-media-item';
+      btn.innerHTML = `
+        <span class="lrp-media-thumb" style="background:${asset.gradient}"></span>
+        <span class="lrp-media-meta">
+          <span class="lrp-media-name">${asset.name}</span>
+          <span class="lrp-media-dur">${asset.duration.toFixed(1)}s &middot; 24 fps</span>
+        </span>
+      `;
+      btn.addEventListener('click', () => {
+        const existing = clips.find((c) => c.mediaId === asset.id);
+        if (existing) {
+          selectedUid = existing.uid;
+          playheadSec = existing.start + 0.05;
+        } else {
+          const endPos = clips.reduce((max, c) => Math.max(max, c.start + c.duration), 0);
+          const room = TOTAL_DUR - endPos;
+          const dur = room >= 0.8 ? Math.min(asset.duration, room) : Math.min(asset.duration, 2.5);
+          const startPos = room >= 0.8 ? endPos : clamp(playheadSec, 0, TOTAL_DUR - dur);
+          const newClip: TimelineClip = {
+            uid: `c${clipCounter++}`,
+            mediaId: asset.id,
+            label: asset.short,
+            color: asset.color,
+            start: startPos,
+            duration: dur,
+            offset: 0,
+          };
+          clips.push(newClip);
+          selectedUid = newClip.uid;
+          playheadSec = startPos;
+        }
+        renderTimeline();
+        drawFrame();
+        inspector?.classList.remove('is-drawer-open');
+      });
+      mediaListEl.appendChild(btn);
+    });
+  };
+
+  const renderTimeline = () => {
+    if (!tlV1) return;
+    tlV1.innerHTML = '';
+    clips.forEach((clip) => {
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = `lrp-clip-block${clip.uid === selectedUid ? ' is-selected' : ''}`;
+      el.style.left = `${(clip.start / TOTAL_DUR) * 100}%`;
+      el.style.width = `${(clip.duration / TOTAL_DUR) * 100}%`;
+      el.style.background = clip.color;
+      el.textContent = clip.label;
+      el.title = `${clip.label} (${clip.duration.toFixed(1)}s)`;
+            el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectedUid = clip.uid;
+        scrubAt(e.clientX);
+        renderTimeline();
+      });
+
+      tlV1.appendChild(el);
+    });
+    if (delClips) delClips.textContent = String(clips.length);
+  };
+
+  const stepPlay = (ts: number) => {
+    if (!isPlaying) return;
+    const dt = Math.min(0.1, Math.max(0, (ts - (lastPlayTs || ts)) / 1000));
+    lastPlayTs = ts;
+    playheadSec += dt;
+    if (playheadSec >= TOTAL_DUR) playheadSec = 0;
+    drawFrame();
+    playRaf = requestAnimationFrame(stepPlay);
+  };
+
+  const setPlaying = (next: boolean) => {
+    isPlaying = next;
+    icoPlay?.classList.toggle('hidden', isPlaying);
+    icoPause?.classList.toggle('hidden', !isPlaying);
+    if (isPlaying) {
+      lastPlayTs = 0;
+      playRaf = requestAnimationFrame(stepPlay);
+    } else if (playRaf) {
+      cancelAnimationFrame(playRaf);
+      playRaf = 0;
+    }
+  };
+
+  playBtn?.addEventListener('click', () => setPlaying(!isPlaying));
+  startBtn?.addEventListener('click', () => { playheadSec = 0; drawFrame(); });
+  endBtn?.addEventListener('click', () => { playheadSec = TOTAL_DUR - 0.05; drawFrame(); });
+
+  splitBtn?.addEventListener('click', () => {
+    const idx = clips.findIndex((c) => playheadSec > c.start + 0.25 && playheadSec < c.start + c.duration - 0.25);
+    if (idx === -1) return;
+    const orig = clips[idx];
+    const leftDur = playheadSec - orig.start;
+    const rightDur = orig.duration - leftDur;
+    const rightClip: TimelineClip = {
+      uid: `c${clipCounter++}`,
+      mediaId: orig.mediaId,
+      label: `${orig.label}_pt2`,
+      color: orig.color,
+      start: playheadSec,
+      duration: rightDur,
+      offset: orig.offset + leftDur,
+    };
+    orig.duration = leftDur;
+    clips.splice(idx + 1, 0, rightClip);
+    selectedUid = rightClip.uid;
+    renderTimeline();
+    drawFrame();
+  });
+
+  deleteBtn?.addEventListener('click', () => {
+    if (!selectedUid) return;
+    clips = clips.filter((c) => c.uid !== selectedUid);
+    selectedUid = clips[0]?.uid ?? null;
+    renderTimeline();
+    drawFrame();
+  });
+
+   let isScrubbing = false;
+  const scrubAt = (clientX: number) => {
+    if (!tlArea) return;
+    const rect = tlArea.getBoundingClientRect();
+    const frac = clamp((clientX - rect.left) / Math.max(rect.width, 1), 0, 1);
+    playheadSec = frac * TOTAL_DUR;
+    drawFrame();
+  };
+
+  tlArea?.addEventListener('pointerdown', (e) => {
+    isScrubbing = true;
+    scrubAt(e.clientX);
+    try { tlArea.setPointerCapture(e.pointerId); } catch {}
+  });
+  tlArea?.addEventListener('pointermove', (e) => {
+    if (isScrubbing) scrubAt(e.clientX);
+  });
+  const endScrub = (e: PointerEvent) => {
+    if (!isScrubbing) return;
+    isScrubbing = false;
+    try { tlArea?.releasePointerCapture(e.pointerId); } catch {}
+  };
+  tlArea?.addEventListener('pointerup', endScrub);
+  tlArea?.addEventListener('pointercancel', endScrub);
+  const TAB_TITLES: Record<ResolveTab, string> = {
+    media: 'Media Pool',
+    edit: 'Edit · Clips',
+    color: 'Color Wheels / LUT',
+    effects: 'Effects & HUD',
+    deliver: 'Deliver Export',
+  };
+
+  const setActiveTab = (tab: ResolveTab) => {
+    document.querySelectorAll<HTMLButtonElement>('.lrp-page-tab').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.tab === tab);
+    });
+    const paneKey = tab === 'edit' ? 'media' : tab;
+    document.querySelectorAll<HTMLElement>('.lrp-panel-pane').forEach((p) => {
+      p.hidden = p.dataset.pane !== paneKey;
+    });
+    if (panelTitle) panelTitle.textContent = TAB_TITLES[tab];
+  };
+
+  document.querySelectorAll<HTMLButtonElement>('.lrp-page-tab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const t = btn.dataset.tab as ResolveTab | undefined;
+      if (t) setActiveTab(t);
+    });
+  });
+  drawerClose?.addEventListener('click', () => inspector?.classList.remove('is-drawer-open'));
+
+  const syncGradeUI = () => {
+    if (slExp) slExp.value = String(grade.exposure);
+    if (slCon) slCon.value = String(grade.contrast);
+    if (slSat) slSat.value = String(grade.saturation);
+    if (slWarm) slWarm.value = String(grade.warmth);
+    if (slVig) slVig.value = String(grade.vignette);
+    if (valExp) valExp.textContent = `${grade.exposure}%`;
+    if (valCon) valCon.textContent = `${grade.contrast}%`;
+    if (valSat) valSat.textContent = `${grade.saturation}%`;
+    if (valWarm) valWarm.textContent = `${grade.warmth}`;
+    if (valVig) valVig.textContent = `${grade.vignette}%`;
+    const lutLabel = LUT_PRESETS[grade.lut]?.label ?? 'Custom';
+    if (badgeLut) badgeLut.textContent = lutLabel;
+    if (delLut) delLut.textContent = lutLabel;
+    if (fxBar) fxBar.textContent = `Adjustment Grade · ${lutLabel}`;
+    document.querySelectorAll<HTMLButtonElement>('.lrp-lut-btn').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.lut === grade.lut);
+    });
+    drawFrame();
+  };
+
+  document.querySelectorAll<HTMLButtonElement>('.lrp-lut-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.lut;
+      if (!key || !LUT_PRESETS[key]) return;
+      const p = LUT_PRESETS[key];
+      grade = { lut: key, exposure: p.exp, contrast: p.con, saturation: p.sat, warmth: p.warm, vignette: p.vig };
+      syncGradeUI();
+    });
+  });
+
+  const bindSlider = (el: HTMLInputElement | null, field: keyof Omit<GradeState, 'lut'>) => {
+    el?.addEventListener('input', () => {
+      grade[field] = Number(el.value);
+      grade.lut = 'custom';
+      syncGradeUI();
+    });
+  };
+  bindSlider(slExp, 'exposure');
+  bindSlider(slCon, 'contrast');
+  bindSlider(slSat, 'saturation');
+  bindSlider(slWarm, 'warmth');
+  bindSlider(slVig, 'vignette');
+
+  fxLetterbox?.addEventListener('change', () => { effects.letterbox = Boolean(fxLetterbox.checked); drawFrame(); });
+  fxRec?.addEventListener('change', () => { effects.recHud = Boolean(fxRec.checked); drawFrame(); });
+  fxLower?.addEventListener('change', () => { effects.lowerThird = Boolean(fxLower.checked); drawFrame(); });
+  fxGrain?.addEventListener('change', () => { effects.grain = Boolean(fxGrain.checked); drawFrame(); });
+
+  renderBtn?.addEventListener('click', () => {
+    if (isRendering || !renderBtn) return;
+    isRendering = true;
+    setPlaying(false);
+    renderBtn.disabled = true;
+    let pct = 0;
+    if (renderMsg) renderMsg.textContent = 'Rendering frames... 0%';
+    const timer = window.setInterval(() => {
+      pct = Math.min(100, pct + 4);
+      if (renderFill) renderFill.style.width = `${pct}%`;
+      if (renderMsg) renderMsg.textContent = `Rendering frames... ${pct}%`;
+      playheadSec = (pct / 100) * (TOTAL_DUR - 0.05);
+      drawFrame();
+      if (pct >= 100) {
+        window.clearInterval(timer);
+        isRendering = false;
+        renderBtn.disabled = false;
+        if (renderMsg) renderMsg.textContent = 'Selesai: MXCH_Reel_2026.mp4 (4K)';
+      }
+    }, 65);
+  });
+
+  resetBtn?.addEventListener('click', () => {
+    setPlaying(false);
+    clips = makeInitialClips();
+    selectedUid = 'c1';
+    playheadSec = 0;
+    grade = { lut: 'rec709', exposure: 100, contrast: 100, saturation: 100, warmth: 0, vignette: 28 };
+    effects.letterbox = true;
+    effects.recHud = false;
+    effects.lowerThird = true;
+    effects.grain = false;
+    if (fxLetterbox) fxLetterbox.checked = true;
+    if (fxRec) fxRec.checked = false;
+    if (fxLower) fxLower.checked = true;
+    if (fxGrain) fxGrain.checked = false;
+    if (renderFill) renderFill.style.width = '0%';
+    if (renderMsg) renderMsg.textContent = 'Siap render timeline.';
+    renderTimeline();
+    syncGradeUI();
+  });
+
+  stageOuter?.closest('section')?.addEventListener('keydown', (e) => {
+    if (openP < 0.9) return;
+    if (e.code === 'Space' && (e.target as HTMLElement)?.tagName !== 'BUTTON') {
+      e.preventDefault();
+      setPlaying(!isPlaying);
+    }
+  });
+
+  renderMediaPool();
+  renderTimeline();
+  syncGradeUI();
+  renderHinge(0);
+
+  window.addEventListener('pagehide', () => {
+    if (playRaf) cancelAnimationFrame(playRaf);
+    if (hingeRaf) cancelAnimationFrame(hingeRaf);
+  }, { once: true });
+
+  requestAnimationFrame(() => drawFrame());
+</script>
