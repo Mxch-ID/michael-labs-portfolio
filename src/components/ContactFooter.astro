@@ -10,7 +10,7 @@ const instagramUrl = "https://instagram.com/mxch.id";
 >
   <div class="mx-auto max-w-5xl">
     <div class="rounded-2xl border border-stone-200/90 bg-white/80 p-6 sm:p-8 dark:border-zinc-800 dark:bg-zinc-900/60">
-      <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
+      <p class="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
         Get In Touch
       </p>
       <h2
@@ -207,7 +207,7 @@ const instagramUrl = "https://instagram.com/mxch.id";
   });
 
   document.querySelectorAll<HTMLButtonElement>("[data-lang-toggle]").forEach((btn) => {
-    btn.addEventListener("click", () => requestAnimationFrame(syncContactLang));
+    btn.addEventListener('click', () => requestAnimationFrame(syncContactLang));
   });
 
   syncContactLang();

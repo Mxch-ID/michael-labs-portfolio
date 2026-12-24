@@ -1,7 +1,20 @@
 ---
 import { translations } from '../data/translations';
 
-const initialProjects = translations.id.projects.items;
+interface ProjectItem {
+  id: string;
+  badge: string;
+  title: string;
+  problem: string;
+  process: string;
+  result: string;
+  image: string;
+  imageAlt: string;
+  placeholderNote: string;
+  tags: readonly string[];
+}
+
+const initialProjects: readonly ProjectItem[] = translations.id.projects.items;
 ---
 
 <section
@@ -10,7 +23,7 @@ const initialProjects = translations.id.projects.items;
 >
   <div class="mb-10 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
     <div>
-      <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
+      <p class="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
         Case Studies
       </p>
       <h2
@@ -98,7 +111,7 @@ const initialProjects = translations.id.projects.items;
 
           <ul class="flex flex-wrap gap-2 pt-2">
             {item.tags.map((tag) => (
-              <li class="rounded-md border border-stone-200 bg-stone-50 px-2.5 py-1 text-xs font-medium text-stone-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300">
+              <li class="rounded-md border border-stone-200 bg-stone-50 px-2.5 py-1 font-mono text-xs font-medium text-stone-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300">
                 {tag}
               </li>
             ))}

@@ -21,6 +21,14 @@ const {
     <meta name="description" content={description} />
     <title>{title}</title>
 
+    <!-- Google Fonts: Space Grotesk (heading), Inter (body), JetBrains Mono (aksen teknis) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
     <!-- Skrip anti-flash: wajib is:inline agar berjalan sebelum halaman digambar -->
     <script is:inline>
       const savedTheme = localStorage.getItem('theme');
