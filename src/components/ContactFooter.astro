@@ -6,10 +6,10 @@ const instagramUrl = "https://instagram.com/mxch.id";
 
 <footer
   id="kontak"
-  class="scroll-mt-24 px-4 pt-16 pb-12 sm:px-6 sm:pt-20"
+  class="scroll-mt-20 border-t border-stone-200/70 px-4 pt-20 pb-12 sm:px-6 dark:border-zinc-800/70"
 >
   <div class="mx-auto max-w-5xl">
-    <div class="liquid-glass liquid-glass-interactive rounded-3xl p-6 sm:p-10">
+    <div class="liquid-glass rounded-2xl p-6 sm:p-8">
       <p class="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
         Get In Touch
       </p>
@@ -21,16 +21,15 @@ const instagramUrl = "https://instagram.com/mxch.id";
       </h2>
       <p
         id="contact-desc"
-        class="mt-2 max-w-xl text-sm leading-relaxed text-stone-700 dark:text-zinc-300"
+        class="mt-2 max-w-xl text-sm leading-relaxed text-stone-600 dark:text-zinc-300"
       >
         Terbuka untuk diskusi proyek IT, jaringan, editing, atau kolaborasi.
       </p>
 
       <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-        <!-- Email -->
         <a
           href={`mailto:${email}`}
-          class="liquid-glass-accent inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold"
+          class="liquid-glass-accent inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-medium"
         >
           <svg
             class="size-4 shrink-0"
@@ -48,11 +47,10 @@ const instagramUrl = "https://instagram.com/mxch.id";
           <span>{email}</span>
         </a>
 
-        <!-- Salin Email -->
         <button
           type="button"
           id="copy-email-btn"
-          class="liquid-glass-pill inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium text-stone-800 transition-all dark:text-zinc-100"
+          class="liquid-glass-pill inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium text-stone-800 transition-colors dark:text-zinc-100"
         >
           <svg
             id="copy-icon"
@@ -84,12 +82,11 @@ const instagramUrl = "https://instagram.com/mxch.id";
           <span id="copy-email-label">Salin Email</span>
         </button>
 
-        <!-- GitHub -->
         <a
           href={githubUrl}
           target="_blank"
           rel="noopener noreferrer"
-          class="liquid-glass-pill inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium text-stone-800 transition-all dark:text-zinc-100"
+          class="liquid-glass-pill inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium text-stone-700 transition-colors hover:text-stone-900 dark:text-zinc-200 dark:hover:text-white"
         >
           <svg
             class="size-4 shrink-0"
@@ -97,17 +94,16 @@ const instagramUrl = "https://instagram.com/mxch.id";
             fill="currentColor"
             aria-hidden="true"
           >
-            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
+            <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
           </svg>
           <span>GitHub (Mxch-ID)</span>
         </a>
 
-        <!-- Instagram -->
         <a
           href={instagramUrl}
           target="_blank"
           rel="noopener noreferrer"
-          class="liquid-glass-pill inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium text-stone-800 transition-all dark:text-zinc-100"
+          class="liquid-glass-pill inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium text-stone-700 transition-colors hover:text-stone-900 dark:text-zinc-200 dark:hover:text-white"
         >
           <svg
             class="size-4 shrink-0"
@@ -135,9 +131,8 @@ const instagramUrl = "https://instagram.com/mxch.id";
       ></p>
     </div>
 
-    <div class="mt-10 flex flex-col items-start justify-between gap-2 border-t border-stone-900/10 pt-6 text-xs text-stone-600 sm:flex-row sm:items-center dark:border-white/10 dark:text-zinc-400">
+    <div class="mt-10 border-t border-stone-200/70 pt-6 text-xs text-stone-500 dark:border-zinc-800/70 dark:text-zinc-400">
       <p>© 2026 Michael Labs. All rights reserved.</p>
-      <p id="footer-stack">Dibangun dengan Astro 7 &amp; Tailwind CSS v4</p>
     </div>
   </div>
 </footer>
@@ -150,29 +145,17 @@ const instagramUrl = "https://instagram.com/mxch.id";
   const checkIcon = document.getElementById("check-icon");
   const feedback = document.getElementById("copy-feedback");
   const desc = document.getElementById("contact-desc");
-  const footerStack = document.getElementById("footer-stack");
-  let resetTimer: ReturnType<typeof setTimeout> | undefined;
+  let copyTimer: number | undefined;
 
   function syncContactLang() {
     const isEn = document.documentElement.lang === "en";
-    const isCopied = copyBtn?.dataset.copied === "true";
-
     if (desc) {
       desc.textContent = isEn
         ? "Open to IT, networking, editing inquiries, or collaborations."
         : "Terbuka untuk diskusi proyek IT, jaringan, editing, atau kolaborasi.";
     }
-    if (copyLabel) {
-      if (isCopied) {
-        copyLabel.textContent = isEn ? "Copied" : "Tersalin";
-      } else {
-        copyLabel.textContent = isEn ? "Copy Email" : "Salin Email";
-      }
-    }
-    if (footerStack) {
-      footerStack.textContent = isEn
-        ? "Built with Astro 7 & Tailwind CSS v4"
-        : "Dibangun dengan Astro 7 & Tailwind CSS v4";
+    if (copyBtn && copyLabel && copyBtn.dataset.copied !== "true") {
+      copyLabel.textContent = isEn ? "Copy Email" : "Salin Email";
     }
   }
 
@@ -181,16 +164,16 @@ const instagramUrl = "https://instagram.com/mxch.id";
     try {
       await navigator.clipboard.writeText(email);
       copyBtn.dataset.copied = "true";
+      if (copyLabel) copyLabel.textContent = isEn ? "Copied" : "Tersalin";
       copyIcon?.classList.add("hidden");
       checkIcon?.classList.remove("hidden");
-      syncContactLang();
       if (feedback) {
         feedback.textContent = isEn
           ? "Email copied to clipboard."
           : "Email berhasil disalin ke clipboard.";
       }
-      if (resetTimer) clearTimeout(resetTimer);
-      resetTimer = setTimeout(() => {
+      window.clearTimeout(copyTimer);
+      copyTimer = window.setTimeout(() => {
         copyBtn.dataset.copied = "false";
         copyIcon?.classList.remove("hidden");
         checkIcon?.classList.add("hidden");
