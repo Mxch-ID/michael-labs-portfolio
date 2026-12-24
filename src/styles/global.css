@@ -283,6 +283,181 @@
 .delay-200 { animation-delay: 200ms; }
 .delay-300 { animation-delay: 300ms; }
 
+/* =========================================================
+   LIGHT MODE ONLY — Strong iPhone-style Liquid Glass & Glow
+   (Aturan html.dark di atas tidak tersentuh sama sekali)
+   ========================================================= */
+html:not(.dark) body::before {
+  background:
+    radial-gradient(42rem circle at 8% 6%, rgba(128, 0, 32, 0.34), transparent 58%),
+    radial-gradient(42rem circle at 92% 12%, rgba(56, 189, 248, 0.38), transparent 56%),
+    radial-gradient(48rem circle at 50% 42%, rgba(179, 15, 56, 0.18), transparent 62%),
+    radial-gradient(44rem circle at 12% 72%, rgba(99, 102, 241, 0.28), transparent 60%),
+    radial-gradient(44rem circle at 88% 84%, rgba(128, 0, 32, 0.30), transparent 58%);
+}
+
+html:not(.dark) .liquid-glass {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.50) 0%,
+    rgba(255, 255, 255, 0.18) 52%,
+    rgba(128, 0, 32, 0.08) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(28px) saturate(230%) brightness(1.04);
+  -webkit-backdrop-filter: blur(28px) saturate(230%) brightness(1.04);
+  box-shadow:
+    inset 0 1.5px 1px 0 rgba(255, 255, 255, 1),
+    inset 1.5px 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1.5px 2px 0 rgba(128, 0, 32, 0.16),
+    inset 0 0 32px -4px rgba(128, 0, 32, 0.18),
+    0 22px 48px -12px rgba(15, 23, 42, 0.22),
+    0 0 36px -2px rgba(128, 0, 32, 0.34),
+    0 0 22px -2px rgba(56, 189, 248, 0.28),
+    0 0 0 1px rgba(128, 0, 32, 0.22);
+}
+
+html:not(.dark) .liquid-glass-interactive:hover {
+  border-color: rgba(128, 0, 32, 0.62);
+  box-shadow:
+    inset 0 1.5px 1px 0 rgba(255, 255, 255, 1),
+    inset 0 0 36px -2px rgba(128, 0, 32, 0.26),
+    0 24px 54px -10px rgba(128, 0, 32, 0.42),
+    0 0 48px 0 rgba(128, 0, 32, 0.40),
+    0 0 32px -2px rgba(56, 189, 248, 0.34),
+    0 0 0 1px rgba(128, 0, 32, 0.34);
+}
+
+html:not(.dark) .liquid-glass-nav {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.56) 0%,
+    rgba(255, 255, 255, 0.26) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(28px) saturate(230%) brightness(1.04);
+  -webkit-backdrop-filter: blur(28px) saturate(230%) brightness(1.04);
+  box-shadow:
+    inset 0 1.5px 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 1px 0 rgba(128, 0, 32, 0.14),
+    inset 0 0 22px -6px rgba(128, 0, 32, 0.14),
+    0 16px 38px -10px rgba(15, 23, 42, 0.20),
+    0 0 34px -2px rgba(128, 0, 32, 0.32),
+    0 0 20px -2px rgba(56, 189, 248, 0.26),
+    0 0 0 1px rgba(128, 0, 32, 0.20);
+}
+
+html:not(.dark) .liquid-glass-pill {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.52) 0%,
+    rgba(255, 255, 255, 0.22) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(18px) saturate(210%) brightness(1.03);
+  -webkit-backdrop-filter: blur(18px) saturate(210%) brightness(1.03);
+  box-shadow:
+    inset 0 1px 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 0 rgba(128, 0, 32, 0.10),
+    0 6px 18px -6px rgba(15, 23, 42, 0.16),
+    0 0 18px -2px rgba(128, 0, 32, 0.24),
+    0 0 12px -2px rgba(56, 189, 248, 0.18),
+    0 0 0 1px rgba(128, 0, 32, 0.16);
+}
+
+html:not(.dark) a.liquid-glass-pill:hover,
+html:not(.dark) button.liquid-glass-pill:hover {
+  border-color: rgba(128, 0, 32, 0.65);
+  box-shadow:
+    inset 0 1px 1px 0 rgba(255, 255, 255, 1),
+    0 10px 26px -4px rgba(128, 0, 32, 0.42),
+    0 0 24px -1px rgba(56, 189, 248, 0.30),
+    0 0 0 1px rgba(128, 0, 32, 0.26);
+}
+
+html:not(.dark) .liquid-glass-accent {
+  background: linear-gradient(
+    145deg,
+    rgba(162, 16, 52, 0.92) 0%,
+    rgba(128, 0, 32, 0.94) 55%,
+    rgba(96, 0, 24, 0.96) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.56),
+    inset 0 -1.5px 2px 0 rgba(0, 0, 0, 0.22),
+    0 12px 30px -4px rgba(128, 0, 32, 0.66),
+    0 0 32px 0 rgba(179, 15, 56, 0.52);
+}
+
+html:not(.dark) .liquid-glass-accent:hover {
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.68),
+    0 14px 36px -2px rgba(128, 0, 32, 0.80),
+    0 0 42px 2px rgba(179, 15, 56, 0.64);
+}
+
+/* =========================================================
+   AUTO BLINK ON/OFF LED — 2 Titik Hijau (Navbar & Hero)
+   ========================================================= */
+@keyframes led-blink {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+    background-color: #10b981;
+    box-shadow:
+      0 0 6px 1px rgba(16, 185, 129, 0.95),
+      0 0 14px 2px rgba(16, 185, 129, 0.65),
+      0 0 22px 4px rgba(52, 211, 153, 0.35);
+  }
+  42% {
+    opacity: 1;
+    transform: scale(1.04);
+    background-color: #34d399;
+    box-shadow:
+      0 0 7px 1px rgba(52, 211, 153, 1),
+      0 0 16px 3px rgba(16, 185, 129, 0.72),
+      0 0 26px 5px rgba(52, 211, 153, 0.42);
+  }
+  52% {
+    opacity: 0.16;
+    transform: scale(0.88);
+    background-color: #065f46;
+    box-shadow: none;
+  }
+  76% {
+    opacity: 0.14;
+    transform: scale(0.88);
+    background-color: #065f46;
+    box-shadow: none;
+  }
+  84% {
+    opacity: 1;
+    transform: scale(1);
+    background-color: #10b981;
+    box-shadow:
+      0 0 6px 1px rgba(16, 185, 129, 0.95),
+      0 0 14px 2
+            0 0 14px 2px rgba(16, 185, 129, 0.65),
+      0 0 22px 4px rgba(52, 211, 153, 0.35);
+  }
+}
+
+header a[href="#beranda"] > span.rounded-full,
+#beranda p > span.rounded-full,
+#beranda .liquid-glass-pill > span.rounded-full {
+  will-change: opacity, transform;
+  animation: led-blink 2.4s ease-in-out infinite;
+}
+
+/* Jeda tipis biar kedipnya hidup alami (ubah ke 0s kalau mau serempak) */
+#beranda p > span.rounded-full,
+#beranda .liquid-glass-pill > span.rounded-full {
+  animation-delay: 0.85s;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -292,5 +467,10 @@
   }
   .liquid-glass-interactive:hover {
     transform: none;
+  }
+  header a[href="#beranda"] > span.rounded-full,
+  #beranda p > span.rounded-full,
+  #beranda .liquid-glass-pill > span.rounded-full {
+    animation: none;
   }
 }
