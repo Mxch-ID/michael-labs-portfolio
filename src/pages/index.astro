@@ -4,6 +4,7 @@ import Navbar from '../components/Navbar.astro';
 import Hero from '../components/Hero.astro';
 import Projects from '../components/Projects.astro';
 import Timeline from '../components/Timeline.astro';
+import ContactFooter from '../components/ContactFooter.astro';
 ---
 
 <BaseLayout>
@@ -13,11 +14,7 @@ import Timeline from '../components/Timeline.astro';
     <Hero />
     <Projects />
     <Timeline />
-
-    <section id="kontak" class="mx-auto max-w-5xl scroll-mt-20 border-t border-stone-200 px-4 py-20 sm:px-6 dark:border-zinc-800">
-      <h2 data-i18n="sections.contactTitle" class="text-2xl font-bold tracking-tight sm:text-3xl">
-        Kontak &amp; Tautan
-      </h2>
-    </section>
   </main>
+
+  <ContactFooter />
 </BaseLayout>

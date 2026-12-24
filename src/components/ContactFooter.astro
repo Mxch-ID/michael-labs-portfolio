@@ -1,0 +1,133 @@
+---
+const email = "mxch.official@gmail.com";
+const githubUrl = "https://github.com/Mxch-ID";
+const instagramUrl = "https://instagram.com/mxch.id";
+---
+
+<footer
+  id="kontak"
+  class="scroll-mt-20 border-t border-stone-200 px-4 pt-20 pb-12 sm:px-6 dark:border-zinc-800"
+>
+  <div class="mx-auto max-w-5xl">
+    <div class="rounded-2xl border border-stone-200/90 bg-white/80 p-6 sm:p-8 dark:border-zinc-800 dark:bg-zinc-900/60">
+      <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
+        Get In Touch
+      </p>
+      <h2
+        data-i18n="sections.contactTitle"
+        class="mt-1 text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl dark:text-zinc-50"
+      >
+        Kontak &amp; Tautan
+      </h2>
+      <p
+        id="contact-desc"
+        class="mt-2 max-w-xl text-sm leading-relaxed text-stone-600 dark:text-zinc-400"
+      >
+        Terbuka untuk diskusi proyek IT, jaringan, editing, atau kolaborasi.
+      </p>
+
+      <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <a
+          href={`mailto:${email}`}
+          class="inline-flex min-h-11 items-center justify-center rounded-xl bg-stone-900 px-5 text-sm font-medium text-stone-50 transition-colors hover:bg-emerald-700 dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400"
+        >
+          {email}
+        </a>
+
+        <button
+          type="button"
+          id="copy-email-btn"
+          class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-stone-300 bg-white/70 px-4 text-sm font-medium text-stone-800 transition-colors hover:border-stone-500 dark:border-zinc-700 dark:bg-zinc-950/60 dark:text-zinc-100 dark:hover:border-zinc-500"
+        >
+          Salin Email
+        </button>
+
+        <a
+          href={githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex min-h-11 items-center justify-center rounded-xl border border-stone-300 px-4 text-sm font-medium text-stone-700 transition-colors hover:border-stone-500 hover:text-stone-900 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-zinc-500 dark:hover:text-white"
+        >
+          GitHub (Mxch-ID)
+        </a>
+
+        <a
+          href={instagramUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex min-h-11 items-center justify-center rounded-xl border border-stone-300 px-4 text-sm font-medium text-stone-700 transition-colors hover:border-stone-500 hover:text-stone-900 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-zinc-500 dark:hover:text-white"
+        >
+          Instagram (@mxch.id)
+        </a>
+      </div>
+
+      <p
+        id="copy-feedback"
+        role="status"
+        aria-live="polite"
+        class="mt-3 min-h-5 text-xs font-medium text-emerald-700 dark:text-emerald-400"
+      ></p>
+    </div>
+
+    <div class="mt-10 flex flex-col items-start justify-between gap-2 border-t border-stone-200/70 pt-6 text-xs text-stone-500 sm:flex-row sm:items-center dark:border-zinc-800/70 dark:text-zinc-400">
+      <p>© 2026 Michael Labs. All rights reserved.</p>
+      <p id="footer-stack">Dibangun dengan Astro 7 &amp; Tailwind CSS v4</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const email = "mxch.official@gmail.com";
+  const copyBtn = document.getElementById("copy-email-btn");
+  const feedback = document.getElementById("copy-feedback");
+  const desc = document.getElementById("contact-desc");
+  const footerStack = document.getElementById("footer-stack");
+
+  function syncContactLang() {
+    const isEn = document.documentElement.lang === "en";
+    if (desc) {
+      desc.textContent = isEn
+        ? "Open to IT, networking, editing inquiries, or collaborations."
+        : "Terbuka untuk diskusi proyek IT, jaringan, editing, atau kolaborasi.";
+    }
+    if (copyBtn && copyBtn.dataset.copied !== "true") {
+      copyBtn.textContent = isEn ? "Copy Email" : "Salin Email";
+    }
+    if (footerStack) {
+      footerStack.textContent = isEn
+        ? "Built with Astro 7 & Tailwind CSS v4"
+        : "Dibangun dengan Astro 7 & Tailwind CSS v4";
+    }
+  }
+
+  copyBtn?.addEventListener("click", async () => {
+    const isEn = document.documentElement.lang === "en";
+    try {
+      await navigator.clipboard.writeText(email);
+      copyBtn.dataset.copied = "true";
+      copyBtn.textContent = isEn ? "Copied" : "Tersalin";
+      if (feedback) {
+        feedback.textContent = isEn
+          ? "Email copied to clipboard."
+          : "Email berhasil disalin ke clipboard.";
+      }
+      setTimeout(() => {
+        copyBtn.dataset.copied = "false";
+        syncContactLang();
+        if (feedback) feedback.textContent = "";
+      }, 2000);
+    } catch {
+      if (feedback) {
+        feedback.textContent = isEn
+          ? "Could not copy automatically; use the email button."
+          : "Gagal menyalin otomatis; klik tombol email di atas.";
+      }
+    }
+  });
+
+  document.querySelectorAll<HTMLButtonElement>("[data-lang-toggle]").forEach((btn) => {
+    btn.addEventListener("click", () => requestAnimationFrame(syncContactLang));
+  });
+
+  syncContactLang();
+</script>
