@@ -26,24 +26,53 @@ const initialProjects = translations.id.projects.items;
     {initialProjects.map((item, idx) => (
       <article
         data-project-card={idx}
-        class="flex flex-col overflow-hidden rounded-2xl border border-stone-200/90 bg-white/80 transition-colors dark:border-zinc-800 dark:bg-zinc-900/60"
+        class="group flex flex-col overflow-hidden rounded-2xl border border-stone-200/90 bg-white/80 transition-colors dark:border-zinc-800 dark:bg-zinc-900/60"
       >
-        <!-- Placeholder 16:9 aman dari CLS -->
-        <div class="relative flex aspect-video w-full items-center justify-center border-b border-stone-200/80 bg-stone-100 p-6 text-center dark:border-zinc-800 dark:bg-zinc-950/70">
-          <div class="space-y-1.5">
-            <span
-              data-project-badge
-              class="inline-block rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-medium text-emerald-800 dark:text-emerald-300"
-            >
-              {item.badge}
-            </span>
-            <p
-              data-project-placeholder
-              class="text-xs text-stone-500 dark:text-zinc-400"
-            >
-              {item.placeholderNote}
-            </p>
-          </div>
+        <!-- Media / Placeholder 16:9 aman dari CLS -->
+        <div
+          class={
+            item.image
+              ? 'relative aspect-video w-full overflow-hidden border-b border-stone-200/80 bg-black dark:border-zinc-800'
+              : 'relative aspect-video w-full overflow-hidden border-b border-stone-200/80 bg-stone-100 dark:border-zinc-800 dark:bg-zinc-950/70'
+          }
+        >
+          {item.image ? (
+            <>
+              <img
+                data-project-image
+                src={item.image}
+                alt={item.imageAlt}
+                width="1280"
+                height="720"
+                loading="lazy"
+                decoding="async"
+                class="size-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
+              />
+              <span
+                data-project-badge
+                class="absolute top-3 left-3 rounded-full border border-emerald-400/25 bg-zinc-950/75 px-3 py-1 text-xs font-medium text-emerald-300 backdrop-blur-sm"
+              >
+                {item.badge}
+              </span>
+            </>
+          ) : (
+            <div class="flex size-full items-center justify-center p-6 text-center">
+              <div class="space-y-1.5">
+                <span
+                  data-project-badge
+                  class="inline-block rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-medium text-emerald-800 dark:text-emerald-300"
+                >
+                  {item.badge}
+                </span>
+                <p
+                  data-project-placeholder
+                  class="text-xs text-stone-500 dark:text-zinc-400"
+                >
+                  {item.placeholderNote}
+                </p>
+              </div>
+            </div>
+          )}
         </div>
 
         <div class="flex flex-1 flex-col justify-between gap-5 p-6">
@@ -93,6 +122,7 @@ const initialProjects = translations.id.projects.items;
       if (!data) return;
 
       const badge = card.querySelector<HTMLElement>('[data-project-badge]');
+      const img = card.querySelector<HTMLImageElement>('[data-project-image]');
       const placeholder = card.querySelector<HTMLElement>('[data-project-placeholder]');
       const title = card.querySelector<HTMLElement>('[data-project-title]');
       const problem = card.querySelector<HTMLElement>('[data-project-problem]');
@@ -100,6 +130,7 @@ const initialProjects = translations.id.projects.items;
       const result = card.querySelector<HTMLElement>('[data-project-result]');
 
       if (badge) badge.textContent = data.badge;
+      if (img) img.alt = data.imageAlt;
       if (placeholder) placeholder.textContent = data.placeholderNote;
       if (title) title.textContent = data.title;
       if (problem) problem.textContent = data.problem;

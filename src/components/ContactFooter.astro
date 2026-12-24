@@ -27,37 +27,103 @@ const instagramUrl = "https://instagram.com/mxch.id";
       </p>
 
       <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <!-- Email -->
         <a
           href={`mailto:${email}`}
-          class="inline-flex min-h-11 items-center justify-center rounded-xl bg-stone-900 px-5 text-sm font-medium text-stone-50 transition-colors hover:bg-emerald-700 dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400"
+          class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-stone-900 px-5 text-sm font-medium text-stone-50 transition-colors hover:bg-emerald-700 dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400"
         >
-          {email}
+          <svg
+            class="size-4 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect width="20" height="16" x="2" y="4" rx="2" />
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+          </svg>
+          <span>{email}</span>
         </a>
 
+        <!-- Salin Email -->
         <button
           type="button"
           id="copy-email-btn"
-          class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-stone-300 bg-white/70 px-4 text-sm font-medium text-stone-800 transition-colors hover:border-stone-500 dark:border-zinc-700 dark:bg-zinc-950/60 dark:text-zinc-100 dark:hover:border-zinc-500"
+          class="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white/70 px-4 text-sm font-medium text-stone-800 transition-colors hover:border-stone-500 dark:border-zinc-700 dark:bg-zinc-950/60 dark:text-zinc-100 dark:hover:border-zinc-500"
         >
-          Salin Email
+          <svg
+            id="copy-icon"
+            class="size-4 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+          </svg>
+          <svg
+            id="check-icon"
+            class="hidden size-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+          <span id="copy-email-label">Salin Email</span>
         </button>
 
+        <!-- GitHub -->
         <a
           href={githubUrl}
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex min-h-11 items-center justify-center rounded-xl border border-stone-300 px-4 text-sm font-medium text-stone-700 transition-colors hover:border-stone-500 hover:text-stone-900 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-zinc-500 dark:hover:text-white"
+          class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-stone-300 px-4 text-sm font-medium text-stone-700 transition-colors hover:border-stone-500 hover:text-stone-900 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-zinc-500 dark:hover:text-white"
         >
-          GitHub (Mxch-ID)
+          <svg
+            class="size-4 shrink-0"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
+          </svg>
+          <span>GitHub (Mxch-ID)</span>
         </a>
 
+        <!-- Instagram -->
         <a
           href={instagramUrl}
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex min-h-11 items-center justify-center rounded-xl border border-stone-300 px-4 text-sm font-medium text-stone-700 transition-colors hover:border-stone-500 hover:text-stone-900 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-zinc-500 dark:hover:text-white"
+          class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-stone-300 px-4 text-sm font-medium text-stone-700 transition-colors hover:border-stone-500 hover:text-stone-900 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-zinc-500 dark:hover:text-white"
         >
-          Instagram (@mxch.id)
+          <svg
+            class="size-4 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+            <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+          </svg>
+          <span>Instagram (@mxch.id)</span>
         </a>
       </div>
 
@@ -79,19 +145,29 @@ const instagramUrl = "https://instagram.com/mxch.id";
 <script>
   const email = "mxch.official@gmail.com";
   const copyBtn = document.getElementById("copy-email-btn");
+  const copyLabel = document.getElementById("copy-email-label");
+  const copyIcon = document.getElementById("copy-icon");
+  const checkIcon = document.getElementById("check-icon");
   const feedback = document.getElementById("copy-feedback");
   const desc = document.getElementById("contact-desc");
   const footerStack = document.getElementById("footer-stack");
+  let resetTimer: ReturnType<typeof setTimeout> | undefined;
 
   function syncContactLang() {
     const isEn = document.documentElement.lang === "en";
+    const isCopied = copyBtn?.dataset.copied === "true";
+
     if (desc) {
       desc.textContent = isEn
         ? "Open to IT, networking, editing inquiries, or collaborations."
         : "Terbuka untuk diskusi proyek IT, jaringan, editing, atau kolaborasi.";
     }
-    if (copyBtn && copyBtn.dataset.copied !== "true") {
-      copyBtn.textContent = isEn ? "Copy Email" : "Salin Email";
+    if (copyLabel) {
+      if (isCopied) {
+        copyLabel.textContent = isEn ? "Copied" : "Tersalin";
+      } else {
+        copyLabel.textContent = isEn ? "Copy Email" : "Salin Email";
+      }
     }
     if (footerStack) {
       footerStack.textContent = isEn
@@ -105,14 +181,19 @@ const instagramUrl = "https://instagram.com/mxch.id";
     try {
       await navigator.clipboard.writeText(email);
       copyBtn.dataset.copied = "true";
-      copyBtn.textContent = isEn ? "Copied" : "Tersalin";
+      copyIcon?.classList.add("hidden");
+      checkIcon?.classList.remove("hidden");
+      syncContactLang();
       if (feedback) {
         feedback.textContent = isEn
           ? "Email copied to clipboard."
           : "Email berhasil disalin ke clipboard.";
       }
-      setTimeout(() => {
+      if (resetTimer) clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => {
         copyBtn.dataset.copied = "false";
+        copyIcon?.classList.remove("hidden");
+        checkIcon?.classList.add("hidden");
         syncContactLang();
         if (feedback) feedback.textContent = "";
       }, 2000);

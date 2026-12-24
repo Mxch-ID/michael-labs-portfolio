@@ -54,6 +54,24 @@ const {
         return typeof current === 'string' ? current : null;
       }
 
+      function syncThemeButtons() {
+        const isDark = document.documentElement.classList.contains('dark');
+        const isEn = document.documentElement.lang === 'en';
+        const label = isDark
+          ? isEn
+            ? 'Switch to light mode'
+            : 'Ganti ke mode terang'
+          : isEn
+            ? 'Switch to dark mode'
+            : 'Ganti ke mode gelap';
+
+        document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
+          btn.setAttribute('aria-label', label);
+          btn.setAttribute('title', label);
+          btn.setAttribute('aria-pressed', String(isDark));
+        });
+      }
+
       function applyLang(lang: Lang) {
         const dict = translations[lang];
         document.documentElement.lang = lang;
@@ -74,22 +92,12 @@ const {
             lang === 'id' ? 'Ganti bahasa ke Inggris' : 'Switch language to Indonesian'
           );
         });
-      }
 
-      function syncThemeButtons() {
-        const isDark = document.documentElement.classList.contains('dark');
-        document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
-          btn.textContent = isDark ? 'Light' : 'Dark';
-          btn.setAttribute(
-            'aria-label',
-            isDark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'
-          );
-        });
+        syncThemeButtons();
       }
 
       const initialLang: Lang = localStorage.getItem('lang') === 'en' ? 'en' : 'id';
       applyLang(initialLang);
-      syncThemeButtons();
 
       document.querySelectorAll<HTMLButtonElement>('[data-lang-toggle]').forEach((btn) => {
         btn.addEventListener('click', () => {

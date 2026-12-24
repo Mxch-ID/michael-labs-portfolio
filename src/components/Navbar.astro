@@ -8,7 +8,7 @@
       href="#beranda"
       class="flex shrink-0 items-center gap-2 whitespace-nowrap text-sm font-semibold tracking-tight text-stone-900 sm:text-base dark:text-zinc-100"
     >
-      <span class="h-2 w-2 rounded-full bg-emerald-600 dark:bg-emerald-400" aria-hidden="true"></span>
+      <span class="size-2 rounded-full bg-emerald-600 dark:bg-emerald-400" aria-hidden="true"></span>
       <span>Michael Labs</span>
     </a>
 
@@ -44,7 +44,7 @@
       </a>
     </nav>
 
-    <!-- Kontrol Kanan (Tema, Bahasa, Hamburger HP) -->
+    <!-- Kontrol Kanan (Bahasa, Tema Ikon, Hamburger HP) -->
     <div class="flex shrink-0 items-center gap-2">
       <button
         type="button"
@@ -57,9 +57,44 @@
       <button
         type="button"
         data-theme-toggle
-        class="min-h-9 cursor-pointer whitespace-nowrap rounded-lg border border-stone-300 bg-white/70 px-2.5 text-xs font-medium text-stone-700 transition-colors hover:border-stone-500 hover:text-stone-900 dark:border-zinc-700 dark:bg-zinc-900/70 dark:text-zinc-200 dark:hover:border-zinc-500 dark:hover:text-white"
+        aria-label="Ganti ke mode gelap"
+        class="flex size-9 cursor-pointer items-center justify-center rounded-lg border border-stone-300 bg-white/70 text-stone-700 transition-colors hover:border-stone-500 hover:text-stone-900 dark:border-zinc-700 dark:bg-zinc-900/70 dark:text-zinc-200 dark:hover:border-zinc-500 dark:hover:text-white"
       >
-        Dark
+        <!-- Bulan sabit: tampil saat mode terang -->
+        <svg
+          class="block size-4 dark:hidden"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+
+        <!-- Matahari: tampil saat mode gelap -->
+        <svg
+          class="hidden size-4 dark:block"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2" />
+          <path d="M12 20v2" />
+          <path d="m4.93 4.93 1.41 1.41" />
+          <path d="m17.66 17.66 1.41 1.41" />
+          <path d="M2 12h2" />
+          <path d="M20 12h2" />
+          <path d="m6.34 17.66-1.41 1.41" />
+          <path d="m19.07 4.93-1.41 1.41" />
+        </svg>
       </button>
 
       <button
@@ -68,12 +103,12 @@
         aria-expanded="false"
         aria-controls="mobile-menu"
         aria-label="Buka menu navigasi"
-        class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-stone-300 bg-white/70 text-stone-700 transition-colors hover:border-stone-500 md:hidden dark:border-zinc-700 dark:bg-zinc-900/70 dark:text-zinc-200 dark:hover:border-zinc-500"
+        class="flex size-9 cursor-pointer items-center justify-center rounded-lg border border-stone-300 bg-white/70 text-stone-700 transition-colors hover:border-stone-500 md:hidden dark:border-zinc-700 dark:bg-zinc-900/70 dark:text-zinc-200 dark:hover:border-zinc-500"
       >
-        <svg id="menu-icon-open" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <svg id="menu-icon-open" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
         </svg>
-        <svg id="menu-icon-close" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <svg id="menu-icon-close" class="hidden size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18" />
         </svg>
       </button>
