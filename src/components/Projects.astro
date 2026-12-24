@@ -1,6 +1,12 @@
 ---
 import { translations } from '../data/translations';
 
+interface GalleryImage {
+  src: string;
+  alt: string;
+  label: string;
+}
+
 interface ProjectItem {
   id: string;
   badge: string;
@@ -12,9 +18,11 @@ interface ProjectItem {
   imageAlt: string;
   placeholderNote: string;
   tags: readonly string[];
+  gallery: readonly GalleryImage[];
 }
 
-const initialProjects: readonly ProjectItem[] = translations.id.projects.items;
+const dict = translations.id.projects;
+const initialProjects: readonly ProjectItem[] = dict.items;
 ---
 
 <section
@@ -89,24 +97,77 @@ const initialProjects: readonly ProjectItem[] = translations.id.projects.items;
         </div>
 
         <div class="flex flex-1 flex-col justify-between gap-5 p-6">
-          <div class="space-y-3">
-            <h3
-              data-project-title
-              class="text-lg font-semibold tracking-tight text-stone-900 dark:text-zinc-100"
-            >
-              {item.title}
-            </h3>
-            <p class="text-sm leading-relaxed text-stone-600 dark:text-zinc-400">
-              <span class="font-medium text-stone-800 dark:text-zinc-200">Focus: </span>
-              <span data-project-problem>{item.problem}</span>
-            </p>
-            <p class="text-sm leading-relaxed text-stone-600 dark:text-zinc-400">
-              <span class="font-medium text-stone-800 dark:text-zinc-200">Process: </span>
-              <span data-project-process>{item.process}</span>
-            </p>
-            <p class="text-xs leading-relaxed text-stone-500 dark:text-zinc-400">
-              <span data-project-result>{item.result}</span>
-            </p>
+          <div class="space-y-4">
+            <div class="space-y-3">
+              <h3
+                data-project-title
+                class="text-lg font-semibold tracking-tight text-stone-900 dark:text-zinc-100"
+              >
+                {item.title}
+              </h3>
+              <p class="text-sm leading-relaxed text-stone-600 dark:text-zinc-400">
+                <span class="font-medium text-stone-800 dark:text-zinc-200">Focus: </span>
+                <span data-project-problem>{item.problem}</span>
+              </p>
+              <p class="text-sm leading-relaxed text-stone-600 dark:text-zinc-400">
+                <span class="font-medium text-stone-800 dark:text-zinc-200">Process: </span>
+                <span data-project-process>{item.process}</span>
+              </p>
+              <p class="text-xs leading-relaxed text-stone-500 dark:text-zinc-400">
+                <span data-project-result>{item.result}</span>
+              </p>
+            </div>
+
+            {item.gallery.length > 0 && (
+              <div class="space-y-2 border-t border-stone-200/80 pt-4 dark:border-zinc-800/80">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span
+                    data-projects-gallery-label
+                    class="font-mono font-semibold text-stone-700 dark:text-zinc-300"
+                  >
+                    {dict.galleryLabel}
+                  </span>
+                  <span
+                    data-projects-gallery-hint
+                    class="text-stone-500 dark:text-zinc-400"
+                  >
+                    {dict.galleryHint}
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                  {item.gallery.map((photo, gIdx) => (
+                    <button
+                      type="button"
+                      data-gallery-btn
+                      data-project-idx={idx}
+                      data-gallery-idx={gIdx}
+                      aria-label={`${dict.galleryHint}: ${photo.label}`}
+                      class="group/thumb cursor-zoom-in overflow-hidden rounded-lg border border-stone-200 bg-stone-50 text-left transition-colors hover:border-emerald-600 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:border-emerald-400"
+                    >
+                      <div class="aspect-video w-full overflow-hidden bg-zinc-950">
+                        <img
+                          data-gallery-img
+                          src={photo.src}
+                          alt={photo.alt}
+                          width="640"
+                          height="360"
+                          loading="lazy"
+                          decoding="async"
+                          class="size-full object-cover object-center transition-transform duration-300 group-hover/thumb:scale-105"
+                        />
+                      </div>
+                      <span
+                        data-gallery-caption
+                        class="block truncate px-2 py-1.5 font-mono text-xs font-medium text-stone-700 dark:text-zinc-300"
+                      >
+                        {photo.label}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           <ul class="flex flex-wrap gap-2 pt-2">
@@ -122,12 +183,138 @@ const initialProjects: readonly ProjectItem[] = translations.id.projects.items;
   </div>
 </section>
 
+<!-- Lightbox native <dialog> -->
+<dialog
+  id="project-lightbox"
+  aria-labelledby="lightbox-title"
+  class="m-auto w-[calc(100%-2rem)] max-w-4xl overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950/95 p-0 text-zinc-100 shadow-2xl backdrop:bg-zinc-950/85 backdrop:backdrop-blur-sm open:flex open:flex-col"
+>
+  <div class="flex flex-col">
+    <div class="flex items-center justify-between gap-4 border-b border-zinc-800 px-4 py-3">
+      <div class="min-w-0">
+        <p id="lightbox-title" class="truncate text-sm font-semibold text-zinc-100"></p>
+        <p id="lightbox-counter" class="font-mono text-xs text-zinc-400"></p>
+      </div>
+      <button
+        type="button"
+        data-lightbox-close
+        aria-label="Tutup pratinjau"
+        class="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-zinc-700 text-zinc-300 transition-colors hover:border-zinc-500 hover:bg-zinc-900 hover:text-white"
+      >
+        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="flex items-center justify-center bg-black/90 p-3 sm:p-5">
+      <img
+        id="lightbox-image"
+        src=""
+        alt=""
+        class="max-h-[70svh] w-auto max-w-full rounded-lg object-contain"
+      />
+    </div>
+
+    <div class="flex items-center justify-between gap-3 border-t border-zinc-800 px-4 py-3">
+      <p id="lightbox-caption" class="truncate font-mono text-xs font-medium text-emerald-300"></p>
+      <div class="flex shrink-0 items-center gap-2">
+        <button
+          type="button"
+          data-lightbox-prev
+          aria-label="Foto sebelumnya"
+          class="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg border border-zinc-700 text-zinc-200 transition-colors hover:border-zinc-500 hover:bg-zinc-900 hover:text-white"
+        >
+          <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          data-lightbox-next
+          aria-label="Foto berikutnya"
+          class="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg border border-zinc-700 text-zinc-200 transition-colors hover:border-zinc-500 hover:bg-zinc-900 hover:text-white"
+        >
+          <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
 <script>
   import { translations } from '../data/translations';
 
+  type Lang = keyof typeof translations;
+  type GalleryItem = {
+    src: string;
+    alt: string;
+    label: string;
+  };
+
+  const lightbox = document.querySelector<HTMLDialogElement>('#project-lightbox');
+  const lightboxTitle = document.getElementById('lightbox-title');
+  const lightboxCounter = document.getElementById('lightbox-counter');
+  const lightboxImage = document.querySelector<HTMLImageElement>('#lightbox-image');
+  const lightboxCaption = document.getElementById('lightbox-caption');
+  const closeBtn = document.querySelector<HTMLButtonElement>('[data-lightbox-close]');
+  const prevBtn = document.querySelector<HTMLButtonElement>('[data-lightbox-prev]');
+  const nextBtn = document.querySelector<HTMLButtonElement>('[data-lightbox-next]');
+
+  let activeProjectIdx = 0;
+  let activeGalleryIdx = 0;
+
+  function getLang(): Lang {
+    return document.documentElement.lang === 'en' ? 'en' : 'id';
+  }
+
+  function renderLightbox() {
+    const lang = getLang();
+    const project = translations[lang].projects.items[activeProjectIdx];
+    if (!project) return;
+
+    const gallery: readonly GalleryItem[] = project.gallery;
+    const total = gallery.length;
+    if (total === 0) return;
+
+    activeGalleryIdx = ((activeGalleryIdx % total) + total) % total;
+    const current = gallery[activeGalleryIdx];
+    if (!current) return;
+
+    if (lightboxTitle) lightboxTitle.textContent = project.title;
+    if (lightboxCounter) lightboxCounter.textContent = `${activeGalleryIdx + 1} / ${total}`;
+    if (lightboxImage) {
+      lightboxImage.src = current.src;
+      lightboxImage.alt = current.alt;
+    }
+    if (lightboxCaption) lightboxCaption.textContent = current.label;
+    if (prevBtn) {
+      prevBtn.classList.toggle('hidden', total <= 1);
+      prevBtn.setAttribute('aria-label', lang === 'en' ? 'Previous image' : 'Foto sebelumnya');
+    }
+    if (nextBtn) {
+      nextBtn.classList.toggle('hidden', total <= 1);
+      nextBtn.setAttribute('aria-label', lang === 'en' ? 'Next image' : 'Foto berikutnya');
+    }
+    if (closeBtn) {
+      closeBtn.setAttribute('aria-label', lang === 'en' ? 'Close preview' : 'Tutup pratinjau');
+    }
+  }
+
   function syncProjectsLang() {
-    const lang = document.documentElement.lang === 'en' ? 'en' : 'id';
-    const items = translations[lang].projects.items;
+    const lang = getLang();
+    const dict = translations[lang].projects;
+    const items = dict.items;
+
+    document.querySelectorAll<HTMLElement>('[data-projects-gallery-label]').forEach((el) => {
+      el.textContent = dict.galleryLabel;
+    });
+    document.querySelectorAll<HTMLElement>('[data-projects-gallery-hint]').forEach((el) => {
+      el.textContent = dict.galleryHint;
+    });
 
     document.querySelectorAll<HTMLElement>('[data-project-card]').forEach((card) => {
       const idx = Number(card.dataset.projectCard);
@@ -149,8 +336,57 @@ const initialProjects: readonly ProjectItem[] = translations.id.projects.items;
       if (problem) problem.textContent = data.problem;
       if (process) process.textContent = data.process;
       if (result) result.textContent = data.result;
+
+      const gallery: readonly GalleryItem[] = data.gallery;
+      card.querySelectorAll<HTMLButtonElement>('[data-gallery-btn]').forEach((btn) => {
+        const gIdx = Number(btn.dataset.galleryIdx);
+        const photo = gallery[gIdx];
+        if (!photo) return;
+
+        const thumbImg = btn.querySelector<HTMLImageElement>('[data-gallery-img]');
+        const caption = btn.querySelector<HTMLElement>('[data-gallery-caption]');
+        if (thumbImg) thumbImg.alt = photo.alt;
+        if (caption) caption.textContent = photo.label;
+        btn.setAttribute('aria-label', `${dict.galleryHint}: ${photo.label}`);
+      });
     });
+
+    if (lightbox?.open) renderLightbox();
   }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-gallery-btn]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeProjectIdx = Number(btn.dataset.projectIdx);
+      activeGalleryIdx = Number(btn.dataset.galleryIdx);
+      renderLightbox();
+      lightbox?.showModal();
+    });
+  });
+
+  closeBtn?.addEventListener('click', () => lightbox?.close());
+  prevBtn?.addEventListener('click', () => {
+    activeGalleryIdx -= 1;
+    renderLightbox();
+  });
+  nextBtn?.addEventListener('click', () => {
+    activeGalleryIdx += 1;
+    renderLightbox();
+  });
+
+  lightbox?.addEventListener('click', (e) => {
+    if (e.target === lightbox) lightbox.close();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (!lightbox?.open) return;
+    if (e.key === 'ArrowLeft') {
+      activeGalleryIdx -= 1;
+      renderLightbox();
+    } else if (e.key === 'ArrowRight') {
+      activeGalleryIdx += 1;
+      renderLightbox();
+    }
+  });
 
   syncProjectsLang();
 

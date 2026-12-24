@@ -21,6 +21,8 @@ export const translations = {
       contactTitle: "Kontak & Tautan",
     },
     projects: {
+      galleryLabel: "Cuplikan Hasil",
+      galleryHint: "Klik untuk memperbesar",
       items: [
         {
           id: "custom-windows-image",
@@ -33,6 +35,28 @@ export const translations = {
           imageAlt: "Ilustrasi konsep Custom Windows Image & optimasi sistem",
           placeholderNote: "Placeholder 16:9 — Foto Proyek 1 (WebP/AVIF)",
           tags: ["DISM", "MSMG Toolkit", "NTLite", "autounattend.xml"],
+          gallery: [
+            {
+              src: "/images/windows-installation.webp",
+              alt: "Tampilan proses instalasi Custom Windows Image",
+              label: "Installation",
+            },
+            {
+              src: "/images/windows-home.webp",
+              alt: "Tampilan layar utama Custom Windows Image",
+              label: "Home",
+            },
+            {
+              src: "/images/windows-menu.webp",
+              alt: "Tampilan menu kustom pada Custom Windows Image",
+              label: "Menu",
+            },
+            {
+              src: "/images/windows-toolbar.webp",
+              alt: "Tampilan toolbar pada Custom Windows Image",
+              label: "Toolbar",
+            },
+          ],
         },
         {
           id: "design-video-editing",
@@ -45,6 +69,18 @@ export const translations = {
           imageAlt: "Cuplikan karya desain grafis dan video editing",
           placeholderNote: "Placeholder 16:9 — Foto Proyek 2 (WebP/AVIF)",
           tags: ["Visual Identity", "DaVinci Resolve", "Adobe Design"],
+          gallery: [
+            {
+              src: "/images/creative-premiere.webp",
+              alt: "Cuplikan ruang kerja editing di Adobe Premiere",
+              label: "Adobe Premiere",
+            },
+            {
+              src: "/images/creative-davinci.webp",
+              alt: "Cuplikan ruang kerja editing dan color grading di DaVinci Resolve",
+              label: "DaVinci Resolve",
+            },
+          ],
         },
       ],
     },
@@ -90,6 +126,8 @@ export const translations = {
       contactTitle: "Contact & Links",
     },
     projects: {
+      galleryLabel: "Result Previews",
+      galleryHint: "Click to enlarge",
       items: [
         {
           id: "custom-windows-image",
@@ -102,6 +140,28 @@ export const translations = {
           imageAlt: "Custom Windows Image and system optimization concept illustration",
           placeholderNote: "16:9 Placeholder — Project 1 Image (WebP/AVIF)",
           tags: ["DISM", "MSMG Toolkit", "NTLite", "autounattend.xml"],
+          gallery: [
+            {
+              src: "/images/windows-installation.webp",
+              alt: "Custom Windows Image installation screen",
+              label: "Installation",
+            },
+            {
+              src: "/images/windows-home.webp",
+              alt: "Custom Windows Image home screen",
+              label: "Home",
+            },
+            {
+              src: "/images/windows-menu.webp",
+              alt: "Custom Windows Image customized menu view",
+              label: "Menu",
+            },
+            {
+              src: "/images/windows-toolbar.webp",
+              alt: "Custom Windows Image toolbar view",
+              label: "Toolbar",
+            },
+          ],
         },
         {
           id: "design-video-editing",
@@ -109,11 +169,23 @@ export const translations = {
           title: "Graphic Design & Video Editing Showcase",
           problem: "Presenting graphic design and video editing work with cohesive pacing and visual hierarchy.",
           process: "Layout composition, timeline cutting, subtle color grading, and export-ready social assets.",
-          result: "Showcase visuals are live; specific client outcome details can be added later.",
+          result: "Visual previews active; client project details can be added later.",
           image: "/images/creative-project.webp",
           imageAlt: "Graphic design and video editing showcase visual",
           placeholderNote: "16:9 Placeholder — Project 2 Image (WebP/AVIF)",
           tags: ["Visual Identity", "DaVinci Resolve", "Adobe Design"],
+          gallery: [
+            {
+              src: "/images/creative-premiere.webp",
+              alt: "Adobe Premiere editing workspace preview",
+              label: "Adobe Premiere",
+            },
+            {
+              src: "/images/creative-davinci.webp",
+              alt: "DaVinci Resolve editing and color grading preview",
+              label: "DaVinci Resolve",
+            },
+          ],
         },
       ],
     },
