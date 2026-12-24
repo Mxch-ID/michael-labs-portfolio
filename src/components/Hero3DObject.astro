@@ -1,0 +1,387 @@
+---
+---
+
+<div class="animate-fade-up delay-200 flex min-w-0 flex-col items-center justify-center md:col-span-6">
+  <div
+    id="studio-3d-stage"
+    role="region"
+    aria-label="Objek 3D interaktif: sisi depan Editor Video, sisi belakang Tools PC dan laptop"
+    class="studio-stage relative flex h-56 w-full select-none items-center justify-center sm:h-64 md:h-64 lg:h-72 xl:h-80"
+  >
+    <div aria-hidden="true" class="studio-ground-shadow pointer-events-none"></div>
+
+    <div class="studio-scale-wrap">
+      <div id="studio-3d-rig" class="studio-rig">
+        <!-- Inti bodi logam berlapis (7 slice) -->
+        <div aria-hidden="true" class="studio-core" style="transform: translateZ(-10.5px);"></div>
+        <div aria-hidden="true" class="studio-core" style="transform: translateZ(-7px);"></div>
+        <div aria-hidden="true" class="studio-core studio-core-glow" style="transform: translateZ(-3.5px);"></div>
+        <div aria-hidden="true" class="studio-core" style="transform: translateZ(0px);"></div>
+        <div aria-hidden="true" class="studio-core studio-core-glow" style="transform: translateZ(3.5px);"></div>
+        <div aria-hidden="true" class="studio-core" style="transform: translateZ(7px);"></div>
+        <div aria-hidden="true" class="studio-core" style="transform: translateZ(10.5px);"></div>
+
+        <!-- 4 Sisi pinggir metalik + detail port USB/HDMI -->
+        <div aria-hidden="true" class="studio-edge studio-edge-left">
+          <span class="edge-port"></span>
+          <span class="edge-port edge-port-wide"></span>
+        </div>
+        <div aria-hidden="true" class="studio-edge studio-edge-right">
+          <span class="edge-vent"></span>
+          <span class="edge-vent"></span>
+          <span class="edge-vent"></span>
+        </div>
+        <div aria-hidden="true" class="studio-edge-tb studio-edge-top"></div>
+        <div aria-hidden="true" class="studio-edge-tb studio-edge-bottom"></div>
+
+        <!-- SISI DEPAN: EDITOR VIDEO -->
+        <div class="studio-face studio-face-front">
+          <div class="face-base face-editor-bg">
+            <div aria-hidden="true" class="face-glare"></div>
+
+            <div class="flex items-center justify-between border-b border-white/10 px-3 py-1.5">
+              <div class="flex items-center gap-1.5">
+                <span class="size-2 rounded-full bg-rose-500"></span>
+                <span class="size-2 rounded-full bg-amber-400"></span>
+                <span class="size-2 rounded-full bg-emerald-400"></span>
+                <span class="font-mono ml-1.5 text-[9px] font-medium text-zinc-300">Michael_Cut_v4.drp</span>
+              </div>
+              <span class="font-mono flex items-center gap-1 rounded bg-rose-500/20 px-1.5 py-0.5 text-[8px] font-semibold text-rose-200 ring-1 ring-rose-400/30">
+                <span class="size-1.5 rounded-full bg-rose-400 animate-pulse"></span>
+                4K 60
+              </span>
+            </div>
+
+            <div class="grid flex-1 grid-cols-12 gap-2 px-3 py-2">
+              <div class="relative col-span-7 overflow-hidden rounded-lg border border-white/12 bg-[#0d0a12]">
+                <div class="editor-preview-art size-full"></div>
+                <div class="pointer-events-none absolute inset-1.5 border border-dashed border-white/20"></div>
+                <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+                  <div class="flex size-7 items-center justify-center rounded-full border border-white/40 bg-black/45">
+                    <svg class="ml-0.5 size-3 text-white" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M8 5.5v13l11-6.5-11-6.5Z" />
+                    </svg>
+                  </div>
+                </div>
+                <span class="font-mono absolute right-1.5 bottom-1 rounded bg-black/65 px-1 text-[7px] text-emerald-300">
+                  00:01:24:18
+                </span>
+              </div>
+
+              <div class="col-span-5 flex flex-col justify-between gap-1.5">
+                <div class="grid grid-cols-3 gap-1 rounded-lg border border-white/10 bg-black/35 p-1.5">
+                  <div class="flex flex-col items-center gap-0.5">
+                    <div class="color-wheel"></div>
+                    <span class="font-mono text-[6px] text-zinc-400">LIFT</span>
+                  </div>
+                  <div class="flex flex-col items-center gap-0.5">
+                    <div class="color-wheel wheel-gamma"></div>
+                    <span class="font-mono text-[6px] text-zinc-400">GAM</span>
+                  </div>
+                  <div class="flex flex-col items-center gap-0.5">
+                    <div class="color-wheel wheel-gain"></div>
+                    <span class="font-mono text-[6px] text-zinc-400">GAIN</span>
+                  </div>
+                </div>
+
+                <div class="flex flex-1 items-center justify-between gap-2 rounded-lg border border-white/10 bg-black/35 px-2 py-1.5">
+                  <div class="space-y-0.5">
+                    <span class="font-mono block text-[7px] font-semibold tracking-wider text-rose-300">COLOR</span>
+                    <span class="block text-[8px] font-medium text-zinc-200">DaVinci</span>
+                    <span class="block text-[7px] text-zinc-400">Timeline FX</span>
+                  </div>
+                  <div class="flex h-9 items-end gap-1" aria-hidden="true">
+                    <span class="vu-bar h-6"></span>
+                    <span class="vu-bar vu-bar-2 h-8"></span>
+                    <span class="vu-bar vu-bar-3 h-5"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="timeline-deck relative mx-3 mb-2.5 overflow-hidden rounded-lg border border-white/12 bg-black/55 p-2">
+              <div aria-hidden="true" class="timeline-playhead"></div>
+              <div class="space-y-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-mono w-4 text-[7px] font-semibold text-sky-300">V2</span>
+                  <div class="flex flex-1 gap-1">
+                    <span class="h-2.5 w-14 rounded-xs border border-sky-300/40 bg-sky-500/45"></span>
+                    <span class="ml-auto h-2.5 w-16 rounded-xs border border-indigo-300/40 bg-indigo-500/45"></span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="font-mono w-4 text-[7px] font-semibold text-rose-300">V1</span>
+                  <div class="flex flex-1 gap-1">
+                    <span class="h-3 w-20 rounded-xs border border-rose-300/40 bg-[#800020]/80"></span>
+                    <span class="h-3 flex-1 rounded-xs border border-rose-300/40 bg-rose-700/70"></span>
+                    <span class="h-3 w-12 rounded-xs border border-amber-300/40 bg-amber-600/60"></span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="font-mono w-4 text-[7px] font-semibold text-emerald-300">A1</span>
+                  <div class="flex h-2.5 flex-1 items-center gap-[2px] rounded-xs border border-emerald-400/35 bg-emerald-500/20 px-1.5">
+                    <span class="h-1 w-1 rounded-full bg-emerald-300/80"></span>
+                    <span class="h-2 w-1 rounded-full bg-emerald-300/90"></span>
+                    <span class="h-1.5 w-1 rounded-full bg-emerald-300/80"></span>
+                    <span class="h-2 w-1 rounded-full bg-emerald-300"></span>
+                    <span class="h-1 w-1 rounded-full bg-emerald-300/70"></span>
+                    <span class="h-1.5 w-1 rounded-full bg-emerald-300/90"></span>
+                    <span class="h-2 w-1 rounded-full bg-emerald-300/80"></span>
+                    <span class="h-1 w-1 rounded-full bg-emerald-300/70"></span>
+                    <span class="h-2 w-1 rounded-full bg-emerald-300"></span>
+                    <span class="h-1.5 w-1 rounded-full bg-emerald-300/80"></span>
+                    <span class="h-1 w-1 rounded-full bg-emerald-300/60"></span>
+                    <span class="h-2 w-1 rounded-full bg-emerald-300/90"></span>
+                    <span class="h-1.5 w-1 rounded-full bg-emerald-300/80"></span>
+                    <span class="h-1 w-1 rounded-full bg-emerald-300/70"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-chip hud-chip-tr" data-3d-front-badge>
+            <svg class="size-3 text-rose-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="2" y="5" width="20" height="14" rx="2" />
+              <path d="m10 9 5 3-5 3V9Z" />
+            </svg>
+            <span>Editor Video</span>
+          </div>
+        </div>
+
+        <!-- SISI BELAKANG: TOOLS PC / LAPTOP -->
+        <div class="studio-face studio-face-back">
+          <div class="face-base face-tools-bg">
+            <div aria-hidden="true" class="face-glare"></div>
+
+            <div class="mx-2.5 mt-2 flex flex-1 flex-col overflow-hidden rounded-t-lg border border-white/15 bg-[#090d12]">
+              <div class="flex items-center justify-between border-b border-white/10 bg-white/[0.03] px-2.5 py-1">
+                <span class="font-mono text-[8px] font-semibold text-sky-300">IT_WORKBENCH</span>
+                <span class="flex items-center gap-1" aria-hidden="true">
+                  <span class="size-1.5 rounded-full bg-emerald-400"></span>
+                  <span class="font-mono text-[7px] text-zinc-400">LAB</span>
+                </span>
+                <span class="font-mono text-[7px] text-emerald-300">READY</span>
+              </div>
+
+              <div class="grid flex-1 grid-cols-12 gap-1.5 p-2">
+                <div class="font-mono col-span-7 flex flex-col justify-center rounded-md border border-emerald-400/20 bg-black/70 p-1.5 text-[7.5px] leading-[1.55] text-zinc-300">
+                  <div class="text-sky-300">PS C:\Labs&gt;</div>
+                  <div><span class="text-emerald-400">&gt;</span> dism /wim-tune</div>
+                  <div><span class="text-emerald-400">&gt;</span> ntlite /drivers</div>
+                  <div><span class="text-emerald-400">&gt;</span> autounattend.xml</div>
+                  <div class="flex items-center gap-1 text-rose-300">
+                    <span>&gt;</span>
+                    <span>mikrotik-lab</span>
+                    <span class="term-cursor"></span>
+                  </div>
+                </div>
+
+                <div class="col-span-5 flex flex-col justify-between gap-1">
+                  <div class="flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.04] px-1.5 py-1">
+                    <svg class="size-3.5 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z" />
+                    </svg>
+                    <div class="leading-tight">
+                      <span class="block text-[7.5px] font-semibold text-zinc-100">PC Tools</span>
+                      <span class="font-mono block text-[6px] text-zinc-400">OS &amp; Tune</span>
+                    </div>
+                  </div>
+
+                  <div class="rounded-md border border-white/10 bg-white/[0.04] px-1.5 py-1">
+                    <div class="font-mono mb-0.5 flex justify-between text-[6px] text-zinc-400">
+                      <span>CPU</span><span class="text-sky-300">OK</span>
+                    </div>
+                    <div class="h-1 w-full overflow-hidden rounded-full bg-zinc-800">
+                      <div class="h-full w-3/5 rounded-full bg-sky-400"></div>
+                    </div>
+                    <div class="font-mono mt-1 mb-0.5 flex justify-between text-[6px] text-zinc-400">
+                      <span>NET</span><span class="text-emerald-300">UP</span>
+                    </div>
+                    <div class="h-1 w-full overflow-hidden rounded-full bg-zinc-800">
+                      <div class="h-full w-4/5 rounded-full bg-emerald-400"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div aria-hidden="true" class="mx-4 h-1.5 rounded-b-sm bg-linear-to-b from-zinc-500/70 to-zinc-900"></div>
+
+            <div aria-hidden="true" class="laptop-deck-wrap mx-2 mb-2">
+              <div class="laptop-deck">
+                <div class="kb-row">
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <div class="kb-row kb-row-2">
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <div class="kb-row">
+                  <span class="kb-wide"></span><span></span><span class="kb-space"></span><span></span><span class="kb-wide"></span>
+                </div>
+                <div class="kb-trackpad"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-chip hud-chip-bl" data-3d-back-badge>
+            <svg class="size-3 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="12" rx="2" />
+              <path d="M2 20h20" />
+            </svg>
+            <span>Tools PC</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .studio-stage {
+    perspective: 1150px;
+    touch-action: none;
+    cursor: grab;
+  }
+  .studio-stage.is-dragging { cursor: grabbing; }
+  .studio-ground-shadow {
+    position: absolute;
+    bottom: 6px;
+    width: 230px;
+    height: 24px;
+    border-radius: 9999px;
+    background: radial-gradient(ellipse at center, rgba(128, 0, 32, 0.34) 0%, rgba(15, 23, 42, 0.16) 52%, transparent 78%);
+    filter: blur(11px);
+  }
+  :global(html.dark) .studio-ground-shadow {
+    background: radial-gradient(ellipse at center, rgba(209, 26, 72, 0.44) 0%, rgba(0, 0, 0, 0.55) 55%, transparent 80%);
+  }
+  .studio-scale-wrap { transform-style: preserve-3d; transform: scale(0.84); }
+  @media (min-width: 640px) { .studio-scale-wrap { transform: scale(0.95); } }
+  @media (min-width: 768px) { .studio-scale-wrap { transform: scale(0.96); } }
+  @media (min-width: 880px) { .studio-scale-wrap { transform: scale(1.06); } }
+  @media (min-width: 1024px) { .studio-scale-wrap { transform: scale(1.14); } }
+  @media (min-width: 1280px) { .studio-scale-wrap { transform: scale(1.22); } }
+  .studio-rig { position: relative; width: 320px; height: 212px; transform-style: preserve-3d; will-change: transform; }
+  .studio-core { position: absolute; inset: 0; border-radius: 18px; background: linear-gradient(135deg, #271a22 0%, #141418 50%, #2c101b 100%); border: 1px solid rgba(255, 255, 255, 0.08); pointer-events: none; }
+  .studio-core-glow { border-color: rgba(209, 26, 72, 0.52); box-shadow: 0 0 18px -2px rgba(179, 15, 56, 0.45); }
+  .studio-edge { position: absolute; top: 17px; left: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; width: 24px; height: calc(100% - 34px); margin-left: -12px; border-radius: 4px; background: linear-gradient(90deg, #1b181f 0%, #3d2430 50%, #18161b 100%); border: 1px solid rgba(255, 255, 255, 0.14); pointer-events: none; }
+  .studio-edge-left { transform: rotateY(-90deg) translateZ(160px); }
+  .studio-edge-right { transform: rotateY(90deg) translateZ(160px); }
+  .edge-port { width: 6px; height: 16px; border-radius: 9999px; background: #070709; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); }
+  .edge-port-wide { height: 26px; }
+  .edge-vent { width: 4px; height: 14px; border-radius: 9999px; background: rgba(209, 26, 72, 0.5); }
+  .studio-edge-tb { position: absolute; top: 50%; left: 17px; width: calc(100% - 34px); height: 24px; margin-top: -12px; border-radius: 4px; background: linear-gradient(180deg, #1b181f 0%, #3d2430 50%, #161419 100%); border: 1px solid rgba(255, 255, 255, 0.12); pointer-events: none; }
+  .studio-edge-top { transform: rotateX(90deg) translateZ(106px); }
+  .studio-edge-bottom { transform: rotateX(-90deg) translateZ(106px); }
+  .studio-face { position: absolute; inset: 0; transform-style: preserve-3d; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .studio-face-front { transform: translateZ(13px); }
+  .studio-face-back { transform: rotateY(180deg) translateZ(13px); }
+  .face-base { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.28); backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.28), 0 18px 40px -12px rgba(15, 23, 42, 0.45), 0 0 28px -4px rgba(128, 0, 32, 0.45); }
+  .face-editor-bg { background: radial-gradient(14rem circle at 15% 15%, rgba(162, 16, 52, 0.34), transparent 65%), radial-gradient(14rem circle at 90% 80%, rgba(56, 189, 248, 0.18), transparent 65%), linear-gradient(155deg, #1b151e 0%, #101016 60%, #170d14 100%); }
+  .face-tools-bg { background: radial-gradient(14rem circle at 85% 12%, rgba(56, 189, 248, 0.26), transparent 65%), radial-gradient(14rem circle at 15% 90%, rgba(128, 0, 32, 0.32), transparent 65%), linear-gradient(155deg, #111822 0%, #0d1016 58%, #1c1018 100%); }
+  .face-glare { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(14rem circle at var(--gx, 28%) var(--gy, 22%), rgba(255, 255, 255, 0.2), transparent 60%); mix-blend-mode: screen; z-index: 4; }
+  .editor-preview-art { background: radial-gradient(circle at 68% 36%, rgba(251, 146, 60, 0.72), transparent 36%), radial-gradient(circle at 26% 72%, rgba(56, 189, 248, 0.56), transparent 44%), linear-gradient(160deg, #3b0a22 0%, #701a35 45%, #0f172a 100%); }
+  .color-wheel { width: 24px; height: 24px; border-radius: 9999px; border: 1px solid rgba(255, 255, 255, 0.25); background: conic-gradient(#f43f5e, #fbbf24, #34d399, #38bdf8, #818cf8, #f43f5e); position: relative; }
+  .color-wheel::after { content: ""; position: absolute; top: 46%; left: 52%; width: 5px; height: 5px; border-radius: 9999px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7); transform: translate(-50%, -50%); }
+  .wheel-gamma::after { top: 38%; left: 44%; }
+  .wheel-gain::after { top: 56%; left: 60%; }
+  .vu-bar { width: 4px; border-radius: 9999px; background: linear-gradient(to top, #10b981 0%, #fbbf24 72%, #f43f5e 100%); animation: vu-pulse 1.3s ease-in-out infinite alternate; }
+  .vu-bar-2 { animation-delay: 0.25s; }
+  .vu-bar-3 { animation-delay: 0.5s; }
+  @keyframes vu-pulse { from { transform: scaleY(0.55); transform-origin: bottom; } to { transform: scaleY(1); transform-origin: bottom; } }
+  .timeline-playhead { position: absolute; top: 0; bottom: 0; left: 24px; width: 1.5px; background: #fb7185; box-shadow: 0 0 8px rgba(251, 113, 133, 0.9); animation: playhead-slide 4.5s linear infinite; z-index: 2; pointer-events: none; }
+  @keyframes playhead-slide { 0% { transform: translateX(0); } 100% { transform: translateX(250px); } }
+  .term-cursor { display: inline-block; width: 5px; height: 8px; background: #34d399; animation: term-blink 1s steps(1) infinite; }
+  @keyframes term-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  .laptop-deck-wrap { height: 54px; perspective: 260px; }
+  .laptop-deck { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; height: 100%; padding: 6px 14px 5px; border-radius: 0 0 12px 12px; border: 1px solid rgba(255, 255, 255, 0.16); background: linear-gradient(180deg, #272730 0%, #15151c 100%); transform: rotateX(38deg); transform-origin: top center; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18); }
+  .kb-row { display: flex; width: 100%; justify-content: center; gap: 3px; }
+  .kb-row-2 { padding: 0 6px; }
+  .kb-row span { flex: 1; height: 6px; border-radius: 1.5px; background: #0b0b0f; box-shadow: 0 1px 0 rgba(209, 26, 72, 0.35); }
+  .kb-row span.kb-wide { flex: 1.5; }
+  .kb-row span.kb-space { flex: 4; }
+  .kb-trackpad { width: 58px; height: 14px; margin-top: 2px; border-radius: 3px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.16); }
+  .hud-chip { position: absolute; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 9999px; font-size: 10px; font-weight: 600; color: #f4f4f5; background: linear-gradient(135deg, rgba(24, 24, 32, 0.92), rgba(128, 0, 32, 0.78)); border: 1px solid rgba(255, 255, 255, 0.32); box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.5), 0 0 16px -2px rgba(209, 26, 72, 0.45); transform: translateZ(20px); backface-visibility: hidden; -webkit-backface-visibility: hidden; pointer-events: none; }
+  .hud-chip-tr { top: -11px; right: 14px; }
+  .hud-chip-bl { bottom: -11px; left: 14px; background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(14, 116, 144, 0.8)); box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.5), 0 0 16px -2px rgba(56, 189, 248, 0.45); }
+  @media (prefers-reduced-motion: reduce) { .vu-bar, .timeline-playhead, .term-cursor { animation: none; } }
+</style>
+
+<script>
+  const stage = document.getElementById('studio-3d-stage');
+  const rig = document.getElementById('studio-3d-rig');
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let rotX = 8, rotY = -16, velX = 0, velY = 0;
+  let isDragging = false, lastX = 0, lastY = 0;
+  const autoSpin = !prefersReducedMotion;
+  let baseFloatTime = 0, lastFrame = performance.now();
+  const glareEls = Array.from(document.querySelectorAll<HTMLElement>('.face-glare'));
+
+  function sync3DLang() {
+    const isEn = document.documentElement.lang === 'en';
+    const frontBadge = document.querySelector<HTMLElement>('[data-3d-front-badge] span');
+    const backBadge = document.querySelector<HTMLElement>('[data-3d-back-badge] span');
+    if (frontBadge) frontBadge.textContent = isEn ? 'Video Editor' : 'Editor Video';
+    if (backBadge) backBadge.textContent = isEn ? 'PC Tools' : 'Tools PC';
+  }
+
+  function renderRig(now: number) {
+    const dt = Math.min((now - lastFrame) / 16.667, 3);
+    lastFrame = now;
+    if (!isDragging) {
+      rotX += velX * dt;
+      rotY += velY * dt;
+      const f = Math.pow(0.92, dt);
+      velX *= f;
+      velY *= f;
+      if (autoSpin && Math.abs(velX) < 0.08 && Math.abs(velY) < 0.08) {
+        baseFloatTime += dt * 0.024;
+        rotY += 0.24 * dt;
+      }
+    }
+    const bobY = autoSpin && !isDragging ? Math.sin(baseFloatTime * 1.4) * 4 : 0;
+    if (rig) rig.style.transform = `translateY(${bobY.toFixed(2)}px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+    const gx = 50 + Math.sin((rotY * Math.PI) / 180) * 34;
+    const gy = 40 - Math.sin((rotX * Math.PI) / 180) * 28;
+    glareEls.forEach((el) => {
+      el.style.setProperty('--gx', `${gx.toFixed(1)}%`);
+      el.style.setProperty('--gy', `${gy.toFixed(1)}%`);
+    });
+    requestAnimationFrame(renderRig);
+  }
+
+  stage?.addEventListener('pointerdown', (e) => {
+    isDragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    velX = 0;
+    velY = 0;
+    stage.classList.add('is-dragging');
+    stage.setPointerCapture(e.pointerId);
+  });
+  stage?.addEventListener('pointermove', (e) => {
+    if (!isDragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    rotY += (velY = dx * 0.48);
+    rotX += (velX = -dy * 0.42);
+  });
+  function stopDragging(e: PointerEvent) {
+    if (!isDragging) return;
+    isDragging = false;
+    stage?.classList.remove('is-dragging');
+    try { stage?.releasePointerCapture(e.pointerId); } catch {}
+  }
+  stage?.addEventListener('pointerup', stopDragging);
+  stage?.addEventListener('pointercancel', stopDragging);
+
+  sync3DLang();
+  document.querySelectorAll<HTMLButtonElement>('[data-lang-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => requestAnimationFrame(sync3DLang));
+  });
+  requestAnimationFrame(renderRig);
+</script>
