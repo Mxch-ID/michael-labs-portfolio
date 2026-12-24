@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { translations } from '../data/translations';
+import StudioOpeningIntro from '../components/StudioOpeningIntro.astro';
 
 interface Props {
   title?: string;
@@ -29,6 +30,8 @@ const { title = translations.id.siteTitle, description = translations.id.siteDes
     </script>
   </head>
   <body class="bg-stone-50 text-stone-900 antialiased transition-colors duration-300 dark:bg-zinc-950 dark:text-zinc-100">
+    <StudioOpeningIntro />
+
     <div id="win-lockscreen" role="dialog" aria-modal="true" class="win-lockscreen fixed inset-0 z-60 select-none overflow-hidden">
       <div class="win-door-grid pointer-events-none" aria-hidden="true">
         <div class="win-door win-door-left"></div>

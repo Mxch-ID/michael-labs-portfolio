@@ -1,0 +1,1269 @@
+---
+---
+
+<div
+  id="so-opening"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Welcome to Michael Labs Studio Opening"
+>
+  <button type="button" id="so-skip" class="so-skip" aria-label="Skip intro">
+    Skip Intro &rsaquo;
+  </button>
+
+  <!-- Layer Studio + PC Aquarium + Monitor (Smooth Scroll-Scrubbed Zoom) -->
+  <div id="so-zoom-layer" class="so-zoom-layer">
+    <div id="so-focus-layer" class="so-focus-layer">
+      <!-- Latar ruangan studio & panel akustik -->
+      <div class="so-wall" aria-hidden="true">
+        <div class="so-slats"></div>
+        <div id="so-wash-b" class="so-rgb-wash so-rgb-burgundy"></div>
+        <div id="so-wash-c" class="so-rgb-wash so-rgb-cyan"></div>
+        <div class="so-vignette"></div>
+      </div>
+
+      <div class="so-layout">
+        <!-- KIRI: Sambutan -->
+        <div class="so-welcome" id="so-welcome">
+          <span class="so-eyebrow">
+            <span class="so-eyebrow-dot"></span>
+            MXCH.ID &middot; STUDIO LAB
+          </span>
+          <!-- Ganti "to" jadi "In" kalau ingin "Welcome In Michael Labs" -->
+          <h1 class="so-title">
+            Welcome to<br />
+            <span class="so-title-accent">Michael Labs</span>
+          </h1>
+          <p class="so-blink-hint">
+            <span class="so-blink-inner">Tap or scroll to continue</span>
+          </p>
+        </div>
+
+        <!-- KANAN: Setup PC Studio -->
+        <div id="so-desk-scene" class="so-desk-scene">
+          <div id="so-desk-stage" class="so-desk-stage">
+            <div id="so-desk-aura" class="so-desk-aura" aria-hidden="true"></div>
+
+            <!-- Monitor Studio -->
+            <div class="so-monitor-wrap">
+              <div id="so-monitor-frame" class="so-monitor-frame">
+                <div id="so-monitor-screen" class="so-monitor-screen">
+                  <div class="so-mon-glass" aria-hidden="true"></div>
+                  <div id="so-mon-boot" class="so-mon-boot">
+                    <!-- Mini ASUS Logo + Text di dalam layar monitor -->
+                    <svg class="so-mon-logo-svg" viewBox="0 0 120 70" fill="none" aria-hidden="true">
+                      <defs>
+                        <linearGradient id="so-mini-metal" x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0%" stop-color="#ffffff" />
+                          <stop offset="55%" stop-color="#dbeafe" />
+                          <stop offset="100%" stop-color="#94a3b8" />
+                        </linearGradient>
+                      </defs>
+                      <path d="M60 6L108 58H86L60 28L34 58H12L60 6Z" fill="url(#so-mini-metal)" />
+                      <path d="M60 36L76 58H44L60 36Z" fill="#e11d48" fill-opacity="0.9" />
+                      <path d="M60 6L74 21L60 32L46 21L60 6Z" fill="#ffffff" fill-opacity="0.95" />
+                    </svg>
+                    <div class="so-mon-wordmark">ASUS</div>
+                    <div class="so-mon-sub">IN SEARCH OF INCREDIBLE</div>
+                    <div class="so-mon-bar"><span id="so-mon-bar-fill"></span></div>
+                  </div>
+                </div>
+                <span id="so-mon-led" class="so-mon-led" aria-hidden="true"></span>
+              </div>
+              <div class="so-mon-neck" aria-hidden="true"></div>
+              <div class="so-mon-base" aria-hidden="true"></div>
+            </div>
+
+            <!-- Aquarium PC Case Lengkap -->
+            <div class="so-pc-wrap">
+              <button
+                type="button"
+                id="so-pwr-btn"
+                class="so-pwr-btn"
+                aria-label="Power button PC"
+                title="Nyalakan PC"
+              >
+                <span class="so-pwr-icon"></span>
+              </button>
+
+              <svg
+                class="so-pc-svg"
+                viewBox="0 0 340 310"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-label="Aquarium PC Case dengan Motherboard, RAM, AIO, dan RTX"
+              >
+                <defs>
+                  <linearGradient id="so-case-body" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#1a1218" />
+                    <stop offset="100%" stop-color="#090609" />
+                  </linearGradient>
+                  <linearGradient id="so-rgb-edge" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#f43f5e" />
+                    <stop offset="55%" stop-color="#a41d40" />
+                    <stop offset="100%" stop-color="#22d3ee" />
+                  </linearGradient>
+                  <linearGradient id="so-ram-glow" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#38bdf8" />
+                    <stop offset="50%" stop-color="#fb7185" />
+                    <stop offset="100%" stop-color="#9f1239" />
+                  </linearGradient>
+                  <linearGradient id="so-gpu-body" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#272128" />
+                    <stop offset="50%" stop-color="#3d3139" />
+                    <stop offset="100%" stop-color="#18131a" />
+                  </linearGradient>
+                  <linearGradient id="so-glass-sheen" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.16" />
+                    <stop offset="35%" stop-color="#ffffff" stop-opacity="0.02" />
+                    <stop offset="68%" stop-color="#ffffff" stop-opacity="0" />
+                    <stop offset="100%" stop-color="#fda4af" stop-opacity="0.09" />
+                  </linearGradient>
+                </defs>
+
+                <!-- Kaki casing -->
+                <rect x="34" y="286" width="38" height="9" rx="3" fill="#0d080c" stroke="#2d1d26" />
+                <rect x="268" y="286" width="38" height="9" rx="3" fill="#0d080c" stroke="#2d1d26" />
+
+                <!-- Rangka luar Aquarium -->
+                <rect x="16" y="18" width="308" height="270" rx="14" fill="url(#so-case-body)" stroke="#3d2430" stroke-width="2" />
+                <rect x="24" y="28" width="208" height="250" rx="6" fill="#0c080d" />
+                <rect x="236" y="28" width="78" height="250" rx="6" fill="#09060a" />
+
+                <!-- Glow RGB casing -->
+                <rect class="so-c-case-rgb" x="26" y="30" width="204" height="246" rx="5" fill="none" stroke="url(#so-rgb-edge)" stroke-width="2" opacity="0.06" />
+                <rect class="so-c-case-rgb" x="238" y="30" width="74" height="246" rx="5" fill="none" stroke="url(#so-rgb-edge)" stroke-width="1.5" opacity="0.06" />
+
+                <!-- 3 Kipas Radiator Atas 360mm -->
+                <rect x="30" y="30" width="196" height="14" rx="2" fill="#171118" />
+                <g transform="translate(68, 45) scale(1, 0.34)">
+                  <circle r="24" fill="#141016" stroke="#2f222c" stroke-width="2" />
+                  <g class="so-fan-rotor" data-speed="1.05"><path d="M-2-22C8-18 10-8 2-2Z M22-2C18 8 8 10 2 2Z M2 22C-8 18-10 8-2 2Z M-22 2C-18-8-8-10-2-2Z" fill="#52414c" /></g>
+                  <circle class="so-c-fan" r="21" fill="none" stroke="#f43f5e" stroke-width="2.6" opacity="0.06" />
+                </g>
+                <g transform="translate(128, 45) scale(1, 0.34)">
+                  <circle r="24" fill="#141016" stroke="#2f222c" stroke-width="2" />
+                  <g class="so-fan-rotor" data-speed="1.15"><path d="M-2-22C8-18 10-8 2-2Z M22-2C18 8 8 10 2 2Z M2 22C-8 18-10 8-2 2Z M-22 2C-18-8-8-10-2-2Z" fill="#52414c" /></g>
+                  <circle class="so-c-fan" r="21" fill="none" stroke="#fb7185" stroke-width="2.6" opacity="0.06" />
+                </g>
+                <g transform="translate(188, 45) scale(1, 0.34)">
+                  <circle r="24" fill="#141016" stroke="#2f222c" stroke-width="2" />
+                  <g class="so-fan-rotor" data-speed="1.0"><path d="M-2-22C8-18 10-8 2-2Z M22-2C18 8 8 10 2 2Z M2 22C-8 18-10 8-2 2Z M-22 2C-18-8-8-10-2-2Z" fill="#52414c" /></g>
+                  <circle class="so-c-fan" r="21" fill="none" stroke="#22d3ee" stroke-width="2.6" opacity="0.06" />
+                </g>
+
+                <!-- 1 Kipas Rear Exhaust -->
+                <g transform="translate(41, 112) scale(0.42, 1)">
+                  <circle r="24" fill="#141016" stroke="#2f222c" stroke-width="2" />
+                  <g class="so-fan-rotor" data-speed="0.96"><path d="M-2-21C8-17 10-8 2-2Z M21-2C17 8 8 10 2 2Z M2 21C-8 17-10 8-2 2Z M-21 2C-17-8-8-10-2-2Z" fill="#52414c" /></g>
+                  <circle class="so-c-fan" r="21" fill="none" stroke="#f43f5e" stroke-width="2.6" opacity="0.06" />
+                </g>
+
+                <!-- 3 Kipas Samping (Fishtank Aquarium) -->
+                <g transform="translate(274, 96) scale(0.76, 1)">
+                  <circle r="24" fill="#141016" stroke="#2d2029" stroke-width="2" />
+                  <g class="so-fan-rotor" data-speed="1.2"><path d="M-2-21C8-17 10-8 2-2Z M21-2C17 8 8 10 2 2Z M2 21C-8 17-10 8-2 2Z M-21 2C-17-8-8-10-2-2Z" fill="#5c4654" /></g>
+                  <circle class="so-c-fan" r="20" fill="none" stroke="#f43f5e" stroke-width="2.6" opacity="0.06" />
+                  <circle class="so-c-fan" r="5" fill="#fb7185" opacity="0.06" />
+                </g>
+                <g transform="translate(274, 152) scale(0.76, 1)">
+                  <circle r="24" fill="#141016" stroke="#2d2029" stroke-width="2" />
+                  <g class="so-fan-rotor" data-speed="1.1"><path d="M-2-21C8-17 10-8 2-2Z M21-2C17 8 8 10 2 2Z M2 21C-8 17-10 8-2 2Z M-21 2C-17-8-8-10-2-2Z" fill="#5c4654" /></g>
+                  <circle class="so-c-fan" r="20" fill="none" stroke="#fb7185" stroke-width="2.6" opacity="0.06" />
+                  <circle class="so-c-fan" r="5" fill="#f43f5e" opacity="0.06" />
+                </g>
+                <g transform="translate(274, 208) scale(0.76, 1)">
+                  <circle r="24" fill="#141016" stroke="#2d2029" stroke-width="2" />
+                  <g class="so-fan-rotor" data-speed="1.08"><path d="M-2-21C8-17 10-8 2-2Z M21-2C17 8 8 10 2 2Z M2 21C-8 17-10 8-2 2Z M-21 2C-17-8-8-10-2-2Z" fill="#5c4654" /></g>
+                  <circle class="so-c-fan" r="20" fill="none" stroke="#22d3ee" stroke-width="2.6" opacity="0.06" />
+                  <circle class="so-c-fan" r="5" fill="#38bdf8" opacity="0.06" />
+                </g>
+
+                <!-- 3 Kipas Bawah Intake -->
+                <g transform="translate(68, 260) scale(1, 0.34)">
+                  <circle r="24" fill="#141016" stroke="#2f222c" stroke-width="2" />
+                  <g class="so-fan-rotor" data-speed="1.02"><path d="M-2-22C8-18 10-8 2-2Z M22-2C18 8 8 10 2 2Z M2 22C-8 18-10 8-2 2Z M-22 2C-18-8-8-10-2-2Z" fill="#52414c" /></g>
+                  <circle class="so-c-fan" r="21" fill="none" stroke="#22d3ee" stroke-width="2.6" opacity="0.06" />
+                </g>
+                <g transform="translate(128, 260) scale(1, 0.34)">
+                  <circle r="24" fill="#141016" stroke="#2f222c" stroke-width="2" />
+                  <g class="so-fan-rotor" data-speed="1.12"><path d="M-2-22C8-18 10-8 2-2Z M22-2C18 8 8 10 2 2Z M2 22C-8 18-10 8-2 2Z M-22 2C-18-8-8-10-2-2Z" fill="#52414c" /></g>
+                  <circle class="so-c-fan" r="21" fill="none" stroke="#fb7185" stroke-width="2.6" opacity="0.06" />
+                </g>
+                <g transform="translate(188, 260) scale(1, 0.34)">
+                  <circle r="24" fill="#141016" stroke="#2f222c" stroke-width="2" />
+                  <g class="so-fan-rotor" data-speed="1.18"><path d="M-2-22C8-18 10-8 2-2Z M22-2C18 8 8 10 2 2Z M2 22C-8 18-10 8-2 2Z M-22 2C-18-8-8-10-2-2Z" fill="#52414c" /></g>
+                  <circle class="so-c-fan" r="21" fill="none" stroke="#f43f5e" stroke-width="2.6" opacity="0.06" />
+                </g>
+
+                <!-- MOTHERBOARD ATX -->
+                <rect x="56" y="66" width="164" height="176" rx="5" fill="#141017" stroke="#2b2029" stroke-width="1.5" />
+                <path class="so-c-mobo" d="M68 152H196 M68 220H188 M188 76V228 M148 164V228" stroke="#a41d40" stroke-width="1" opacity="0.06" />
+                <rect x="58" y="68" width="28" height="72" rx="3" fill="#231c24" stroke="#3c2c38" />
+                <text class="so-c-mobo" x="72" y="106" text-anchor="middle" fill="#fda4af" font-size="6" font-weight="700" font-family="ui-monospace, monospace" transform="rotate(-90 72 106)" opacity="0.06">ASUS ROG</text>
+                <rect x="92" y="68" width="76" height="17" rx="3" fill="#231c24" stroke="#3c2c38" />
+
+                <!-- Debug / POST LEDs -->
+                <circle id="so-post-cpu" cx="209" cy="76" r="2.3" fill="#2b222a" />
+                <circle id="so-post-dram" cx="209" cy="83" r="2.3" fill="#2b222a" />
+                <circle id="so-post-vga" cx="209" cy="90" r="2.3" fill="#2b222a" />
+                <circle id="so-post-boot" cx="209" cy="97" r="2.3" fill="#2b222a" />
+
+                <!-- Kabel 24-pin ATX, M.2 NVMe, CMOS -->
+                <rect x="208" y="108" width="18" height="38" rx="3" fill="#1e171f" stroke="#473441" stroke-dasharray="2 2" />
+                <rect x="94" y="156" width="84" height="11" rx="2" fill="#29212a" stroke="#463442" />
+                <circle cx="116" cy="222" r="5.5" fill="#9ca3af" stroke="#4b5563" />
+
+                <!-- 4x DDR5 RGB RAM -->
+                <rect class="so-c-ram" x="155" y="92" width="5.5" height="54" rx="1.5" fill="url(#so-ram-glow)" opacity="0.06" />
+                <rect class="so-c-ram" x="163.5" y="92" width="5.5" height="54" rx="1.5" fill="url(#so-ram-glow)" opacity="0.06" />
+                <rect class="so-c-ram" x="172" y="92" width="5.5" height="54" rx="1.5" fill="url(#so-ram-glow)" opacity="0.06" />
+                <rect class="so-c-ram" x="180.5" y="92" width="5.5" height="54" rx="1.5" fill="url(#so-ram-glow)" opacity="0.06" />
+
+                <!-- Selang & Pump LCD AIO -->
+                <path d="M135 110 C176 92, 206 72, 214 42" stroke="#1f1920" stroke-width="5.5" stroke-linecap="round" />
+                <path d="M139 120 C186 104, 212 80, 222 42" stroke="#19141a" stroke-width="5.5" stroke-linecap="round" />
+                <circle cx="118" cy="122" r="22" fill="#181219" stroke="#3c2a36" stroke-width="2" />
+                <circle class="so-c-aio" cx="118" cy="122" r="18" fill="none" stroke="#22d3ee" stroke-width="2" stroke-dasharray="10 4" opacity="0.06" />
+                <circle cx="118" cy="122" r="14" fill="#08060a" />
+                <text id="so-aio-temp" class="so-c-aio" x="118" y="125" text-anchor="middle" fill="#67e8f9" font-size="8" font-weight="800" font-family="ui-monospace, monospace" opacity="0.06">--°C</text>
+
+                <!-- GPU GEFORCE RTX -->
+                <rect x="57" y="176" width="161" height="33" rx="3" fill="url(#so-gpu-body)" stroke="#493844" stroke-width="1.2" />
+                <rect class="so-c-gpu" x="62" y="204" width="151" height="2.6" rx="1" fill="url(#so-rgb-edge)" opacity="0.06" />
+                <text class="so-c-gpu" x="86" y="195" fill="#fff1f4" font-size="8.5" font-weight="800" letter-spacing="0.8" font-family="system-ui, sans-serif" opacity="0.06">GEFORCE RTX</text>
+                <path d="M168 196 C174 216, 178 232, 186 244" stroke="#2a212b" stroke-width="4" stroke-linecap="round" />
+                <rect x="206" y="209" width="5" height="38" rx="1.5" fill="#3a2c36" />
+                <rect class="so-c-gpu" x="206.5" y="213" width="4" height="28" rx="1" fill="#fb7185" opacity="0.06" />
+
+                <!-- Kaca panoramik -->
+                <polygon points="24,28 118,28 24,186" fill="url(#so-glass-sheen)" />
+                <polygon points="236,28 292,28 236,220" fill="url(#so-glass-sheen)" />
+                <line x1="234" y1="22" x2="234" y2="284" stroke="#ffffff" stroke-opacity="0.1" stroke-width="1.5" />
+              </svg>
+            </div>
+
+            <!-- Meja, Keyboard & Mouse -->
+            <div class="so-desk-surface" aria-hidden="true">
+              <div class="so-desk-mat">
+                <div id="so-keyboard" class="so-keyboard">
+                  <span id="so-kb-rows" class="so-kb-rows"></span>
+                </div>
+                <div id="so-mouse" class="so-mouse">
+                  <span id="so-mouse-wheel" class="so-mouse-wheel"></span>
+                </div>
+              </div>
+              <div class="so-desk-edge"></div>
+            </div>
+          </div>
+
+          <p id="so-enter-hint" class="so-enter-hint">
+            <span class="so-blink-inner">Scroll &darr; to enter monitor &middot; Scroll &uarr; to reverse</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Layer Fullscreen Crisp ASUS Boot Splash (1:1 Native Resolution, Zero Cropping) -->
+  <div id="so-bios-screen" class="so-bios-screen" aria-hidden="true">
+    <div id="so-bios-content" class="so-bios-content">
+      <svg class="so-asus-emblem" viewBox="0 0 120 70" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="so-asus-metal" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="50%" stop-color="#e2e8f0" />
+            <stop offset="100%" stop-color="#94a3b8" />
+          </linearGradient>
+        </defs>
+        <path d="M60 6L108 58H86L60 28L34 58H12L60 6Z" fill="url(#so-asus-metal)" />
+        <path d="M60 36L76 58H44L60 36Z" fill="#e11d48" fill-opacity="0.92" />
+        <path d="M60 6L74 21L60 32L46 21L60 6Z" fill="#ffffff" fill-opacity="0.95" />
+      </svg>
+
+      <div class="so-asus-wordmark">ASUS</div>
+      <div class="so-asus-tagline">IN SEARCH OF INCREDIBLE</div>
+
+      <!-- Rotating circular BIOS dots loader -->
+      <div class="so-spinner" aria-hidden="true">
+        <span style="--i:0"></span>
+        <span style="--i:1"></span>
+        <span style="--i:2"></span>
+        <span style="--i:3"></span>
+        <span style="--i:4"></span>
+        <span style="--i:5"></span>
+        <span style="--i:6"></span>
+        <span style="--i:7"></span>
+      </div>
+
+      <!-- Loading bar panjang yang ikut terseret halus -->
+      <div class="so-bios-bar">
+        <div id="so-bios-bar-fill" class="so-bios-bar-fill"></div>
+      </div>
+
+      <div id="so-bios-status" class="so-bios-status">Initializing System &middot; 0%</div>
+    </div>
+
+    <p id="so-bios-hint" class="so-bios-hint">
+      <span class="so-blink-inner">Scroll &darr; slowly to fade into Lockscreen &middot; Scroll &uarr; to go back</span>
+    </p>
+  </div>
+</div>
+
+<style>
+  #so-opening {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    overflow: hidden;
+    background: #070408;
+    color: #fff5f7;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    touch-action: none;
+    overscroll-behavior: contain;
+    user-select: none;
+    will-change: opacity;
+  }
+  #so-opening.is-done {
+    display: none !important;
+  }
+
+  .so-skip {
+    position: fixed;
+    top: 20px;
+    right: 22px;
+    z-index: 30;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 224, 232, 0.22);
+    background: rgba(16, 10, 14, 0.65);
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #f4d6de;
+    backdrop-filter: blur(8px);
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .so-skip:hover {
+    border-color: rgba(244, 63, 94, 0.6);
+    background: rgba(86, 20, 38, 0.68);
+  }
+
+  .so-zoom-layer,
+  .so-focus-layer {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-origin: 0 0;
+    will-change: transform, opacity;
+  }
+
+  /* Ruangan studio */
+  .so-wall {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 65% 42%, #1d0c14 0%, #090509 62%, #040305 100%);
+    pointer-events: none;
+  }
+  .so-slats {
+    position: absolute;
+    inset: 0;
+    opacity: 0.22;
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgba(255, 210, 222, 0.05) 0px,
+      rgba(255, 210, 222, 0.05) 14px,
+      transparent 14px,
+      transparent 34px
+    );
+  }
+  .so-rgb-wash {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(110px);
+    opacity: 0.06;
+  }
+  .so-rgb-burgundy {
+    width: 52vw;
+    height: 52vw;
+    top: 8%;
+    right: 6%;
+    background: #be123c;
+  }
+  .so-rgb-cyan {
+    width: 34vw;
+    height: 34vw;
+    bottom: 6%;
+    right: 22%;
+    background: #0891b2;
+  }
+  .so-vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, transparent 42%, rgba(0, 0, 0, 0.72) 100%);
+  }
+
+  /* Layout kiri-kanan */
+  .so-layout {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    width: min(1240px, 92vw);
+    height: 100%;
+    margin: 0 auto;
+    padding: 24px 0;
+  }
+
+  .so-welcome {
+    flex: 0 0 38%;
+    max-width: 440px;
+    will-change: opacity, transform;
+  }
+  .so-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 9999px;
+    border: 1px solid rgba(251, 113, 133, 0.28);
+    background: rgba(86, 20, 38, 0.38);
+    padding: 5px 12px;
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: #fecdd3;
+  }
+  .so-eyebrow-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: #fb7185;
+    box-shadow: 0 0 10px #fb7185;
+  }
+  .so-title {
+    margin: 18px 0 0;
+    font-size: clamp(2.2rem, 4.8vw, 3.8rem);
+    font-weight: 800;
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+    color: #fff5f7;
+  }
+  .so-title-accent {
+    background: linear-gradient(120deg, #ffe4e6 0%, #fb7185 48%, #a41d40 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .so-blink-hint {
+    margin: 22px 0 0;
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: #fecdd3;
+  }
+  .so-blink-inner {
+    display: inline-block;
+    animation: soBlink 2.2s ease-in-out infinite;
+  }
+  @keyframes soBlink {
+    0%, 100% { opacity: 0.22; }
+    50% { opacity: 1; }
+  }
+
+  /* Studio Desk & Setup */
+  .so-desk-scene {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    will-change: transform;
+  }
+  .so-desk-stage {
+    position: relative;
+    width: min(680px, 60vw);
+    aspect-ratio: 16 / 10;
+  }
+  .so-desk-aura {
+    position: absolute;
+    left: 12%;
+    right: 8%;
+    bottom: 24%;
+    height: 46%;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgba(225, 29, 72, 0.25), rgba(8, 145, 178, 0.12) 55%, transparent 72%);
+    filter: blur(28px);
+    opacity: 0;
+  }
+
+  /* Monitor */
+  .so-monitor-wrap {
+    position: absolute;
+    left: 4%;
+    top: 14%;
+    width: 52%;
+    height: 60%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 3;
+  }
+  .so-monitor-frame {
+    position: relative;
+    width: 100%;
+    height: 82%;
+    padding: 6px;
+    border-radius: 10px;
+    background: linear-gradient(155deg, #241b22 0%, #0d090d 100%);
+    border: 1.5px solid rgba(255, 210, 222, 0.18);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.72);
+    cursor: pointer;
+  }
+  .so-monitor-screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 6px;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 42%, #18070f 0%, #050305 72%);
+  }
+  .so-mon-glass {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(125deg, rgba(255, 255, 255, 0.08) 0%, transparent 38%);
+    pointer-events: none;
+    z-index: 3;
+  }
+  .so-mon-led {
+    position: absolute;
+    right: 12px;
+    bottom: 2px;
+    width: 4px;
+    height: 4px;
+    border-radius: 9999px;
+    background: #fbbf24;
+    box-shadow: 0 0 6px #fbbf24;
+  }
+  .so-mon-led.is-on {
+    background: #34d399;
+    box-shadow: 0 0 8px #34d399;
+  }
+  .so-mon-boot {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    background: radial-gradient(circle at 50% 42%, #240914 0%, #0b0509 58%, #040305 100%);
+    opacity: 0;
+  }
+  .so-mon-logo-svg {
+    width: 18%;
+    height: auto;
+    filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.35));
+  }
+  .so-mon-wordmark {
+    font-size: clamp(9px, 1.35vw, 17px);
+    font-weight: 800;
+    letter-spacing: 0.28em;
+    padding-left: 0.28em;
+    color: #f8fafc;
+    line-height: 1.1;
+  }
+  .so-mon-sub {
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: clamp(3.5px, 0.44vw, 6px);
+    letter-spacing: 0.22em;
+    color: #cbd5e1;
+    opacity: 0.72;
+  }
+  .so-mon-bar {
+    width: 38%;
+    height: 2px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .so-mon-bar span {
+    display: block;
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #e11d48, #f8fafc);
+  }
+  .so-mon-neck {
+    width: 14px;
+    height: 16%;
+    background: linear-gradient(90deg, #161016, #33252f, #140e13);
+  }
+  .so-mon-base {
+    width: 34%;
+    height: 5px;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #1a1218, #3d2a37, #1a1218);
+  }
+
+  /* Aquarium PC Case */
+  .so-pc-wrap {
+    position: absolute;
+    right: 2%;
+    top: 10%;
+    width: 41%;
+    z-index: 4;
+  }
+  .so-pc-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 22px 42px rgba(0, 0, 0, 0.78));
+  }
+  .so-pwr-btn {
+    position: absolute;
+    top: 3%;
+    right: 19%;
+    z-index: 6;
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    border: 1.5px solid rgba(251, 113, 133, 0.55);
+    background: rgba(15, 10, 14, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    animation: soPwrPulse 1.8s ease-in-out infinite;
+    transition: transform 0.16s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .so-pwr-icon {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: #fb7185;
+  }
+  .so-pwr-btn.is-on {
+    animation: none;
+    transform: scale(0.9);
+    border-color: #34d399;
+    box-shadow: 0 0 14px rgba(52, 211, 153, 0.85);
+  }
+  .so-pwr-btn.is-on .so-pwr-icon {
+    background: #34d399;
+  }
+  @keyframes soPwrPulse {
+    0%, 100% { box-shadow: 0 0 6px rgba(244, 63, 94, 0.35); }
+    50% { box-shadow: 0 0 18px rgba(251, 113, 133, 0.9); }
+  }
+
+  /* Meja, Keyboard, Mouse */
+  .so-desk-surface {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 6%;
+    height: 18%;
+    z-index: 2;
+  }
+  .so-desk-mat {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 6px 6px 0 0;
+    background: linear-gradient(180deg, #1b1116 0%, #10090d 100%);
+    border-top: 1px solid rgba(255, 200, 214, 0.14);
+    transform: perspective(460px) rotateX(28deg);
+    transform-origin: top center;
+  }
+  .so-keyboard {
+    position: absolute;
+    left: 16%;
+    top: 32%;
+    width: 28%;
+    height: 36%;
+    border-radius: 4px;
+    background: #140d12;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 4px;
+  }
+  .so-kb-rows {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 2px;
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.08) 0 6px,
+      transparent 6px 8px
+    );
+  }
+  .so-mouse {
+    position: absolute;
+    left: 48%;
+    top: 34%;
+    width: 4.5%;
+    height: 34%;
+    border-radius: 9999px;
+    background: #1b1318;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    justify-content: center;
+    padding-top: 4px;
+  }
+  .so-mouse-wheel {
+    width: 2px;
+    height: 7px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.16);
+  }
+  .so-desk-edge {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -10px;
+    height: 12px;
+    border-radius: 0 0 6px 6px;
+    background: linear-gradient(180deg, #27151c, #0f070b);
+  }
+
+  .so-enter-hint {
+    margin: 18px 0 0;
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 12px;
+    letter-spacing: 0.07em;
+    color: #fecdd3;
+    opacity: 0;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  /* Fullscreen ASUS Boot Splash */
+  .so-bios-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 15;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 42%, #240914 0%, #0b0509 58%, #040305 100%);
+    opacity: 0;
+    pointer-events: none;
+    will-change: opacity;
+  }
+  .so-bios-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 0 24px;
+    will-change: transform;
+  }
+  .so-asus-emblem {
+    width: clamp(82px, 11vw, 132px);
+    height: auto;
+    margin-bottom: 16px;
+    filter: drop-shadow(0 0 24px rgba(255, 255, 255, 0.22)) drop-shadow(0 0 42px rgba(225, 29, 72, 0.28));
+  }
+  .so-asus-wordmark {
+    font-size: clamp(2.4rem, 5.8vw, 4.2rem);
+    font-weight: 800;
+    letter-spacing: 0.34em;
+    padding-left: 0.34em;
+    line-height: 1;
+    background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 68%, #94a3b8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .so-asus-tagline {
+    margin-top: 12px;
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: clamp(10px, 1.15vw, 13px);
+    letter-spacing: 0.32em;
+    padding-left: 0.32em;
+    color: rgba(226, 232, 240, 0.72);
+  }
+
+  /* Circular spinning dots BIOS loader */
+  .so-spinner {
+    position: relative;
+    width: 42px;
+    height: 42px;
+    margin-top: 40px;
+    animation: soSpin 1.35s linear infinite;
+  }
+  .so-spinner span {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 5px;
+    height: 5px;
+    margin: -2.5px 0 0 -2.5px;
+    border-radius: 9999px;
+    background: #f8fafc;
+    box-shadow: 0 0 8px rgba(248, 250, 252, 0.55);
+    transform: rotate(calc(var(--i) * 45deg)) translateY(-16px);
+    opacity: calc(0.18 + (var(--i) / 7) * 0.82);
+  }
+  @keyframes soSpin {
+    to { transform: rotate(360deg); }
+  }
+
+  .so-bios-bar {
+    width: min(320px, 72vw);
+    height: 4px;
+    margin-top: 26px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+  }
+  .so-bios-bar-fill {
+    width: 0%;
+    height: 100%;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #e11d48 0%, #fb7185 45%, #f8fafc 100%);
+    box-shadow: 0 0 14px rgba(244, 63, 94, 0.65);
+  }
+  .so-bios-status {
+    margin-top: 12px;
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: rgba(254, 205, 211, 0.85);
+  }
+  .so-bios-hint {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translateX(-50%);
+    margin: 0;
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: rgba(226, 232, 240, 0.72);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 900px) {
+    .so-layout {
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      gap: 16px;
+    }
+    .so-welcome {
+      flex: none;
+      max-width: 92vw;
+    }
+    .so-desk-stage {
+      width: min(520px, 94vw);
+    }
+    .so-enter-hint {
+      font-size: 11px;
+    }
+    .so-bios-hint {
+      font-size: 10px;
+      bottom: 20px;
+    }
+  }
+</style>
+
+<script>
+  const overlay = document.getElementById('so-opening');
+  const zoomLayer = document.getElementById('so-zoom-layer');
+  const focusLayer = document.getElementById('so-focus-layer');
+  const welcomeEl = document.getElementById('so-welcome');
+  const deskScene = document.getElementById('so-desk-scene');
+  const deskStage = document.getElementById('so-desk-stage');
+  const deskAura = document.getElementById('so-desk-aura');
+  const washB = document.getElementById('so-wash-b');
+  const washC = document.getElementById('so-wash-c');
+  const monitorScreen = document.getElementById('so-monitor-screen');
+  const monBoot = document.getElementById('so-mon-boot');
+  const monBarFill = document.getElementById('so-mon-bar-fill');
+  const monLed = document.getElementById('so-mon-led');
+  const enterHint = document.getElementById('so-enter-hint');
+  const skipBtn = document.getElementById('so-skip');
+  const pwrBtn = document.getElementById('so-pwr-btn');
+  const keyboard = document.getElementById('so-keyboard');
+  const kbRows = document.getElementById('so-kb-rows');
+  const mouse = document.getElementById('so-mouse');
+  const mouseWheel = document.getElementById('so-mouse-wheel');
+  const aioTemp = document.getElementById('so-aio-temp');
+  const postCpu = document.getElementById('so-post-cpu');
+  const postDram = document.getElementById('so-post-dram');
+  const postVga = document.getElementById('so-post-vga');
+  const postBoot = document.getElementById('so-post-boot');
+  const biosScreen = document.getElementById('so-bios-screen');
+  const biosContent = document.getElementById('so-bios-content');
+  const biosBarFill = document.getElementById('so-bios-bar-fill');
+  const biosStatus = document.getElementById('so-bios-status');
+  const biosHint = document.getElementById('so-bios-hint');
+
+  const moboEls = Array.from(document.querySelectorAll<SVGElement>('.so-c-mobo'));
+  const aioEls = Array.from(document.querySelectorAll<SVGElement>('.so-c-aio'));
+  const fanGlowEls = Array.from(document.querySelectorAll<SVGElement>('.so-c-fan'));
+  const ramEls = Array.from(document.querySelectorAll<SVGElement>('.so-c-ram'));
+  const gpuEls = Array.from(document.querySelectorAll<SVGElement>('.so-c-gpu'));
+  const caseRgbEls = Array.from(document.querySelectorAll<SVGElement>('.so-c-case-rgb'));
+  const fanRotors = Array.from(document.querySelectorAll<SVGGElement>('.so-fan-rotor')).map((el) => ({
+    el,
+    speed: Number(el.dataset.speed || '1'),
+    angle: 0,
+  }));
+
+  const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+  const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
+  const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
+  const easeInOutCubic = (t: number) =>
+    t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  const setOpacity = (els: SVGElement[], value: number) => {
+    const str = value.toFixed(3);
+    for (const el of els) el.setAttribute('opacity', str);
+  };
+  const setDot = (el: Element | null, color: string) => {
+    if (el) el.setAttribute('fill', color);
+  };
+
+  let targetP = 0;
+  let currentP = 0;
+  let rafId = 0;
+  let lastTs = 0;
+  let unlocked = false;
+  let lastTouchY = 0;
+
+  // Cached exact geometry for zoom-into-monitor (no clipping, no jump!)
+  let deskShiftX = 0;
+  let deskShiftY = 0;
+  let monCx = 0;
+  let monCy = 0;
+  let targetScale = 1;
+
+  const isLockscreenActive = () => {
+    const lock = document.getElementById('win-lockscreen');
+    return Boolean(lock && !lock.classList.contains('is-unlocking'));
+  };
+
+  const measureGeometry = () => {
+    if (!zoomLayer || !focusLayer || !deskScene || !deskStage || !monitorScreen) return;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    const prevZoom = zoomLayer.style.transform;
+    const prevFocus = focusLayer.style.transform;
+    const prevDesk = deskScene.style.transform;
+
+    zoomLayer.style.transform = 'none';
+    focusLayer.style.transform = 'none';
+    deskScene.style.transform = 'none';
+
+    const stageRect = deskStage.getBoundingClientRect();
+    deskShiftX = vw > 900 ? vw / 2 - (stageRect.left + stageRect.width / 2) : 0;
+    deskShiftY = vw <= 900 ? vh / 2 - (stageRect.top + stageRect.height / 2) : 0;
+
+    // Ukur posisi monitor persis saat desk sudah tepat di tengah & focus aktif
+    deskScene.style.transform = `translate3d(${deskShiftX}px, ${deskShiftY}px, 0)`;
+    focusLayer.style.transformOrigin = `${vw / 2}px ${vh / 2}px`;
+    focusLayer.style.transform = 'scale(1.04)';
+
+    const monRect = monitorScreen.getBoundingClientRect();
+    monCx = monRect.left + monRect.width / 2;
+    monCy = monRect.top + monRect.height / 2;
+    const monW = Math.max(monRect.width, 1);
+    const monH = Math.max(monRect.height, 1);
+    targetScale = Math.max(vw / monW, vh / monH) * 1.03;
+
+    zoomLayer.style.transform = prevZoom;
+    focusLayer.style.transform = prevFocus;
+    deskScene.style.transform = prevDesk;
+  };
+
+  const render = (p: number) => {
+    if (!overlay || !zoomLayer || !focusLayer || !deskScene || !biosScreen || !biosContent) return;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    // 1. Welcome text fade out (0.00 -> 0.16)
+    const welcomeT = easeOutCubic(seg(p, 0.0, 0.16));
+    if (welcomeEl) {
+      welcomeEl.style.opacity = String(1 - welcomeT);
+      welcomeEl.style.transform = `translate3d(${(-36 * welcomeT).toFixed(1)}px, 0, 0)`;
+    }
+
+    // 2. Desk glides cleanly to dead-center BEFORE zoom begins (0.04 -> 0.24)
+    const centerT = easeInOutCubic(seg(p, 0.04, 0.24));
+    deskScene.style.transform = `translate3d(${(deskShiftX * centerT).toFixed(1)}px, ${(deskShiftY * centerT).toFixed(1)}px, 0)`;
+    focusLayer.style.transformOrigin = `${vw / 2}px ${vh / 2}px`;
+    focusLayer.style.transform = `scale(${(1 + 0.04 * centerT).toFixed(4)})`;
+
+    // 3. Power Button & Aquarium PC Components (0.08 -> 0.42)
+    pwrBtn?.classList.toggle('is-on', p >= 0.08);
+    setOpacity(moboEls, 0.06 + 0.94 * seg(p, 0.12, 0.22));
+    setOpacity(aioEls, 0.06 + 0.94 * seg(p, 0.16, 0.26));
+    setOpacity(fanGlowEls, 0.06 + 0.88 * seg(p, 0.16, 0.28));
+
+    ramEls.forEach((el, idx) => {
+      const start = 0.2 + idx * 0.03;
+      el.setAttribute('opacity', (0.06 + 0.94 * seg(p, start, start + 0.06)).toFixed(3));
+    });
+
+    setOpacity(gpuEls, 0.06 + 0.94 * seg(p, 0.28, 0.38));
+    const caseT = seg(p, 0.26, 0.42);
+    setOpacity(caseRgbEls, 0.06 + 0.68 * caseT);
+
+    // POST Debug LEDs linked directly to scroll progress
+    setDot(postCpu, p >= 0.13 && p < 0.21 ? '#ef4444' : '#2b222a');
+    setDot(postDram, p >= 0.21 && p < 0.28 ? '#f59e0b' : '#2b222a');
+    setDot(postVga, p >= 0.28 && p < 0.35 ? '#f8fafc' : '#2b222a');
+    setDot(postBoot, p >= 0.35 ? '#10b981' : '#2b222a');
+    if (aioTemp) aioTemp.textContent = p >= 0.35 ? '38°C' : p >= 0.2 ? '31°C' : '--°C';
+
+    // Wall RGB, Desk Aura, Keyboard & Mouse
+    if (washB) washB.style.opacity = (0.06 + 0.32 * caseT).toFixed(3);
+    if (washC) washC.style.opacity = (0.06 + 0.28 * caseT).toFixed(3);
+    if (deskAura) deskAura.style.opacity = caseT.toFixed(3);
+    if (keyboard) {
+      keyboard.style.borderColor = `rgba(251, 113, 133, ${(0.1 + 0.38 * caseT).toFixed(3)})`;
+      keyboard.style.boxShadow = caseT > 0.02 ? `0 0 ${(18 * caseT).toFixed(1)}px rgba(244, 63, 94, ${(0.38 * caseT).toFixed(3)})` : 'none';
+    }
+    if (kbRows) kbRows.style.backgroundColor = `rgba(244, 63, 94, ${(0.18 * caseT).toFixed(3)})`;
+    if (mouse) {
+      mouse.style.boxShadow = caseT > 0.02 ? `0 0 ${(12 * caseT).toFixed(1)}px rgba(34, 211, 238, ${(0.42 * caseT).toFixed(3)})` : 'none';
+    }
+    if (mouseWheel) {
+      mouseWheel.style.background = caseT > 0.3 ? '#22d3ee' : 'rgba(255, 255, 255, 0.16)';
+      mouseWheel.style.boxShadow = caseT > 0.3 ? `0 0 ${(6 * caseT).toFixed(1)}px #22d3ee` : 'none';
+    }
+
+    // Hint below desk while PC is lit & ready to zoom in (0.30 -> 0.50)
+    const hintIn = seg(p, 0.3, 0.38);
+    const hintOut = seg(p, 0.44, 0.5);
+    if (enterHint) enterHint.style.opacity = (hintIn * (1 - hintOut)).toFixed(3);
+
+    // 4. Monitor wakes up with mini ASUS splash (0.36 -> 0.56)
+    monLed?.classList.toggle('is-on', p >= 0.36);
+    const monWake = seg(p, 0.36, 0.46);
+    const monFadeForFs = seg(p, 0.56, 0.64);
+    if (monBoot) monBoot.style.opacity = (monWake * (1 - monFadeForFs)).toFixed(3);
+    if (monBarFill) monBarFill.style.width = `${Math.round(seg(p, 0.38, 0.62) * 35)}%`;
+
+    // 5. Smooth Exponential Zoom into Monitor Center (0.42 -> 0.66)
+    const rawZ = seg(p, 0.42, 0.66);
+    const scaleZ = easeInOutCubic(rawZ);
+    const posZ = easeOutCubic(rawZ);
+    const s = Math.pow(Math.max(targetScale, 1), scaleZ);
+    const goalX = monCx + (vw / 2 - monCx) * posZ;
+    const goalY = monCy + (vh / 2 - monCy) * posZ;
+    const tx = goalX - monCx * s;
+    const ty = goalY - monCy * s;
+
+    zoomLayer.style.transformOrigin = '0 0';
+    zoomLayer.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
+    zoomLayer.style.visibility = p >= 0.7 ? 'hidden' : 'visible';
+
+    // 6. Fullscreen Crisp ASUS Boot Splash + Extended Loading (0.58 -> 0.88)
+    const biosIn = easeOutCubic(seg(p, 0.58, 0.67));
+    const exitT = easeInOutCubic(seg(p, 0.88, 1.0));
+    biosScreen.style.opacity = biosIn.toFixed(3);
+    biosScreen.style.visibility = p >= 0.56 ? 'visible' : 'hidden';
+    biosContent.style.transform = `scale(${(0.92 + 0.08 * biosIn + 0.045 * exitT).toFixed(4)})`;
+
+    const loadT = seg(p, 0.65, 0.88);
+    const pct = Math.round(loadT * 100);
+    if (biosBarFill) biosBarFill.style.width = `${pct}%`;
+    if (biosStatus) {
+      let msg = 'Initializing System';
+      if (pct >= 88) msg = 'Entering Lockscreen';
+      else if (pct >= 62) msg = 'Starting Display Driver';
+      else if (pct >= 34) msg = 'Initializing RTX Pipeline';
+      else if (pct >= 12) msg = 'Loading ASUS UEFI Modules';
+      biosStatus.textContent = `${msg} · ${pct}%`;
+    }
+    if (biosHint) {
+      const bIn = seg(p, 0.66, 0.72);
+      const bOut = seg(p, 0.88, 0.94);
+      biosHint.style.opacity = (bIn * (1 - bOut)).toFixed(3);
+    }
+
+    // 7. Smooth Exit Fade-Out into Lockscreen (0.88 -> 1.00)
+    overlay.style.opacity = (1 - exitT).toFixed(3);
+    overlay.style.pointerEvents = p >= 0.95 ? 'none' : 'auto';
+    if (skipBtn) {
+      skipBtn.style.opacity = (1 - seg(p, 0.84, 0.92)).toFixed(3);
+      skipBtn.style.pointerEvents = p >= 0.9 ? 'none' : 'auto';
+    }
+  };
+
+  const stepLoop = (ts: number) => {
+    if (unlocked) {
+      rafId = 0;
+      return;
+    }
+    const dt = Math.min(0.05, Math.max(0.001, (ts - (lastTs || ts)) / 1000));
+    lastTs = ts;
+
+    // Smooth cinematic damping (manual scroll drag feel)
+    const diff = targetP - currentP;
+    if (Math.abs(diff) > 0.0004) {
+      currentP += diff * (1 - Math.exp(-8.5 * dt));
+    } else {
+      currentP = targetP;
+    }
+
+    // Putar 10 kipas sesuai RPM progres PC (naik saat nyala, melambat saat mundur)
+    const fanPower = seg(currentP, 0.14, 0.34);
+    if (fanPower > 0.01 && currentP < 0.7) {
+      const degPerSec = 520 * easeOutCubic(fanPower);
+      for (const f of fanRotors) {
+        f.angle = (f.angle + degPerSec * f.speed * dt) % 360;
+        f.el.setAttribute('transform', `rotate(${f.angle.toFixed(1)})`);
+      }
+    }
+
+    render(currentP);
+
+    const keepRunning =
+      Math.abs(targetP - currentP) > 0.0004 ||
+      (fanPower > 0.01 && currentP < 0.7);
+    if (keepRunning) {
+      rafId = requestAnimationFrame(stepLoop);
+    } else {
+      rafId = 0;
+      lastTs = 0;
+    }
+  };
+
+  const ensureLoop = () => {
+    if (!rafId && !unlocked) {
+      lastTs = 0;
+      rafId = requestAnimationFrame(stepLoop);
+    }
+  };
+
+  const scrubByDelta = (rawDelta: number) => {
+    if (unlocked || !isLockscreenActive()) return;
+    const clamped = Math.max(-140, Math.min(140, rawDelta));
+    // Sedikit lebih lambat di area loading ASUS agar animasi lebih terasa
+    const slowZone = targetP >= 0.62 && targetP <= 0.9 ? 0.74 : 1;
+    targetP = clamp01(targetP + (clamped / 2200) * slowZone);
+    ensureLoop();
+  };
+
+  const finishPerm = () => {
+    if (unlocked || !overlay) return;
+    unlocked = true;
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    overlay.classList.add('is-done');
+    cleanup();
+  };
+
+  const onWheel = (e: WheelEvent) => {
+    if (unlocked || !isLockscreenActive()) return;
+    e.preventDefault();
+    let dy = e.deltaY;
+    if (e.deltaMode === 1) dy *= 32;
+    else if (e.deltaMode === 2) dy *= window.innerHeight;
+    scrubByDelta(dy);
+  };
+
+  const onTouchStart = (e: TouchEvent) => {
+    if (unlocked || !isLockscreenActive()) return;
+    lastTouchY = e.touches[0]?.clientY ?? 0;
+  };
+  const onTouchMove = (e: TouchEvent) => {
+    if (unlocked || !isLockscreenActive()) return;
+    const y = e.touches[0]?.clientY ?? lastTouchY;
+    const dy = lastTouchY - y;
+    lastTouchY = y;
+    if (Math.abs(dy) > 0) {
+      e.preventDefault();
+      scrubByDelta(dy * 1.45);
+    }
+  };
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (unlocked || !isLockscreenActive()) return;
+    if (e.key === 'Escape') {
+      targetP = 1;
+      ensureLoop();
+    } else if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+      e.preventDefault();
+      targetP = clamp01(targetP + 0.08);
+      ensureLoop();
+    } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+      e.preventDefault();
+      targetP = clamp01(targetP - 0.08);
+      ensureLoop();
+    }
+  };
+
+  const onResize = () => {
+    if (unlocked) return;
+    measureGeometry();
+    render(currentP);
+  };
+
+  const onOverlayClick = (e: MouseEvent) => {
+    if (unlocked || !isLockscreenActive()) return;
+    const t = e.target as HTMLElement | null;
+    if (t?.closest('#so-skip')) return;
+    if (t?.closest('#so-pwr-btn')) {
+      targetP = Math.max(targetP, 0.4);
+      ensureLoop();
+      return;
+    }
+    if (t?.closest('#so-monitor-frame') && currentP >= 0.3) {
+      targetP = Math.max(targetP, 0.72);
+      ensureLoop();
+      return;
+    }
+    // Tap biasa cuma dorong pelan ke stage berikutnya, tidak loncat masuk lockscreen
+    if (targetP < 0.36) targetP = 0.4;
+    else if (targetP < 0.65) targetP = 0.72;
+    else targetP = clamp01(targetP + 0.14);
+    ensureLoop();
+  };
+
+  const onUnlockBtnClick = () => {
+    finishPerm();
+  };
+
+  const unlockBtn = document.getElementById('win-unlock-btn');
+  const cleanup = () => {
+    window.removeEventListener('wheel', onWheel);
+    window.removeEventListener('touchstart', onTouchStart);
+    window.removeEventListener('touchmove', onTouchMove);
+    window.removeEventListener('keydown', onKeyDown);
+    window.removeEventListener('resize', onResize);
+    overlay?.removeEventListener('click', onOverlayClick);
+    unlockBtn?.removeEventListener('click', onUnlockBtnClick);
+  };
+
+  skipBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    targetP = 1;
+    currentP = 0.9;
+    ensureLoop();
+  });
+
+  window.addEventListener('wheel', onWheel, { passive: false });
+  window.addEventListener('touchstart', onTouchStart, { passive: true });
+  window.addEventListener('touchmove', onTouchMove, { passive: false });
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('resize', onResize);
+  overlay?.addEventListener('click', onOverlayClick);
+  unlockBtn?.addEventListener('click', onUnlockBtnClick);
+  window.addEventListener('pagehide', cleanup, { once: true });
+
+  // Ukur posisi monitor & gambar frame awal
+  measureGeometry();
+  render(0);
+</script>
