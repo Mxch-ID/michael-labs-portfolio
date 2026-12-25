@@ -11,7 +11,7 @@ export const translations = {
     hero: {
       label: "IT & Editor",
       title: "Michael Labs",
-      intro: "Saya Michael, seorang IT professional dan video editor yang membangun personal brand lewat optimasi sistem, jaringan, dan karya kreatif digital.",
+      intro: "Di sini saya menunjukkan portofolio beserta prestasi dan proyek-proyek saya, yang mencakup garis waktu, simulasi, serta pratinjau langsung dari animasi-animasi yang telah saya buat.",
       ctaProjects: "Lihat Proyek",
       ctaContact: "Hubungi Saya",
     },
@@ -112,6 +112,13 @@ export const translations = {
       sizeDesktop: "monitor 24 inci",
       sizeMobile: "monitor 20 inci",
       subtitleSuffix: ". Pilih edisi (Home, Education, Pro), atur partisi storage, lalu lanjutkan hingga instalasi selesai.",
+    },
+        profile: {
+      location: "Jombang, Indonesia",
+      bio: "Saya Michael, seorang IT professional dan video editor dan siswa dari Dwija Bhakti yang membangun personal brand lewat optimasi sistem, jaringan, dan karya kreatif digital serta terus meningkatkan pencapaian dan skill yang saya Miliki",
+      viewCv: "Lihat CV",
+      viewCvAria: "Lihat CV Michael dalam tab baru (PDF)",
+      photoAlt: "Foto profil Michael Hillan Adam",
     },
     certificates: {
       eyebrow: "Kredensial · IT, UI/UX & Cyber",
@@ -228,7 +235,7 @@ export const translations = {
     hero: {
       label: "IT & Editor",
       title: "Michael Labs",
-      intro: "I'm Michael, an IT professional and video editor building my personal brand through hands-on system optimization, networking, and creative digital work.",
+      intro: "This is where I showcase my portfolio, along with my achievements and projects, featuring a timeline, simulations, and live previews of the animations I’ve created.",
       ctaProjects: "View Projects",
       ctaContact: "Contact Me",
     },
@@ -329,6 +336,13 @@ export const translations = {
       sizeDesktop: "24-inch monitor",
       sizeMobile: "20-inch monitor",
       subtitleSuffix: ". Choose an edition (Home, Education, Pro), configure storage partitions, then proceed until installation finishes.",
+    },
+        profile: {
+      location: "Jombang, Indonesia",
+      bio: "I'm Michael, an IT professional and video editor and student at Dwija Bhakti building my personal brand through hands-on system optimization, networking, and creative digital work and continue to improve my achievements and skills",
+      viewCv: "View CV",
+      viewCvAria: "Open Michael's CV in a new tab (PDF)",
+      photoAlt: "Michael Hillan Adam profile photo",
     },
     certificates: {
       eyebrow: "Credentials · IT, UI/UX & Cyber",

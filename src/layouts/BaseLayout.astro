@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { translations } from '../data/translations';
 import StudioOpeningIntro from '../components/StudioOpeningIntro.astro';
+import WinBraveIntro from '../components/WinBraveIntro.astro';
 
 interface Props {
   title?: string;
@@ -21,7 +22,7 @@ const { title = translations.id.siteTitle, description = translations.id.siteDes
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
     <script is:inline>
@@ -57,7 +58,7 @@ const { title = translations.id.siteTitle, description = translations.id.siteDes
         </div>
       </div>
 
-      <!-- Lapisan glow bloom yang memancar saat transisi masuk ke web -->
+      <!-- Lapisan glow bloom yang memancar saat transisi membuka ke Brave Desktop -->
       <div id="win-glow-bloom" class="win-glow-bloom pointer-events-none" aria-hidden="true"></div>
 
       <!-- Konten lockscreen -->
@@ -70,7 +71,7 @@ const { title = translations.id.siteTitle, description = translations.id.siteDes
           <div id="win-date" class="mt-2 text-sm font-medium text-zinc-100/95 drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)] sm:text-base">Kamis, 24 Desember</div>
         </div>
 
-        <div id="win-unlock-card" class="win-unlock-card flex flex-col items-center gap-4 px-8 py-4">
+        <div class="flex flex-col items-center gap-4 px-8 py-4">
           <!-- Avatar dengan ring progres glow saat diseret/scroll -->
           <div class="relative flex size-33 items-center justify-center">
             <div id="win-avatar-glow" class="win-avatar-glow pointer-events-none" aria-hidden="true"></div>
@@ -131,7 +132,11 @@ const { title = translations.id.siteTitle, description = translations.id.siteDes
       </div>
     </div>
 
-    <slot />
+    <WinBraveIntro />
+
+    <div id="site-chrome-target">
+      <slot />
+    </div>
 
     <style>
       .win-lockscreen {
@@ -140,7 +145,7 @@ const { title = translations.id.siteTitle, description = translations.id.siteDes
         touch-action: none;
         overscroll-behavior: contain;
         cursor: grab;
-        transition: opacity 0.45s ease;
+        transition: opacity 0.42s ease;
       }
       .win-lockscreen.is-dragging {
         cursor: grabbing;
@@ -153,8 +158,6 @@ const { title = translations.id.siteTitle, description = translations.id.siteDes
         position: absolute;
         inset: 0;
         overflow: hidden;
-        background-size: 100% 100%;
-        background-position: 0% 0%;
       }
 
       .win-door-grid {
@@ -180,14 +183,12 @@ const { title = translations.id.siteTitle, description = translations.id.siteDes
         position: relative;
         height: 100%;
         overflow: hidden;
-        border: 0;
         background-size: 200% 100%;
         will-change: transform, opacity, backdrop-filter;
       }
 
       .win-door-left {
         transform-origin: left center;
-        background-position: 0% 0%;
       }
 
       .win-door-right {
@@ -210,22 +211,14 @@ const { title = translations.id.siteTitle, description = translations.id.siteDes
         will-change: transform;
       }
 
-      .win-glass-base .win-door-sheen {
-        background-size: 100% 100%;
-        background-position: 0% 0%;
-      }
-
-      .win-door-left .win-door-sheen {
+      .win-door .win-door-sheen {
         background-size: 200% 100%;
-        background-position: 0% 0%;
       }
 
       .win-door-right .win-door-sheen {
-        background-size: 200% 100%;
         background-position: 100% 0%;
       }
 
-      /* Gelombang glow bloom saat website fade-in di balik pintu kaca */
       .win-glow-bloom {
         position: absolute;
         inset: -12%;
@@ -249,6 +242,7 @@ const { title = translations.id.siteTitle, description = translations.id.siteDes
       #win-lock-content {
         will-change: transform, opacity;
       }
+
       #win-progress-ring {
         filter: drop-shadow(0 0 8px rgba(251, 113, 133, 0.65));
       }
@@ -332,11 +326,20 @@ const { title = translations.id.siteTitle, description = translations.id.siteDes
         const clockEl = document.getElementById('win-clock');
         const dateEl = document.getElementById('win-date');
         if (!lock || !content || !doorLeft || !doorRight) return;
+        const unlockPageScroll = () => {
+        document.documentElement.style.removeProperty('overflow');
+        document.documentElement.style.removeProperty('overflow-y');
+        document.body.style.removeProperty('overflow');
+        document.body.style.removeProperty('overflow-y');
+       };
 
-        const prevOverflow = document.documentElement.style.overflow;
         document.documentElement.style.overflow = 'hidden';
 
+        let unlocked = false;
+        let hideTimer = 0;
+
         const tick = () => {
+          if (unlocked) return;
           const now = new Date();
           const locale = document.documentElement.lang === 'en' ? 'en-US' : 'id-ID';
           if (clockEl) clockEl.textContent = now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
@@ -355,9 +358,7 @@ const { title = translations.id.siteTitle, description = translations.id.siteDes
         let currentP = 0;
         let rafId = 0;
         let lastTs = 0;
-        let unlocked = false;
 
-        // State drag manual (mouse & touch)
         let isDragging = false;
         let dragStartY = 0;
         let dragStartP = 0;
@@ -384,16 +385,13 @@ const { title = translations.id.siteTitle, description = translations.id.siteDes
           const satPct = Math.round(140 - 40 * blurT);
           const filterStr = blurPx <= 0.15 ? 'none' : 'blur(' + blurPx.toFixed(1) + 'px) saturate(' + satPct + '%)';
 
-          // Pakai 1 lembar kaca utuh saat belum mengayun terbuka agar mustahil muncul celah tengah
           const isClosed = p <= 0.038;
           if (glassBase) glassBase.style.visibility = isClosed ? 'visible' : 'hidden';
           if (doorGrid) doorGrid.style.visibility = isClosed ? 'hidden' : 'visible';
 
-          // Konten lockscreen naik & memudar lembut saat diseret ke atas
           content.style.transform = 'translate3d(0, ' + (-128 * liftT).toFixed(1) + 'px, 0) scale(' + (1 - 0.06 * liftT).toFixed(3) + ')';
           content.style.opacity = contentFade.toFixed(3);
 
-          // Dua daun pintu liquid glass mengayun 3D + blur memudar ke web tajam
           if (doorT <= 0.001) {
             doorLeft.style.transform = 'none';
             doorRight.style.transform = 'none';
@@ -411,9 +409,8 @@ const { title = translations.id.siteTitle, description = translations.id.siteDes
           if (sheenLeft) sheenLeft.style.transform = 'translateX(' + (-42 * doorT).toFixed(1) + '%)';
           if (sheenRight) sheenRight.style.transform = 'translateX(' + (42 * doorT).toFixed(1) + '%)';
 
-          // Gelombang glow bloom menyeluruh saat transisi fade-in ke web
           if (glowBloom) {
-            const bloomBell = Math.sin(Math.PI * seg(p, 0.0, 0.99));
+            const bloomBell = Math.sin(Math.PI * seg(p, 0, 0.99));
             glowBloom.style.opacity = (0.12 + 0.66 * bloomBell).toFixed(3);
             glowBloom.style.transform = 'scale(' + (0.86 + 0.42 * easeOutCubic(p)).toFixed(3) + ')';
           }
@@ -440,16 +437,17 @@ const { title = translations.id.siteTitle, description = translations.id.siteDes
             window.cancelAnimationFrame(rafId);
             rafId = 0;
           }
-          window.clearInterval(timer);
           lock.classList.add('is-unlocking');
-          const intro = document.getElementById('so-opening');
-          if (intro) intro.classList.add('is-done');
-          cleanup();
           lock.style.opacity = '0';
-          window.setTimeout(() => {
-            lock.remove();
-            document.documentElement.style.overflow = prevOverflow;
-          }, 480);
+          if (window.__mxchBrave && typeof window.__mxchBrave.activate === 'function') {
+            window.__mxchBrave.activate();
+          }
+          window.clearTimeout(hideTimer);
+          hideTimer = window.setTimeout(() => {
+            if (!unlocked) return;
+            lock.style.visibility = 'hidden';
+            lock.style.pointerEvents = 'none';
+          }, 440);
         };
 
         const stepLoop = (ts) => {
@@ -488,6 +486,26 @@ const { title = translations.id.siteTitle, description = translations.id.siteDes
             lastTs = 0;
             rafId = window.requestAnimationFrame(stepLoop);
           }
+        };
+
+        window.__mxchLock = {
+          reopenByDelta(dy) {
+            window.clearTimeout(hideTimer);
+            unlocked = false;
+            lock.classList.remove('is-unlocking');
+            lock.style.visibility = 'visible';
+            lock.style.opacity = '1';
+            lock.style.pointerEvents = 'auto';
+            document.documentElement.style.overflow = 'hidden';
+            const intro = document.getElementById('so-opening');
+            if (intro) intro.classList.remove('is-done');
+            tick();
+            currentP = Math.min(currentP, 0.98);
+            const clamped = Math.max(-140, Math.min(-24, dy));
+            targetP = clamp01((targetP >= 0.98 ? 0.98 : targetP) + clamped / 920);
+            render(currentP);
+            ensureLoop();
+          },
         };
 
         const onPointerDown = (e) => {
@@ -596,17 +614,6 @@ const { title = translations.id.siteTitle, description = translations.id.siteDes
           }
         };
 
-        const cleanup = () => {
-          lock.removeEventListener('pointerdown', onPointerDown);
-          lock.removeEventListener('pointermove', onPointerMove);
-          lock.removeEventListener('pointerup', onPointerEnd);
-          lock.removeEventListener('pointercancel', onPointerEnd);
-          lock.removeEventListener('touchstart', onTouchStart);
-          lock.removeEventListener('touchmove', onTouchMove);
-          lock.removeEventListener('wheel', onWheel);
-          window.removeEventListener('keydown', onKeyDown, true);
-        };
-
         lock.addEventListener('pointerdown', onPointerDown);
         lock.addEventListener('pointermove', onPointerMove);
         lock.addEventListener('pointerup', onPointerEnd);
@@ -615,10 +622,14 @@ const { title = translations.id.siteTitle, description = translations.id.siteDes
         lock.addEventListener('touchmove', onTouchMove, { passive: true });
         lock.addEventListener('wheel', onWheel, { passive: false });
         window.addEventListener('keydown', onKeyDown, true);
-        window.addEventListener('pagehide', () => {
-          window.clearInterval(timer);
-          cleanup();
-        }, { once: true });
+        window.addEventListener(
+          'pagehide',
+          () => {
+            window.clearInterval(timer);
+            window.clearTimeout(hideTimer);
+          },
+          { once: true }
+        );
 
         render(0);
       })();
@@ -627,32 +638,58 @@ const { title = translations.id.siteTitle, description = translations.id.siteDes
     <script>
       import { translations } from '../data/translations';
       import { applyAutoTranslate, startAutoTranslate } from '../data/autoTranslate';
+
       type Lang = keyof typeof translations;
+
       const getByPath = (obj: Record<string, unknown>, path: string): string | null => {
         let cur: unknown = obj;
-        for (const k of path.split('.')) cur = cur && typeof cur === 'object' && k in cur ? (cur as Record<string, unknown>)[k] : null;
+        for (const k of path.split('.')) {
+          cur = cur && typeof cur === 'object' && k in cur ? (cur as Record<string, unknown>)[k] : null;
+        }
         return typeof cur === 'string' ? cur : null;
       };
+
       const syncTheme = () => {
         const isDark = document.documentElement.classList.contains('dark');
         const isEn = document.documentElement.lang === 'en';
-        const label = isDark ? (isEn ? 'Switch to light mode' : 'Ganti ke mode terang') : (isEn ? 'Switch to dark mode' : 'Ganti ke mode gelap');
-        document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((b) => { b.setAttribute('aria-label', label); b.setAttribute('title', label); b.setAttribute('aria-pressed', String(isDark)); });
+        const label = isDark
+          ? isEn ? 'Switch to light mode' : 'Ganti ke mode terang'
+          : isEn ? 'Switch to dark mode' : 'Ganti ke mode gelap';
+        document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((b) => {
+          b.setAttribute('aria-label', label);
+          b.setAttribute('title', label);
+          b.setAttribute('aria-pressed', String(isDark));
+        });
       };
+
       const applyLang = (lang: Lang) => {
         const dict = translations[lang];
         document.documentElement.lang = lang;
         document.title = dict.siteTitle;
         localStorage.setItem('lang', lang);
-        document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => { const v = el.dataset.i18n ? getByPath(dict as unknown as Record<string, unknown>, el.dataset.i18n) : null; if (v !== null) el.textContent = v; });
-        document.querySelectorAll<HTMLButtonElement>('[data-lang-toggle]').forEach((b) => { b.textContent = lang === 'id' ? 'ID | EN' : 'EN | ID'; });
+        document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
+          const v = el.dataset.i18n ? getByPath(dict as unknown as Record<string, unknown>, el.dataset.i18n) : null;
+          if (v !== null) el.textContent = v;
+        });
+        document.querySelectorAll<HTMLButtonElement>('[data-lang-toggle]').forEach((b) => {
+          b.textContent = lang === 'id' ? 'ID | EN' : 'EN | ID';
+        });
         applyAutoTranslate(lang);
         syncTheme();
       };
+
       applyLang(localStorage.getItem('lang') === 'en' ? 'en' : 'id');
       startAutoTranslate();
-      document.querySelectorAll<HTMLButtonElement>('[data-lang-toggle]').forEach((b) => b.addEventListener('click', () => applyLang(document.documentElement.lang === 'id' ? 'en' : 'id')));
-      document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((b) => b.addEventListener('click', () => { localStorage.setItem('theme', document.documentElement.classList.toggle('dark') ? 'dark' : 'light'); syncTheme(); }));
+
+      document.querySelectorAll<HTMLButtonElement>('[data-lang-toggle]').forEach((b) =>
+        b.addEventListener('click', () => applyLang(document.documentElement.lang === 'id' ? 'en' : 'id'))
+      );
+      document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((b) =>
+        b.addEventListener('click', () => {
+          localStorage.setItem('theme', document.documentElement.classList.toggle('dark') ? 'dark' : 'light');
+          syncTheme();
+        })
+      );
     </script>
   </body>
 </html>

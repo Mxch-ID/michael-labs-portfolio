@@ -1,0 +1,1158 @@
+---
+---
+
+<!-- Chrome OS Overlay: Brave Browser (maximized, 1 tab) + Windows 11 Taskbar -->
+<div id="win-brave-chrome" class="wb-chrome" aria-hidden="true">
+  <!-- Frame tipis kiri/kanan jendela maximized -->
+  <div id="wb-frame-border" class="wb-frame-border"></div>
+
+  <!-- BAR ATAS: Brave Browser (Tab Strip + Address Bar) -->
+  <div id="wb-top-bar" class="wb-top-bar">
+    <!-- Row 1: Tab Strip (1 tab saja: https://mxch.my.id) -->
+    <div class="wb-tab-strip">
+      <div class="wb-tab-group">
+        <div class="wb-tab is-active">
+          <span class="wb-tab-favicon" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" class="size-3.5">
+              <circle cx="8" cy="8" r="6.5" fill="#18181b" stroke="#fb7185" stroke-width="1.3" />
+              <circle cx="8" cy="8" r="2.6" fill="#34d399" />
+            </svg>
+          </span>
+          <span id="wb-tab-title" class="wb-tab-title">Michael Labs</span>
+          <span class="wb-tab-close" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
+            </svg>
+          </span>
+        </div>
+
+        <span class="wb-new-tab" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" class="size-3.5">
+            <path d="M8 3.2v9.6M3.2 8h9.6" />
+          </svg>
+        </span>
+      </div>
+
+      <!-- Kontrol jendela Windows 11 di kanan atas -->
+      <div class="wb-win-controls">
+        <span class="wb-tab-search hidden sm:inline-flex" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="size-3.5">
+            <path d="M4.5 6.2L8 9.8l3.5-3.6" />
+          </svg>
+        </span>
+        <span class="wb-win-btn" aria-hidden="true">
+          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" class="size-2.5">
+            <path d="M2 6h8" />
+          </svg>
+        </span>
+        <button id="wb-btn-max" type="button" class="wb-win-btn is-interactive" aria-label="Maximize">
+          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.1" class="size-2.5">
+            <rect x="2" y="3.2" width="6.8" height="6.8" rx="0.8" />
+            <path d="M3.6 3.2V2.2a.8.8 0 0 1 .8-.8h5.4a.8.8 0 0 1 .8.8v5.4a.8.8 0 0 1-.8.8H8.8" />
+          </svg>
+        </button>
+        <span class="wb-win-btn is-close" aria-hidden="true">
+          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" class="size-2.5">
+            <path d="M2.5 2.5l7 7M9.5 2.5l-7 7" />
+          </svg>
+        </span>
+      </div>
+    </div>
+
+    <!-- Row 2: Navigasi + Address Bar (SSL Secured) + Toolbar Brave -->
+    <div class="wb-toolbar">
+      <div class="wb-nav-btns">
+        <span class="wb-nav-icon is-dim" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="size-4">
+            <path d="M12.5 4.8L7.2 10l5.3 5.2" />
+          </svg>
+        </span>
+        <span class="wb-nav-icon is-dim hidden sm:inline-flex" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="size-4">
+            <path d="M7.5 4.8L12.8 10l-5.3 5.2" />
+          </svg>
+        </span>
+        <span class="wb-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" class="size-3.5">
+            <path d="M16.2 10a6.2 6.2 0 1 1-1.8-4.4" />
+            <path d="M16.4 3.8v3.1h-3.1" />
+          </svg>
+        </span>
+      </div>
+
+      <!-- Address Bar Pill -->
+      <div class="wb-address-wrap">
+        <span class="wb-bookmark-btn hidden sm:inline-flex" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" class="size-3.5">
+            <path d="M6 3.5h8a1 1 0 0 1 1 1v12l-5-3-5 3v-12a1 1 0 0 1 1-1z" />
+          </svg>
+        </span>
+
+        <div class="wb-address-bar">
+          <!-- Indikator SSL Secured (menggantikan Not secure) -->
+          <span class="wb-ssl-badge">
+            <svg viewBox="0 0 16 16" fill="none" class="size-3.5 shrink-0" aria-hidden="true">
+              <rect x="3.2" y="7" width="9.6" height="6.8" rx="1.6" fill="#10b981" fill-opacity="0.18" stroke="#34d399" stroke-width="1.35" />
+              <path d="M5.4 7V5.1a2.6 2.6 0 0 1 5.2 0V7" stroke="#34d399" stroke-width="1.35" stroke-linecap="round" />
+            </svg>
+            <span class="wb-ssl-text hidden xs:inline">Secure</span>
+          </span>
+
+          <span class="wb-url-sep hidden xs:inline" aria-hidden="true"></span>
+
+          <span class="wb-url-text">
+            <span class="wb-url-scheme">https://</span><span class="wb-url-host">mxch.my.id</span>
+          </span>
+
+          <!-- Ikon kanan di dalam address bar: Brave Shields & Rewards -->
+          <div class="wb-addr-right">
+            <span class="wb-shield-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="size-4">
+                <path d="M12 2.4L4.4 5.2l1.4 9.7c.5 3.1 2.9 5.5 6.2 6.7 3.3-1.2 5.7-3.6 6.2-6.7l1.4-9.7L12 2.4z" fill="#fb542b" />
+                <path d="M12 4.6l5.4 2-1.1 7.6c-.4 2.3-2.1 4-4.3 5-2.2-1-3.9-2.7-4.3-5L6.6 6.6 12 4.6z" fill="#ff7a3d" />
+                <path d="M12 6.6l-3.2 1.8.8 3.2L12 10.4l2.4 1.2.8-3.2L12 6.6zm0 5.5l-1.9 1.6L12 17l1.9-3.3L12 12.1z" fill="#fff7ed" />
+              </svg>
+            </span>
+            <span class="wb-rewards-icon hidden sm:inline-flex" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="size-3.5">
+                <path d="M12 3.5l8.8 15.2H3.2L12 3.5z" fill="#6366f1" />
+                <path d="M12 3.5l8.8 15.2H12V3.5z" fill="#ec4899" />
+                <path d="M12 10.2l3.4 5.8H8.6l3.4-5.8z" fill="#f8fafc" />
+              </svg>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ikon Toolbar Brave kanan -->
+      <div class="wb-right-tools">
+        <span class="wb-tool-icon hidden md:inline-flex" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" class="size-3.5">
+            <path d="M8.5 3.5a1.5 1.5 0 1 1 3 0v1h3a1 1 0 0 1 1 1v3h1a1.5 1.5 0 1 1 0 3h-1v3a1 1 0 0 1-1 1h-3v-1a1.5 1.5 0 1 0-3 0v1h-3a1 1 0 0 1-1-1v-3h1a1.5 1.5 0 1 0 0-3h-1v-3a1 1 0 0 1 1-1h3v-1z" />
+          </svg>
+        </span>
+        <span class="wb-tool-icon hidden md:inline-flex" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="size-3.5">
+            <path d="M10 3.5v9M6.8 9.5L10 12.7l3.2-3.2M4.5 15.8h11" />
+          </svg>
+        </span>
+        <span class="wb-tool-icon hidden lg:inline-flex" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="size-3.5">
+            <path d="M8 14V5.5l8-1.5v8.5" />
+            <circle cx="6" cy="14.5" r="2" />
+            <circle cx="14" cy="13" r="2" />
+          </svg>
+        </span>
+        <span class="wb-tool-icon hidden lg:inline-flex" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" class="size-3.5">
+            <rect x="3" y="4" width="14" height="12" rx="2" />
+            <path d="M12.5 4v12" />
+          </svg>
+        </span>
+        <span class="wb-tool-icon hidden sm:inline-flex" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" class="size-4">
+            <path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13" />
+          </svg>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- BAR BAWAH: Taskbar Khas Windows 11 -->
+  <div id="wb-taskbar" class="wb-taskbar">
+    <!-- Kiri: Widget Cuaca -->
+    <div class="wb-tb-left hidden sm:flex">
+      <svg viewBox="0 0 28 24" class="size-6 shrink-0" aria-hidden="true">
+        <defs>
+          <linearGradient id="wb-cloud-g" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f8fafc" />
+            <stop offset="100%" stop-color="#cbd5e1" />
+          </linearGradient>
+        </defs>
+        <path d="M8.5 16.5h11.2a4.3 4.3 0 0 0 .7-8.5A6 6 0 0 0 9.1 6.2a4.7 4.7 0 0 0-.6 10.3z" fill="url(#wb-cloud-g)" />
+        <path d="M10.5 18.8l-.8 2.4M14.5 18.8l-.8 2.4M18.5 18.8l-.8 2.4" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round" />
+      </svg>
+      <div class="wb-weather-copy">
+        <span class="wb-weather-temp">26°C</span>
+        <span id="wb-weather-desc" class="wb-weather-desc">Hujan ringan</span>
+      </div>
+    </div>
+
+    <!-- Tengah: Start + Search Pill + Ikon Aplikasi -->
+    <div class="wb-tb-center">
+      <!-- Start Windows 11 -->
+      <span class="wb-tb-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" class="size-[19px]">
+          <defs>
+            <linearGradient id="wb-win-g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#7dd3fc" />
+              <stop offset="100%" stop-color="#0284c7" />
+            </linearGradient>
+          </defs>
+          <rect x="2.5" y="2.5" width="8.7" height="8.7" rx="1.2" fill="url(#wb-win-g)" />
+          <rect x="12.8" y="2.5" width="8.7" height="8.7" rx="1.2" fill="url(#wb-win-g)" />
+          <rect x="2.5" y="12.8" width="8.7" height="8.7" rx="1.2" fill="url(#wb-win-g)" />
+          <rect x="12.8" y="12.8" width="8.7" height="8.7" rx="1.2" fill="url(#wb-win-g)" />
+        </svg>
+      </span>
+
+      <!-- Search Pill -->
+      <div class="wb-tb-search">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3.5 shrink-0 text-zinc-200/90" aria-hidden="true">
+          <circle cx="8.8" cy="8.8" r="5.2" />
+          <path d="M12.8 12.8l3.7 3.7" />
+        </svg>
+        <span class="wb-tb-search-text hidden sm:inline">Search</span>
+      </div>
+
+      <!-- Ikon Brave (Aktif!) -->
+      <button id="wb-tb-brave" type="button" class="wb-tb-icon is-active is-interactive" aria-label="Brave Browser">
+        <svg viewBox="0 0 24 24" class="size-[21px]">
+          <path d="M12 2L4.2 5l1.4 9.9c.6 3.3 3.1 5.8 6.4 7.1 3.3-1.3 5.8-3.8 6.4-7.1L19.8 5 12 2z" fill="#fb542b" />
+          <path d="M12 4.3l5.5 2.1-1.1 7.7c-.4 2.3-2.1 4.1-4.4 5.1-2.3-1-4-2.8-4.4-5.1L6.5 6.4 12 4.3z" fill="#ff7d3b" />
+          <path d="M12 6.5L8.6 8.4l.8 3.4L12 10.6l2.6 1.2.8-3.4L12 6.5zm0 5.8l-2 1.7L12 17.5l2-3.5-2-1.7z" fill="#fff7ed" />
+        </svg>
+        <span class="wb-active-pill" aria-hidden="true"></span>
+      </button>
+
+      <!-- Ikon Browser/Radar Biru Bulat -->
+      <span class="wb-tb-icon hidden xs:inline-flex" aria-hidden="true">
+        <svg viewBox="0 0 24 24" class="size-[19px]">
+          <circle cx="12" cy="12" r="9.2" fill="#e0f2fe" />
+          <circle cx="12" cy="12" r="6.2" fill="none" stroke="#0284c7" stroke-width="2.4" />
+          <circle cx="12" cy="12" r="2.6" fill="#0ea5e9" />
+        </svg>
+      </span>
+
+      <!-- File Explorer -->
+      <span class="wb-tb-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" class="size-[21px]">
+          <path d="M2.5 6.5A2 2 0 0 1 4.5 4.5h4.3l1.9 2.2H19.5a2 2 0 0 1 2 2v8.8a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2v-11z" fill="#f59e0b" />
+          <path d="M2.5 9.2h19v8.3a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2V9.2z" fill="#fcd34d" />
+          <rect x="7" y="13.2" width="10" height="4.2" rx="1" fill="#0284c7" />
+        </svg>
+      </span>
+
+      <!-- Microsoft Edge -->
+      <span class="wb-tb-icon hidden sm:inline-flex" aria-hidden="true">
+        <svg viewBox="0 0 24 24" class="size-[20px]">
+          <defs>
+            <linearGradient id="wb-edge-g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#34d399" />
+              <stop offset="55%" stop-color="#0ea5e9" />
+              <stop offset="100%" stop-color="#1d4ed8" />
+            </linearGradient>
+          </defs>
+          <path d="M12 2.8a9.2 9.2 0 1 0 8.2 13.3c-1.8 1.5-4.3 2.1-6.5 1.3-2.5-.9-3.9-3.1-3.3-5.2.5-1.9 2.4-3.1 4.6-2.9 1.6.1 2.9 1.1 3.4 2.4h2.5A9.2 9.2 0 0 0 12 2.8z" fill="url(#wb-edge-g)" />
+        </svg>
+      </span>
+
+      <!-- VS Code -->
+      <span class="wb-tb-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" class="size-[19px]">
+          <path d="M17.6 2.8L21 4.5v15l-3.4 1.7L9.3 13.6l-4.1 3.1-1.7-.9V8.2l1.7-.9 4.1 3.1 8.3-7.6zm0 4.5l-5.7 4.7 5.7 4.7V7.3z" fill="#007acc" />
+          <path d="M17.6 2.8L21 4.5v15l-3.4 1.7V2.8z" fill="#38bdf8" />
+        </svg>
+      </span>
+    </div>
+
+    <!-- Kanan: System Tray (Chevron, Wi-Fi, Volume, Battery, Clock) -->
+    <div class="wb-tb-right">
+      <span class="wb-tray-icon hidden md:inline-flex" aria-hidden="true">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="size-3">
+          <path d="M4.5 9.8L8 6.2l3.5 3.6" />
+        </svg>
+      </span>
+      <span class="wb-tray-icon hidden sm:inline-flex" aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" class="size-3.5">
+          <path d="M2.8 7.5a11 11 0 0 1 14.4 0" />
+          <path d="M5.6 10.7a6.8 6.8 0 0 1 8.8 0" />
+          <path d="M8.3 13.8a3 3 0 0 1 3.4 0" />
+          <circle cx="10" cy="16.2" r="0.8" fill="currentColor" stroke="none" />
+        </svg>
+      </span>
+      <span class="wb-tray-icon hidden sm:inline-flex" aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="size-3.5">
+          <path d="M4 8h2.8l3.7-3.2v10.4L6.8 12H4V8z" fill="currentColor" fill-opacity="0.18" />
+          <path d="M13.5 7.4a3.6 3.6 0 0 1 0 5.2" />
+          <path d="M15.8 5.2a6.6 6.6 0 0 1 0 9.6" />
+        </svg>
+      </span>
+      <span class="wb-tray-battery hidden sm:inline-flex" aria-hidden="true">
+        <span class="wb-bat-shell">
+          <span id="wb-bat-fill" class="wb-bat-fill" style="width: 60%;"></span>
+        </span>
+        <span id="wb-bat-text" class="wb-bat-text">60%</span>
+      </span>
+
+      <div class="wb-tray-clock">
+        <span id="wb-tb-time">01:30</span>
+        <span id="wb-tb-date">26/12/2026</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Layer transparan penangkap klik / scroll / swipe saat mode Brave aktif (tanpa teks penunjuk) -->
+<div id="win-brave-click-shield" class="wb-click-shield" aria-hidden="true"></div>
+
+<style is:global>
+  :root {
+    --wb-top-h: 74px;
+    --wb-tb-h: 44px;
+  }
+
+  @media (max-width: 639px) {
+    :root {
+      --wb-top-h: 66px;
+      --wb-tb-h: 42px;
+    }
+  }
+
+  /* Geser website asli tepat ke bawah address bar Brave secara tajam (integer px, tanpa blur/scale) */
+  #site-chrome-target {
+    transform: translate3d(0, var(--wb-top-h), 0);
+    will-change: transform;
+  }
+
+  #site-chrome-target.is-wb-clear {
+    transform: none;
+    will-change: auto;
+  }
+</style>
+
+<style>
+  .wb-chrome {
+    position: fixed;
+    inset: 0;
+    z-index: 56;
+    pointer-events: none;
+    user-select: none;
+    font-family: 'Segoe UI Variable', 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  .wb-frame-border {
+    position: fixed;
+    inset: 0;
+    border-inline: 1px solid rgba(255, 255, 255, 0.08);
+    pointer-events: none;
+    will-change: opacity;
+  }
+
+  .wb-click-shield {
+    position: fixed;
+    top: var(--wb-top-h);
+    bottom: var(--wb-tb-h);
+    left: 0;
+    right: 0;
+    z-index: 54;
+    background: transparent;
+    cursor: pointer;
+    touch-action: none;
+    pointer-events: none;
+  }
+
+  .wb-click-shield.is-active {
+    pointer-events: auto;
+  }
+
+  /* --- BRAVE TOP BAR --- */
+  .wb-top-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--wb-top-h);
+    background: #1e1f22;
+    color: #e4e4e7;
+    display: flex;
+    flex-direction: column;
+    pointer-events: auto;
+    will-change: transform, opacity;
+  }
+
+  .wb-tab-strip {
+    height: 34px;
+    padding: 5px 0 0 8px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    background: #1e1f22;
+  }
+
+  .wb-tab-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .wb-tab {
+    height: 29px;
+    min-width: 148px;
+    max-width: 230px;
+    padding: 0 10px 0 11px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: #323338;
+    border-radius: 8px 8px 0 0;
+    color: #f4f4f5;
+    font-size: 12px;
+    font-weight: 500;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .wb-tab-favicon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .wb-tab-title {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: -0.01em;
+  }
+
+  .wb-tab-close {
+    width: 16px;
+    height: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #a1a1aa;
+    border-radius: 9999px;
+    flex-shrink: 0;
+  }
+
+  .wb-tab-close svg {
+    width: 11px;
+    height: 11px;
+  }
+
+  .wb-new-tab {
+    width: 26px;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #b4b4bc;
+    border-radius: 9999px;
+  }
+
+  .wb-win-controls {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    margin-top: -5px;
+  }
+
+  .wb-tab-search {
+    width: 30px;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
+    color: #b4b4bc;
+    margin-right: 4px;
+  }
+
+  .wb-win-btn {
+    width: 42px;
+    height: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #d4d4d8;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .wb-win-btn.is-interactive {
+    cursor: pointer;
+  }
+
+  .wb-win-btn.is-interactive:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+  }
+
+  .wb-win-btn.is-close:hover {
+    background: rgba(232, 17, 35, 0.85);
+    color: #ffffff;
+  }
+
+  /* Toolbar Row */
+  .wb-toolbar {
+    height: 40px;
+    padding: 0 10px 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #323338;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .wb-nav-btns {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .wb-nav-icon,
+  .wb-tool-icon,
+  .wb-bookmark-btn {
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    color: #d4d4d8;
+  }
+
+  .wb-nav-icon.is-dim {
+    color: #71717a;
+  }
+
+  .wb-address-wrap {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .wb-address-bar {
+    flex: 1;
+    min-width: 0;
+    height: 28px;
+    padding: 0 8px 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #1c1d21;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 9999px;
+    color: #f4f4f5;
+    font-size: 12.5px;
+  }
+
+  .wb-ssl-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #34d399;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    flex-shrink: 0;
+  }
+
+  .wb-url-sep {
+    width: 1px;
+    height: 13px;
+    background: rgba(255, 255, 255, 0.16);
+    flex-shrink: 0;
+  }
+
+  .wb-url-text {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 12.5px;
+    letter-spacing: -0.005em;
+  }
+
+  .wb-url-scheme {
+    color: #9ca3af;
+  }
+
+  .wb-url-host {
+    color: #f4f4f5;
+    font-weight: 500;
+  }
+
+  .wb-addr-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .wb-shield-icon,
+  .wb-rewards-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .wb-right-tools {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  /* --- WINDOWS 11 TASKBAR --- */
+  .wb-taskbar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: var(--wb-tb-h);
+    padding: 0 12px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    background: rgba(22, 23, 27, 0.94);
+    backdrop-filter: blur(22px) saturate(145%);
+    -webkit-backdrop-filter: blur(22px) saturate(145%);
+    border-top: 1px solid rgba(255, 255, 255, 0.085);
+    color: #f4f4f5;
+    pointer-events: auto;
+    will-change: transform, opacity;
+  }
+
+  .wb-tb-left {
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .wb-weather-copy {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+
+  .wb-weather-temp {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #f4f4f5;
+  }
+
+  .wb-weather-desc {
+    font-size: 10px;
+    color: #b4b4bc;
+    white-space: nowrap;
+  }
+
+  .wb-tb-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .wb-tb-search {
+    height: 29px;
+    padding: 0 12px 0 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 150px;
+    background: rgba(255, 255, 255, 0.085);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 9999px;
+    color: #d4d4d8;
+    font-size: 12px;
+  }
+
+  .wb-tb-icon {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    transition: background-color 0.15s ease;
+  }
+
+  .wb-tb-icon.is-active {
+    background: rgba(255, 255, 255, 0.09);
+  }
+
+  .wb-tb-icon.is-interactive {
+    cursor: pointer;
+  }
+
+  .wb-tb-icon.is-interactive:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .wb-active-pill {
+    position: absolute;
+    bottom: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 14px;
+    height: 3px;
+    border-radius: 9999px;
+    background: #60a5fa;
+  }
+
+  .wb-tb-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 9px;
+    color: #e4e4e7;
+  }
+
+  .wb-tray-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #e4e4e7;
+  }
+
+  .wb-tray-battery {
+    align-items: center;
+    gap: 5px;
+  }
+
+  .wb-bat-shell {
+    position: relative;
+    width: 19px;
+    height: 10px;
+    border: 1.2px solid rgba(244, 244, 245, 0.85);
+    border-radius: 2.5px;
+    padding: 1.2px;
+    display: flex;
+    align-items: center;
+  }
+
+  .wb-bat-shell::after {
+    content: '';
+    position: absolute;
+    right: -3.2px;
+    top: 2.3px;
+    width: 1.8px;
+    height: 4px;
+    background: rgba(244, 244, 245, 0.8);
+    border-radius: 0 1px 1px 0;
+  }
+
+  .wb-bat-fill {
+    height: 100%;
+    background: #f4f4f5;
+    border-radius: 1px;
+  }
+
+  .wb-bat-text {
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: #e4e4e7;
+  }
+
+  .wb-tray-clock {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.18;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: #f4f4f5;
+    white-space: nowrap;
+  }
+
+  .wb-tray-clock span:last-child {
+    color: #d4d4d8;
+    font-size: 10.5px;
+  }
+
+  @media (min-width: 480px) {
+    .xs\:inline {
+      display: inline;
+    }
+    .xs\:inline-flex {
+      display: inline-flex;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .wb-tab-strip {
+      height: 30px;
+      padding: 4px 0 0 6px;
+    }
+    .wb-tab {
+      height: 26px;
+      min-width: 120px;
+      max-width: 170px;
+      font-size: 11.5px;
+    }
+    .wb-win-btn {
+      width: 34px;
+    }
+    .wb-toolbar {
+      height: 36px;
+      padding: 0 8px 0 6px;
+      gap: 6px;
+    }
+    .wb-taskbar {
+      grid-template-columns: auto 1fr;
+      padding: 0 10px;
+    }
+    .wb-tb-center {
+      justify-content: flex-start;
+      gap: 4px;
+    }
+    .wb-tb-search {
+      min-width: 32px;
+      width: 32px;
+      padding: 0;
+      justify-content: center;
+    }
+    .wb-tb-icon {
+      width: 32px;
+      height: 32px;
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const init = () => {
+      const chrome = document.getElementById('win-brave-chrome');
+      const topBar = document.getElementById('wb-top-bar');
+      const taskbar = document.getElementById('wb-taskbar');
+      const frameBorder = document.getElementById('wb-frame-border');
+      const shield = document.getElementById('win-brave-click-shield');
+      const siteTarget = document.getElementById('site-chrome-target');
+      const maxBtn = document.getElementById('wb-btn-max');
+      const tbBraveBtn = document.getElementById('wb-tb-brave');
+      const timeEl = document.getElementById('wb-tb-time');
+      const dateEl = document.getElementById('wb-tb-date');
+      const batFill = document.getElementById('wb-bat-fill');
+      const batText = document.getElementById('wb-bat-text');
+      const weatherDesc = document.getElementById('wb-weather-desc');
+      const tabTitle = document.getElementById('wb-tab-title');
+      if (!chrome || !topBar || !taskbar || !shield || !siteTarget) return;
+
+      const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+      const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const getHeights = () => {
+        const mobile = window.innerWidth < 640;
+        return { topH: mobile ? 66 : 74, tbH: mobile ? 42 : 44 };
+      };
+
+      const updateTrayClock = () => {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        const mo = String(now.getMonth() + 1).padStart(2, '0');
+        const yyyy = now.getFullYear();
+        if (timeEl) timeEl.textContent = `${hh}:${mm}`;
+        if (dateEl) dateEl.textContent = `${dd}/${mo}/${yyyy}`;
+      };
+
+      const syncLocale = () => {
+        const isEn = document.documentElement.lang === 'en';
+        if (weatherDesc) weatherDesc.textContent = isEn ? 'Light rain' : 'Hujan ringan';
+        if (tabTitle) tabTitle.textContent = 'Michael Labs';
+      };
+
+      updateTrayClock();
+      syncLocale();
+      const clockTimer = window.setInterval(updateTrayClock, 15000);
+
+      try {
+        if (typeof navigator.getBattery === 'function') {
+          navigator.getBattery().then((bat) => {
+            const applyBat = () => {
+              const pct = Math.max(5, Math.min(100, Math.round(bat.level * 100)));
+              if (batFill) batFill.style.width = `${pct}%`;
+              if (batText) batText.textContent = `${pct}%`;
+            };
+            applyBat();
+            bat.addEventListener('levelchange', applyBat);
+          }).catch(() => {});
+        }
+      } catch {}
+
+      const langObs = new MutationObserver(syncLocale);
+      langObs.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+
+      let active = false;
+      let entered = false;
+      let currentP = 0;
+      let enterTimer = 0;
+      let activatedAt = 0;
+      let enteredAt = 0;
+      let lastReopenAt = 0;
+      let touchStartY = 0;
+      let touchMoved = false;
+
+      const setIntroDone = (done) => {
+        const intro = document.getElementById('so-opening');
+        if (intro) intro.classList.toggle('is-done', done);
+      };
+
+      const unlockScroll = () => {
+        document.documentElement.style.removeProperty('overflow');
+        document.documentElement.style.removeProperty('overflow-y');
+        document.body.style.removeProperty('overflow');
+        document.body.style.removeProperty('overflow-y');
+      };
+
+      const showChrome = () => {
+        chrome.style.display = '';
+        chrome.style.visibility = 'visible';
+        chrome.style.pointerEvents = '';
+        shield.style.display = '';
+      };
+
+      const hideChrome = () => {
+        chrome.style.display = 'none';
+        chrome.style.visibility = 'hidden';
+        chrome.style.pointerEvents = 'none';
+        shield.style.display = 'none';
+      };
+
+      const clearSiteTransform = () => {
+        siteTarget.classList.add('is-wb-clear');
+        siteTarget.style.transform = '';
+        siteTarget.style.transition = '';
+      };
+
+      const render = (p, animate) => {
+        const { topH, tbH } = getHeights();
+        const e = easeInOutCubic(clamp01(p));
+        const useAnim = Boolean(animate) && !prefersReduced();
+
+        const barTrans = useAnim ? 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease' : 'none';
+        topBar.style.transition = barTrans;
+        taskbar.style.transition = barTrans;
+        if (frameBorder) frameBorder.style.transition = useAnim ? 'opacity 0.28s ease' : 'none';
+
+        topBar.style.transform = `translate3d(0, ${(-topH * e).toFixed(1)}px, 0)`;
+        topBar.style.opacity = (1 - e).toFixed(3);
+        taskbar.style.transform = `translate3d(0, ${(tbH * e).toFixed(1)}px, 0)`;
+        taskbar.style.opacity = (1 - e).toFixed(3);
+        if (frameBorder) frameBorder.style.opacity = (1 - e).toFixed(3);
+
+        if (e >= 0.999 && !useAnim) {
+          clearSiteTransform();
+        } else {
+          siteTarget.classList.remove('is-wb-clear');
+          siteTarget.style.transition = useAnim ? 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+          siteTarget.style.transform = `translate3d(0, ${Math.round(topH * (1 - e))}px, 0)`;
+        }
+
+        shield.classList.toggle('is-active', active && !entered && e < 0.85);
+      };
+
+      const enterFullscreen = () => {
+        if (entered && !active) {
+          unlockScroll();
+          clearSiteTransform();
+          hideChrome();
+          return;
+        }
+        window.clearTimeout(enterTimer);
+        active = false;
+        entered = true;
+        enteredAt = Date.now();
+        currentP = 1;
+
+        shield.classList.remove('is-active');
+        shield.style.display = 'none';
+        unlockScroll();
+        setIntroDone(true);
+
+        if (prefersReduced()) {
+          render(1, false);
+          clearSiteTransform();
+          hideChrome();
+          return;
+        }
+
+        render(1, true);
+        enterTimer = window.setTimeout(() => {
+          if (!entered) return;
+          clearSiteTransform();
+          hideChrome();
+        }, 380);
+      };
+
+      const handoffToLockscreen = (dy) => {
+        window.clearTimeout(enterTimer);
+        active = false;
+        entered = false;
+        shield.classList.remove('is-active');
+        if (window.__mxchLock && typeof window.__mxchLock.reopenByDelta === 'function') {
+          window.__mxchLock.reopenByDelta(dy);
+        }
+      };
+
+      const reopenPreview = () => {
+        if (Date.now() - lastReopenAt < 500) return;
+        lastReopenAt = Date.now();
+        window.clearTimeout(enterTimer);
+
+        entered = false;
+        active = true;
+        activatedAt = Date.now();
+        currentP = 0;
+
+        showChrome();
+        document.documentElement.style.overflow = 'hidden';
+        setIntroDone(false);
+        updateTrayClock();
+
+        if (prefersReduced()) {
+          render(0, false);
+          return;
+        }
+
+        render(1, false);
+        siteTarget.classList.remove('is-wb-clear');
+        siteTarget.style.transition = 'none';
+        siteTarget.style.transform = 'translate3d(0, 0px, 0)';
+        void topBar.offsetHeight;
+        render(0, true);
+      };
+
+      const normalizeWheelY = (e) => {
+        let dy = e.deltaY;
+        if (e.deltaMode === 1) dy *= 32;
+        else if (e.deltaMode === 2) dy *= window.innerHeight;
+        return dy;
+      };
+
+      const onWheel = (e) => {
+        if (e.ctrlKey || e.metaKey) return;
+        const dy = normalizeWheelY(e);
+
+        if (active && !entered) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          if (Date.now() - activatedAt < 650) return;
+          if (dy > 4) {
+            enterFullscreen();
+          } else if (dy < -4) {
+            handoffToLockscreen(dy);
+          }
+          return;
+        }
+
+        if (entered && Date.now() - enteredAt > 700 && window.scrollY <= 0 && dy < -20) {
+          e.preventDefault();
+          e.stopPropagation();
+          reopenPreview();
+        }
+      };
+
+      const onTouchStart = (e) => {
+        if (!active || entered) return;
+        touchStartY = e.touches[0]?.clientY ?? 0;
+        touchMoved = false;
+      };
+
+      const onTouchMove = (e) => {
+        if (!active || entered) return;
+        const y = e.touches[0]?.clientY ?? touchStartY;
+        if (Math.abs(touchStartY - y) > 10) touchMoved = true;
+      };
+
+      const onTouchEnd = (e) => {
+        if (!active || entered) return;
+        if (Date.now() - activatedAt < 250) return;
+        if (!touchMoved) {
+          enterFullscreen();
+          return;
+        }
+        const endY = e.changedTouches[0]?.clientY ?? touchStartY;
+        const dy = touchStartY - endY;
+        if (dy > 20) {
+          enterFullscreen();
+        } else if (dy < -20) {
+          handoffToLockscreen(dy * 2);
+        }
+      };
+
+      const onKeyDown = (e) => {
+        if (!active || entered) return;
+        if (['ArrowDown', 'PageDown', ' ', 'Enter', 'Escape'].includes(e.key)) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          enterFullscreen();
+        } else if (['ArrowUp', 'PageUp'].includes(e.key)) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          handoffToLockscreen(-80);
+        }
+      };
+
+      window.__mxchBrave = {
+        activate() {
+          window.clearTimeout(enterTimer);
+          active = true;
+          entered = false;
+          activatedAt = Date.now();
+          currentP = 0;
+          showChrome();
+          document.documentElement.style.overflow = 'hidden';
+          window.scrollTo({ top: 0, behavior: 'auto' });
+          updateTrayClock();
+          render(0, false);
+        },
+        deactivate() {
+          window.clearTimeout(enterTimer);
+          active = false;
+          entered = false;
+          shield.classList.remove('is-active');
+          unlockScroll();
+        },
+        enterNow: enterFullscreen,
+      };
+
+      shield.addEventListener('click', enterFullscreen);
+      maxBtn?.addEventListener('click', enterFullscreen);
+      tbBraveBtn?.addEventListener('click', enterFullscreen);
+
+      shield.addEventListener('touchstart', onTouchStart, { passive: true });
+      shield.addEventListener('touchmove', onTouchMove, { passive: true });
+      shield.addEventListener('touchend', onTouchEnd, { passive: true });
+
+      window.addEventListener('wheel', onWheel, { passive: false, capture: true });
+      window.addEventListener('keydown', onKeyDown, true);
+      window.addEventListener('resize', () => {
+        if (!entered) render(currentP, false);
+      });
+      window.addEventListener(
+        'pagehide',
+        () => {
+          langObs.disconnect();
+          window.clearInterval(clockTimer);
+          window.clearTimeout(enterTimer);
+        },
+        { once: true }
+      );
+
+      render(0, false);
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init, { once: true });
+    } else {
+      init();
+    }
+  })();
+</script>

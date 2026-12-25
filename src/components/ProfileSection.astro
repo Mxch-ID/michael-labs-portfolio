@@ -1,0 +1,478 @@
+---
+import { translations } from '../data/translations';
+
+const initial = translations.id.profile;
+const photoPath = '/images/photo profil.webp';
+---
+
+<section
+  id="profil"
+  aria-labelledby="profile-heading"
+  class="relative scroll-mt-24 py-5 sm:py-7 lg:py-8"
+>
+  <div class="mx-auto w-full max-w-4xl px-4 sm:px-6">
+    <!-- Kontainer Liquid Glass lebih compact dengan ekstra glow burgundy -->
+    <div class="liquid-glass profile-glass-glow relative overflow-hidden rounded-3xl p-5 sm:p-6 lg:p-8">
+      <!-- Aura cahaya atmosferik di dalam kaca -->
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute -top-20 -right-16 size-72 rounded-full bg-[#b30f38]/22 blur-3xl dark:bg-[#d11a48]/24"
+      ></div>
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute -bottom-20 -left-20 size-64 rounded-full bg-[#800020]/16 blur-3xl dark:bg-[#9f1239]/22"
+      ></div>
+      <!-- Garis pantulan kilau atas kaca -->
+      <div
+        aria-hidden="true"
+        class="profile-top-sheen pointer-events-none absolute inset-x-8 top-0 h-px"
+      ></div>
+
+      <div class="relative z-10">
+        <!-- BARIS ATAS: Nama Lengkap + Tanda Tangan Kaligrafi SVG Sejajar & Aman di Dalam Kotak -->
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 md:flex-nowrap md:gap-x-5 lg:gap-x-6">
+          <h2
+            id="profile-heading"
+            class="profile-name font-bold uppercase text-stone-900 dark:text-zinc-50"
+          >
+            MICHAEL HILLAN ADAM
+          </h2>
+
+          <div
+            class="profile-signature shrink-0 cursor-pointer select-none md:-my-2"
+            tabindex="0"
+            aria-label="Tanda tangan kaligrafi Michael"
+          >
+            <svg
+              class="profile-sig-svg"
+              viewBox="0 0 420 132"
+              fill="none"
+              role="img"
+              aria-label="Tanda tangan Michael"
+            >
+              <defs>
+                <linearGradient id="michael-sig-grad" x1="16" y1="118" x2="404" y2="14" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" style="stop-color: var(--sig-start);" />
+                  <stop offset="48%" style="stop-color: var(--sig-mid);" />
+                  <stop offset="100%" style="stop-color: var(--sig-end);" />
+                </linearGradient>
+              </defs>
+
+              <!-- Goresan 1: Teardrop flourish kiri -> M italic dua puncak utuh (berhenti di 184, 74) -->
+              <path
+                class="sig-stroke sig-s1"
+                pathLength="100"
+                d="M 158 54 C 118 30, 48 64, 22 100 C 10 116, 30 118, 58 102 C 98 80, 142 46, 160 32 C 164 29, 166 32, 163 40 C 159 54, 155 68, 154 78 C 153 82, 156 82, 161 74 C 172 56, 188 26, 196 16 C 202 10, 205 14, 201 24 C 194 42, 187 62, 184 74"
+                stroke="url(#michael-sig-grad)"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+
+              <!-- Tekanan tinta tipis alami di downstroke kanan M (identik dengan jalur sig-s1) -->
+              <path
+                class="sig-stroke sig-m-swell"
+                pathLength="100"
+                d="M 201 24 C 194 42, 187 62, 184 74"
+                stroke="url(#michael-sig-grad)"
+                stroke-width="3.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                opacity="0.82"
+              />
+
+              <!-- Goresan 2: Menyambung langsung dari (184, 74) ke i-c-h-a-e-l (berhenti di 315, 65) -->
+              <path
+                class="sig-stroke sig-s2"
+                pathLength="100"
+                d="M 184 74 C 181 82, 188 81, 195 72 C 200 66, 204 59, 206 54 C 207 52, 205 60, 202 70 C 200 77, 209 75, 224 55 C 228 50, 220 50, 216 61 C 214 67, 215 73, 223 72 C 232 70, 246 46, 255 21 C 257 15, 253 15, 248 27 C 242 42, 238 58, 237 70 C 236 75, 245 56, 251 54 C 255 54, 251 64, 252 69 C 253 74, 265 69, 274 55 C 278 49, 266 49, 262 60 C 259 69, 266 74, 275 56 C 273 61, 272 67, 274 70 C 277 74, 290 66, 295 54 C 298 48, 291 47, 287 57 C 284 65, 288 73, 298 67 C 311 58, 326 36, 334 15 C 336 10, 331 11, 326 22 C 320 36, 315 54, 315 65"
+                stroke="url(#michael-sig-grad)"
+                stroke-width="2.3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+
+              <!-- Goresan 3: Menyambung langsung dari (315, 65) ke butterfly loop -> pita bawah -> ekor -->
+              <path
+                class="sig-stroke sig-s3"
+                pathLength="100"
+                d="M 315 65 C 315 73, 326 71, 344 52 C 368 28, 398 22, 406 38 C 414 54, 402 74, 376 76 C 346 78, 306 72, 260 80 C 224 86, 184 98, 174 110 C 164 121, 182 126, 212 110 C 242 94, 286 76, 326 80 C 356 83, 376 92, 372 108"
+                stroke="url(#michael-sig-grad)"
+                stroke-width="2.15"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+
+              <!-- Titik lingkaran terbuka khas di atas huruf i -->
+              <ellipse
+                class="sig-stroke sig-i-dot"
+                pathLength="100"
+                cx="210"
+                cy="40"
+                rx="2.9"
+                ry="3.7"
+                transform="rotate(14 210 40)"
+                stroke="url(#michael-sig-grad)"
+                stroke-width="2.1"
+              />
+
+              <!-- Ink-bead halus di puncak huruf l -->
+              <circle class="sig-dot sig-dot-l" cx="334" cy="13.5" r="2.6" fill="var(--sig-end)" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- BARIS BAWAH: Foto + Lokasi & WIB (kiri) | Deskripsi + Lihat CV rapat (kanan) -->
+        <div class="mt-4 grid grid-cols-1 items-start gap-5 md:mt-2.5 md:grid-cols-[auto_1fr] md:gap-7 lg:gap-9">
+          <!-- Kolom Kiri -->
+          <div class="flex flex-col items-start">
+            <div class="profile-photo-frame relative aspect-square w-36 overflow-hidden rounded-2xl sm:w-40 md:w-44">
+              <img
+                id="profile-photo-img"
+                src={photoPath}
+                alt={initial.photoAlt}
+                loading="lazy"
+                decoding="async"
+                class="size-full object-cover object-top"
+              />
+              <div
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/30 dark:ring-rose-200/20"
+              ></div>
+            </div>
+
+            <div class="mt-2.5 space-y-0.5 font-mono">
+              <p
+                data-i18n="profile.location"
+                class="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-stone-800 sm:text-[11px] dark:text-zinc-100"
+              >
+                {initial.location}
+              </p>
+              <p class="flex items-center gap-1.5 text-[10.5px] tabular-nums tracking-[0.06em] text-stone-600 sm:text-[11px] dark:text-zinc-400">
+                <span class="profile-live-dot size-1.5 shrink-0 rounded-full" aria-hidden="true"></span>
+                <span id="profile-wib-clock">--:--:-- WIB</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: Rapat, proporsional & sejajar manis -->
+          <div class="min-w-0 md:self-center">
+            <p
+              data-i18n="profile.bio"
+              class="profile-bio text-stone-800 dark:text-zinc-100"
+            >
+              {initial.bio}
+            </p>
+
+            <div class="mt-4 sm:mt-5">
+              <a
+                id="profile-cv-link"
+                href="/cv.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={initial.viewCvAria}
+                class="profile-cv-link group inline-flex items-center gap-2 pb-1 text-sm font-semibold tracking-tight text-stone-900 transition-colors dark:text-zinc-50"
+              >
+                <span data-i18n="profile.viewCv">{initial.viewCv}</span>
+                <svg
+                  class="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M7 17 17 7" />
+                  <path d="M8 7h9v9" />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Ekstra efek glow liquid glass burgundy */
+  .profile-glass-glow {
+    --sig-start: #5e0017;
+    --sig-mid: #8a0a28;
+    --sig-end: #b30f38;
+    border-color: rgba(128, 0, 32, 0.34);
+    box-shadow:
+      inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.92),
+      inset 0 -1.5px 2px 0 rgba(128, 0, 32, 0.18),
+      inset 0 0 42px -6px rgba(128, 0, 32, 0.22),
+      0 20px 48px -14px rgba(128, 0, 32, 0.34),
+      0 0 38px -4px rgba(179, 15, 56, 0.32),
+      0 0 0 1px rgba(128, 0, 32, 0.2);
+  }
+
+  :global(html.dark) .profile-glass-glow {
+    --sig-start: #be123c;
+    --sig-mid: #f43f5e;
+    --sig-end: #fecdd3;
+    border-color: rgba(244, 63, 94, 0.38);
+    box-shadow:
+      inset 0 1.5px 1px 0 rgba(255, 228, 230, 0.34),
+      inset 0 -1.5px 2px 0 rgba(128, 0, 32, 0.42),
+      inset 0 0 44px -4px rgba(179, 15, 56, 0.28),
+      0 22px 54px -14px rgba(0, 0, 0, 0.72),
+      0 0 44px -4px rgba(179, 15, 56, 0.44),
+      0 0 22px -4px rgba(209, 26, 72, 0.28),
+      0 0 0 1px rgba(225, 29, 72, 0.24);
+  }
+
+  .profile-top-sheen {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.85) 35%,
+      rgba(253, 164, 175, 0.85) 65%,
+      transparent 100%
+    );
+    opacity: 0.7;
+  }
+
+  /* Font khusus nama lengkap */
+  .profile-name {
+    font-family: 'Bricolage Grotesque', 'Space Grotesk', system-ui, sans-serif;
+    font-size: clamp(1.45rem, 3.1vw, 2.2rem);
+    font-weight: 800;
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+  }
+
+  /* Font khusus deskripsi bio */
+  .profile-bio {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    font-size: clamp(0.9rem, 1.35vw, 1.03rem);
+    font-weight: 500;
+    line-height: 1.65;
+    letter-spacing: -0.008em;
+    max-width: 58ch;
+  }
+
+  /* Tanda tangan kaligrafi SVG dengan animasi tulis-ulang saat hover */
+  .profile-signature {
+    display: inline-flex;
+    align-items: center;
+    transform: rotate(-1.5deg);
+    transform-origin: center center;
+    outline: none;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .profile-signature:hover,
+  .profile-signature:focus-visible {
+    transform: rotate(0deg) translateY(-2px) scale(1.04);
+  }
+
+  .profile-sig-svg {
+    width: clamp(13rem, 27vw, 19.5rem);
+    height: auto;
+    overflow: visible;
+    filter: drop-shadow(0 3px 10px rgba(128, 0, 32, 0.28));
+    transition: filter 0.35s ease;
+  }
+
+  .profile-signature:hover .profile-sig-svg,
+  .profile-signature:focus-visible .profile-sig-svg {
+    filter: drop-shadow(0 5px 15px rgba(128, 0, 32, 0.48));
+  }
+
+  :global(html.dark) .profile-sig-svg {
+    filter: drop-shadow(0 0 11px rgba(244, 63, 94, 0.5));
+  }
+
+  :global(html.dark) .profile-signature:hover .profile-sig-svg,
+  :global(html.dark) .profile-signature:focus-visible .profile-sig-svg {
+    filter: drop-shadow(0 0 18px rgba(251, 113, 133, 0.85));
+  }
+
+  .sig-stroke {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 0;
+  }
+
+  .sig-dot {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /* Urutan menulis ulang menyambung tanpa putus saat hover */
+  .profile-signature:hover .sig-s1,
+  .profile-signature:focus-visible .sig-s1 {
+    animation: sigDraw 0.5s cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+  .profile-signature:hover .sig-m-swell,
+  .profile-signature:focus-visible .sig-m-swell {
+    animation: sigDraw 0.22s cubic-bezier(0.4, 0, 0.2, 1) 0.36s both;
+  }
+  .profile-signature:hover .sig-s2,
+  .profile-signature:focus-visible .sig-s2 {
+    animation: sigDraw 0.58s cubic-bezier(0.4, 0, 0.2, 1) 0.46s both;
+  }
+  .profile-signature:hover .sig-dot-l,
+  .profile-signature:focus-visible .sig-dot-l {
+    animation: sigPop 0.26s ease 0.96s both;
+  }
+  .profile-signature:hover .sig-s3,
+  .profile-signature:focus-visible .sig-s3 {
+    animation: sigDraw 0.62s cubic-bezier(0.35, 0, 0.2, 1) 1s both;
+  }
+  .profile-signature:hover .sig-i-dot,
+  .profile-signature:focus-visible .sig-i-dot {
+    animation: sigDraw 0.22s ease 1.36s both;
+  }
+
+  @keyframes sigDraw {
+    0% {
+      stroke-dashoffset: 100;
+      opacity: 0;
+    }
+    2% {
+      opacity: 1;
+    }
+    100% {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+  }
+
+  @keyframes sigPop {
+    0% {
+      transform: scale(0);
+      opacity: 0;
+    }
+    65% {
+      transform: scale(1.25);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  .profile-photo-frame {
+    box-shadow:
+      0 12px 30px -10px rgba(15, 23, 42, 0.32),
+      0 0 24px -8px rgba(128, 0, 32, 0.36);
+  }
+
+  :global(html.dark) .profile-photo-frame {
+    box-shadow:
+      0 14px 34px -10px rgba(0, 0, 0, 0.65),
+      0 0 26px -6px rgba(179, 15, 56, 0.4);
+  }
+
+  .profile-live-dot {
+    background-color: #b30f38;
+    box-shadow: 0 0 8px rgba(179, 15, 56, 0.75);
+    animation: profile-pulse 2s ease-in-out infinite;
+  }
+
+  :global(html.dark) .profile-live-dot {
+    background-color: #fb7185;
+    box-shadow: 0 0 9px rgba(251, 113, 133, 0.9);
+  }
+
+  @keyframes profile-pulse {
+    0%, 100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.45;
+      transform: scale(0.84);
+    }
+  }
+
+  /* Tautan underline Lihat CV / View CV */
+  .profile-cv-link {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    border-bottom: 1.5px solid rgba(128, 0, 32, 0.55);
+  }
+
+  .profile-cv-link:hover {
+    color: #800020;
+    border-bottom-color: #800020;
+  }
+
+  :global(html.dark) .profile-cv-link {
+    border-bottom-color: rgba(253, 164, 175, 0.65);
+  }
+
+  :global(html.dark) .profile-cv-link:hover {
+    color: #fecdd3;
+    border-bottom-color: #fb7185;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .profile-live-dot,
+    .profile-signature:hover .sig-stroke,
+    .profile-signature:hover .sig-dot,
+    .profile-signature:focus-visible .sig-stroke,
+    .profile-signature:focus-visible .sig-dot {
+      animation: none;
+    }
+    .profile-signature,
+    .profile-sig-svg {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { translations } from '../data/translations';
+
+  type Lang = 'id' | 'en';
+  const getLang = (): Lang => (document.documentElement.lang === 'en' ? 'en' : 'id');
+
+  const clockEl = document.getElementById('profile-wib-clock');
+  const cvLink = document.getElementById('profile-cv-link');
+  const photoImg = document.getElementById('profile-photo-img') as HTMLImageElement | null;
+
+  const wibFormatter = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Jakarta',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  });
+
+  function updateWibClock() {
+    if (!clockEl) return;
+    clockEl.textContent = `${wibFormatter.format(new Date())} WIB`;
+  }
+
+  function syncProfileAttrs() {
+    const dict = translations[getLang()].profile;
+    cvLink?.setAttribute('aria-label', dict.viewCvAria);
+    photoImg?.setAttribute('alt', dict.photoAlt);
+  }
+
+  updateWibClock();
+  syncProfileAttrs();
+
+  const timer = window.setInterval(updateWibClock, 1000);
+  const langObserver = new MutationObserver(syncProfileAttrs);
+  langObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['lang'],
+  });
+
+  window.addEventListener(
+    'pagehide',
+    () => {
+      window.clearInterval(timer);
+      langObserver.disconnect();
+    },
+    { once: true }
+  );
+</script>
