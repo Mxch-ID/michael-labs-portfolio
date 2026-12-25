@@ -103,6 +103,47 @@ export const translations = {
         { year: "2026", role: "Pemeliharaan Skill", desc: "Konsisten merawat kemampuan lintas bidang IT dan kreatif." },
       ],
     },
+    laptopResolve: {
+      subtitle:
+        "Geser ke atas atau tekan laptop untuk membuka ruang kerja DaVinci Resolve mini dengan footage otomatis. Coba potong klip, ganti LUT warna, atau simulasikan render.",
+    },
+    windowsSetup: {
+      subtitlePrefix: "Pratinjau langsung ISO Setup Windows 11 All Pack di dalam",
+      sizeDesktop: "monitor 24 inci",
+      sizeMobile: "monitor 20 inci",
+      subtitleSuffix: ". Pilih edisi (Home, Education, Pro), atur partisi storage, lalu lanjutkan hingga instalasi selesai.",
+    },
+        certificates: {
+      eyebrow: "Kredensial · Kompetisi Cyber",
+      title: "Sertifikat Kompetisi",
+      countBadge: "2 Sertifikat Resmi",
+      viewBtn: "Zoom",
+      zoomIn: "Zoom 1.7×",
+      zoomOut: "Pas Layar",
+      closeLabel: "Tutup",
+      prevLabel: "Sebelumnya",
+      nextLabel: "Berikutnya",
+      escHint: "Tekan Esc untuk menutup",
+      items: [
+        {
+          id: "zero-day-mini-games",
+          badge: "Zero Day Mini Games",
+          title: "Sertifikat Cyber Zero Day Mini Games",
+          subtitle: "Kompetisi Keamanan Siber · Klik untuk perbesar",
+          image: "/images/Serftifikat Cyber Zero Day Mini Games.jpeg",
+          imageAlt: "Sertifikat resmi kompetisi Cyber Zero Day Mini Games",
+        },
+        {
+          id: "cyber-competition",
+          badge: "Cyber Competition",
+          title: "Sertifikat Cyber Competition",
+          subtitle: "Kompetisi Keamanan Siber · Klik untuk perbesar",
+          image: "/images/Sertifikat Cyber Competition.jpeg",
+          imageAlt: "Sertifikat resmi Cyber Competition",
+        },
+      ],
+    },
+
   },
   en: {
     siteTitle: "Michael Labs — Portfolio",
@@ -208,5 +249,46 @@ export const translations = {
         { year: "2026", role: "Skill Maintenance", desc: "Maintaining cross-disciplinary IT and creative capabilities." },
       ],
     },
+    laptopResolve: {
+      subtitle:
+        "Swipe up or tap the laptop to open the mini DaVinci Resolve workspace with automatic footage. Try splitting clips, switching color LUTs, or simulating a render.",
+    },
+    windowsSetup: {
+      subtitlePrefix: "Live preview of the Windows 11 All Pack ISO Setup inside a",
+      sizeDesktop: "24-inch monitor",
+      sizeMobile: "20-inch monitor",
+      subtitleSuffix: ". Choose an edition (Home, Education, Pro), configure storage partitions, then proceed until installation finishes.",
+    },
+        certificates: {
+      eyebrow: "Credentials · Cyber Competitions",
+      title: "Competition Certificates",
+      countBadge: "2 Official Certificates",
+      viewBtn: "Zoom",
+      zoomIn: "Zoom 1.7×",
+      zoomOut: "Fit Screen",
+      closeLabel: "Close",
+      prevLabel: "Previous",
+      nextLabel: "Next",
+      escHint: "Press Esc to close",
+      items: [
+        {
+          id: "zero-day-mini-games",
+          badge: "Zero Day Mini Games",
+          title: "Cyber Zero Day Mini Games Certificate",
+          subtitle: "Cybersecurity Competition · Click to inspect",
+          image: "/images/Serftifikat Cyber Zero Day Mini Games.jpeg",
+          imageAlt: "Official Cyber Zero Day Mini Games competition certificate",
+        },
+        {
+          id: "cyber-competition",
+          badge: "Cyber Competition",
+          title: "Cyber Competition Certificate",
+          subtitle: "Cybersecurity Competition · Click to inspect",
+          image: "/images/Sertifikat Cyber Competition.jpeg",
+          imageAlt: "Official Cyber Competition certificate",
+        },
+      ],
+    },
+
   },
 } as const;

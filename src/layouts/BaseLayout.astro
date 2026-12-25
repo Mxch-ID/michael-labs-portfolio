@@ -18,9 +18,12 @@ const { title = translations.id.siteTitle, description = translations.id.siteDes
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     <title>{title}</title>
-    <link rel="preconnect" href="https://googleapis.com" />
-    <link rel="preconnect" href="https://gstatic.com" crossorigin />
-    <link href="https://googleapis.com" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <script is:inline>
       const t = localStorage.getItem('theme');
       const d = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -69,7 +72,7 @@ const { title = translations.id.siteTitle, description = translations.id.siteDes
 
         <div id="win-unlock-card" class="win-unlock-card flex flex-col items-center gap-4 px-8 py-4">
           <!-- Avatar dengan ring progres glow saat diseret/scroll -->
-          <div class="relative flex size-[132px] items-center justify-center">
+          <div class="relative flex size-33 items-center justify-center">
             <div id="win-avatar-glow" class="win-avatar-glow pointer-events-none" aria-hidden="true"></div>
             <svg class="pointer-events-none absolute inset-0 size-full -rotate-90" viewBox="0 0 132 132" aria-hidden="true">
               <defs>
@@ -623,6 +626,7 @@ const { title = translations.id.siteTitle, description = translations.id.siteDes
 
     <script>
       import { translations } from '../data/translations';
+      import { applyAutoTranslate, startAutoTranslate } from '../data/autoTranslate';
       type Lang = keyof typeof translations;
       const getByPath = (obj: Record<string, unknown>, path: string): string | null => {
         let cur: unknown = obj;
@@ -642,9 +646,11 @@ const { title = translations.id.siteTitle, description = translations.id.siteDes
         localStorage.setItem('lang', lang);
         document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => { const v = el.dataset.i18n ? getByPath(dict as unknown as Record<string, unknown>, el.dataset.i18n) : null; if (v !== null) el.textContent = v; });
         document.querySelectorAll<HTMLButtonElement>('[data-lang-toggle]').forEach((b) => { b.textContent = lang === 'id' ? 'ID | EN' : 'EN | ID'; });
+        applyAutoTranslate(lang);
         syncTheme();
       };
       applyLang(localStorage.getItem('lang') === 'en' ? 'en' : 'id');
+      startAutoTranslate();
       document.querySelectorAll<HTMLButtonElement>('[data-lang-toggle]').forEach((b) => b.addEventListener('click', () => applyLang(document.documentElement.lang === 'id' ? 'en' : 'id')));
       document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((b) => b.addEventListener('click', () => { localStorage.setItem('theme', document.documentElement.classList.toggle('dark') ? 'dark' : 'light'); syncTheme(); }));
     </script>

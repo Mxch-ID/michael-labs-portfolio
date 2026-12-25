@@ -1,0 +1,546 @@
+---
+import { translations } from '../data/translations';
+
+const initial = translations.id.certificates;
+---
+
+<section
+  id="sertifikat"
+  aria-labelledby="certificates-heading"
+  class="relative scroll-mt-24 py-4 sm:py-6 lg:py-7"
+>
+  <div class="mx-auto w-full max-w-5xl px-4 sm:px-6">
+    <!-- Container utama murni .liquid-glass tanpa override bg-*/border-* -->
+    <div class="liquid-glass relative rounded-3xl p-4 sm:p-6 lg:p-7">
+      <!-- Header ringkas sejajar gaya IPhoneShowcase3D -->
+      <div class="flex flex-col gap-2.5 sm:flex-row sm:items-end sm:justify-between">
+        <div class="min-w-0">
+          <p
+            data-i18n="certificates.eyebrow"
+            class="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-700 sm:text-xs dark:text-emerald-400"
+          >
+            {initial.eyebrow}
+          </p>
+          <h2
+            id="certificates-heading"
+            data-i18n="certificates.title"
+            class="font-display mt-1 text-xl font-bold tracking-tight text-stone-900 sm:text-2xl dark:text-zinc-50"
+          >
+            {initial.title}
+          </h2>
+        </div>
+
+        <p class="liquid-glass-pill inline-flex w-fit shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium text-stone-800 dark:text-zinc-100">
+          <span
+            class="size-2 shrink-0 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.85)]"
+            aria-hidden="true"
+          ></span>
+          <span data-i18n="certificates.countBadge">{initial.countBadge}</span>
+        </p>
+      </div>
+
+      <!-- Dual Certificate Landscape Grid -->
+      <div class="mt-4 grid grid-cols-1 gap-4 sm:mt-5 sm:gap-5 md:grid-cols-2">
+        {initial.items.map((item, idx) => (
+          <button
+            type="button"
+            data-cert-open={idx}
+            aria-label={`${initial.viewBtn}: ${item.title}`}
+            class="cert-card group flex w-full cursor-pointer flex-col rounded-2xl p-2.5 text-left sm:p-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d11a48]"
+          >
+            <!-- Bingkai landscape rasio A4 (1.414:1) bebas crop -->
+            <div class="cert-frame relative aspect-[1.414/1] w-full overflow-hidden rounded-xl">
+              <img
+                data-cert-img
+                src={item.image}
+                alt={item.imageAlt}
+                loading="lazy"
+                decoding="async"
+                class="size-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+              />
+              <span class="cert-zoom-chip pointer-events-none absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium transition-all duration-200 group-hover:scale-105">
+                <svg
+                  class="size-3.5 shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m21 21-4.3-4.3M11 8v6M8 11h6" />
+                </svg>
+                <span data-i18n="certificates.viewBtn">{initial.viewBtn}</span>
+              </span>
+            </div>
+
+            <!-- Metadata ringkas di bawah sertifikat -->
+            <div class="mt-3 flex flex-1 flex-col justify-between gap-1.5 px-0.5">
+              <div class="flex items-center justify-between gap-2">
+                <span
+                  data-cert-badge
+                  class="cert-badge inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider"
+                >
+                  {item.badge}
+                </span>
+                <svg
+                  class="size-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+              </div>
+              <h3
+                data-cert-title
+                class="font-display text-sm font-semibold leading-snug text-stone-900 sm:text-[15px] dark:text-zinc-50"
+              >
+                {item.title}
+              </h3>
+              <p
+                data-cert-subtitle
+                class="text-xs leading-relaxed text-stone-600 dark:text-zinc-400"
+              >
+                {item.subtitle}
+              </p>
+            </div>
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal ditaruh di luar .liquid-glass agar fixed full viewport -->
+  <div
+    id="cert-lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cert-lb-title"
+    hidden
+    class="cert-lightbox fixed inset-0 z-[70] flex flex-col p-3 sm:p-6"
+  >
+    <!-- Top bar -->
+    <div class="cert-lb-bar mx-auto flex w-full max-w-6xl shrink-0 flex-wrap items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 sm:px-4">
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-2">
+          <span
+            id="cert-lb-badge"
+            class="rounded-md border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-300"
+          >
+            {initial.items[0].badge}
+          </span>
+          <span id="cert-lb-counter" class="font-mono text-[11px] text-zinc-400">
+            1 / {initial.items.length}
+          </span>
+        </div>
+        <h3
+          id="cert-lb-title"
+          class="font-display mt-0.5 truncate text-sm font-semibold text-white sm:text-base"
+        >
+          {initial.items[0].title}
+        </h3>
+      </div>
+
+      <div class="flex shrink-0 items-center gap-2">
+        <button
+          id="cert-lb-zoom"
+          type="button"
+          class="cert-lb-btn inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl px-3 text-xs font-medium text-zinc-100"
+        >
+          <svg
+            class="size-3.5 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <span id="cert-lb-zoom-text">{initial.zoomIn}</span>
+        </button>
+
+        <button
+          id="cert-lb-close"
+          type="button"
+          aria-label={initial.closeLabel}
+          class="cert-lb-btn inline-flex size-9 cursor-pointer items-center justify-center rounded-xl text-zinc-100"
+        >
+          <svg
+            class="size-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Area gambar (otomatis berubah ke block-scroll saat zoom agar semua sudut terjangkau) -->
+    <div id="cert-lb-stage" class="cert-lb-stage mx-auto my-3 flex min-h-0 w-full max-w-6xl flex-1 items-center justify-center overflow-auto rounded-2xl p-2 sm:p-4">
+      <img
+        id="cert-lb-img"
+        src={initial.items[0].image}
+        alt={initial.items[0].imageAlt}
+        class="cert-lb-img cursor-zoom-in rounded-lg shadow-[0_24px_70px_rgba(0,0,0,0.65)]"
+      />
+    </div>
+
+    <!-- Bottom bar navigasi -->
+    <div class="mx-auto flex w-full max-w-6xl shrink-0 items-center justify-between gap-3">
+      <button
+        id="cert-lb-prev"
+        type="button"
+        class="cert-lb-btn inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl px-3.5 text-xs font-medium text-zinc-100 sm:text-sm"
+      >
+        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m15 18-6-6 6-6" />
+        </svg>
+        <span id="cert-lb-prev-text">{initial.prevLabel}</span>
+      </button>
+
+      <span id="cert-lb-hint" class="hidden font-mono text-[11px] text-zinc-400 sm:inline">
+        {initial.escHint}
+      </span>
+
+      <button
+        id="cert-lb-next"
+        type="button"
+        class="cert-lb-btn inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl px-3.5 text-xs font-medium text-zinc-100 sm:text-sm"
+      >
+        <span id="cert-lb-next-text">{initial.nextLabel}</span>
+        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m9 18 6-6-6-6" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Kartu sertifikat bagian dalam: ringan 60fps tanpa double blur berat */
+  .cert-card {
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.54) 0%,
+      rgba(255, 255, 255, 0.24) 60%,
+      rgba(128, 0, 32, 0.06) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow:
+      inset 0 1px 1px 0 rgba(255, 255, 255, 0.95),
+      inset 0 0 18px -6px rgba(128, 0, 32, 0.14),
+      0 10px 24px -10px rgba(15, 23, 42, 0.18),
+      0 0 0 1px rgba(128, 0, 32, 0.14);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+  }
+
+  .cert-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(128, 0, 32, 0.55);
+    box-shadow:
+      inset 0 1px 1px 0 rgba(255, 255, 255, 1),
+      inset 0 0 26px -4px rgba(128, 0, 32, 0.2),
+      0 16px 34px -10px rgba(128, 0, 32, 0.36),
+      0 0 28px -2px rgba(179, 15, 56, 0.32),
+      0 0 0 1px rgba(128, 0, 32, 0.28);
+  }
+
+  :global(html.dark) .cert-card {
+    background: linear-gradient(
+      145deg,
+      rgba(38, 14, 24, 0.62) 0%,
+      rgba(18, 12, 18, 0.54) 65%,
+      rgba(128, 0, 32, 0.16) 100%
+    );
+    border: 1px solid rgba(255, 196, 212, 0.2);
+    box-shadow:
+      inset 0 1px 0.5px 0 rgba(255, 224, 234, 0.22),
+      inset 0 0 22px -6px rgba(179, 15, 56, 0.28),
+      0 12px 28px -10px rgba(0, 0, 0, 0.55),
+      0 0 20px -6px rgba(179, 15, 56, 0.28);
+  }
+
+  :global(html.dark) .cert-card:hover {
+    border-color: rgba(244, 63, 94, 0.55);
+    box-shadow:
+      inset 0 1px 1px 0 rgba(255, 224, 234, 0.34),
+      inset 0 0 30px -2px rgba(209, 26, 72, 0.32),
+      0 18px 40px -10px rgba(0, 0, 0, 0.65),
+      0 0 36px -2px rgba(179, 15, 56, 0.55),
+      0 0 18px -4px rgba(56, 189, 248, 0.22);
+  }
+
+  .cert-frame {
+    background: rgba(15, 15, 20, 0.08);
+    border: 1px solid rgba(128, 0, 32, 0.14);
+  }
+
+  :global(html.dark) .cert-frame {
+    background: rgba(0, 0, 0, 0.38);
+    border: 1px solid rgba(255, 204, 218, 0.14);
+  }
+
+  .cert-zoom-chip {
+    background: rgba(12, 12, 16, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    color: #fafafa;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .cert-badge {
+    background: rgba(128, 0, 32, 0.1);
+    border: 1px solid rgba(128, 0, 32, 0.24);
+    color: #800020;
+  }
+
+  :global(html.dark) .cert-badge {
+    background: rgba(179, 15, 56, 0.22);
+    border: 1px solid rgba(251, 113, 133, 0.32);
+    color: #fecdd3;
+  }
+
+  /* Lightbox modal (gelap elegan di kedua tema) */
+  .cert-lightbox {
+    background: radial-gradient(circle at 50% 25%, rgba(128, 0, 32, 0.24), rgba(6, 6, 10, 0.92) 65%);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  .cert-lightbox[hidden] {
+    display: none;
+  }
+
+  .cert-lb-bar {
+    background: rgba(18, 16, 22, 0.72);
+    border: 1px solid rgba(255, 210, 224, 0.18);
+    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+  }
+
+  .cert-lb-btn {
+    background: rgba(34, 24, 30, 0.78);
+    border: 1px solid rgba(255, 210, 224, 0.22);
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+  }
+
+  .cert-lb-btn:hover {
+    background: rgba(128, 0, 32, 0.65);
+    border-color: rgba(251, 113, 133, 0.55);
+  }
+
+  .cert-lb-btn:active {
+    transform: scale(0.96);
+  }
+
+  .cert-lb-img {
+    max-width: 100%;
+    max-height: 70svh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    transition: width 0.25s ease;
+  }
+
+  .cert-lb-stage.is-zoomed {
+    display: block;
+  }
+
+  .cert-lb-stage.is-zoomed .cert-lb-img {
+    max-width: none;
+    max-height: none;
+    width: 170%;
+    margin: 0 auto;
+    cursor: zoom-out;
+  }
+
+  @media (min-width: 768px) {
+    .cert-lb-stage.is-zoomed .cert-lb-img {
+      width: 155%;
+    }
+  }
+</style>
+
+<script>
+  import { translations } from '../data/translations';
+
+  type Lang = 'id' | 'en';
+
+  const getLang = (): Lang => (document.documentElement.lang === 'en' ? 'en' : 'id');
+
+  const cardButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-cert-open]'));
+  const lightbox = document.getElementById('cert-lightbox') as HTMLDivElement | null;
+  const lbStage = document.getElementById('cert-lb-stage') as HTMLDivElement | null;
+  const lbImg = document.getElementById('cert-lb-img') as HTMLImageElement | null;
+  const lbBadge = document.getElementById('cert-lb-badge');
+  const lbCounter = document.getElementById('cert-lb-counter');
+  const lbTitle = document.getElementById('cert-lb-title');
+  const lbZoomBtn = document.getElementById('cert-lb-zoom') as HTMLButtonElement | null;
+  const lbZoomText = document.getElementById('cert-lb-zoom-text');
+  const lbCloseBtn = document.getElementById('cert-lb-close') as HTMLButtonElement | null;
+  const lbPrevBtn = document.getElementById('cert-lb-prev') as HTMLButtonElement | null;
+  const lbNextBtn = document.getElementById('cert-lb-next') as HTMLButtonElement | null;
+  const lbPrevText = document.getElementById('cert-lb-prev-text');
+  const lbNextText = document.getElementById('cert-lb-next-text');
+  const lbHint = document.getElementById('cert-lb-hint');
+
+  let currentIdx = 0;
+  let isZoomed = false;
+  let prevOverflow = '';
+  let lastTrigger: HTMLButtonElement | null = null;
+
+  function renderLightbox() {
+    if (!lightbox || !lbImg || !lbStage) return;
+    const dict = translations[getLang()].certificates;
+    const item = dict.items[currentIdx];
+    if (!item) return;
+
+    lbImg.src = item.image;
+    lbImg.alt = item.imageAlt;
+    if (lbBadge) lbBadge.textContent = item.badge;
+    if (lbTitle) lbTitle.textContent = item.title;
+    if (lbCounter) lbCounter.textContent = `${currentIdx + 1} / ${dict.items.length}`;
+    if (lbPrevText) lbPrevText.textContent = dict.prevLabel;
+    if (lbNextText) lbNextText.textContent = dict.nextLabel;
+    if (lbHint) lbHint.textContent = dict.escHint;
+    lbCloseBtn?.setAttribute('aria-label', dict.closeLabel);
+
+    lbStage.classList.toggle('is-zoomed', isZoomed);
+    lbImg.classList.toggle('cursor-zoom-out', isZoomed);
+    lbImg.classList.toggle('cursor-zoom-in', !isZoomed);
+    if (lbZoomText) lbZoomText.textContent = isZoomed ? dict.zoomOut : dict.zoomIn;
+    if (!isZoomed) {
+      lbStage.scrollTop = 0;
+      lbStage.scrollLeft = 0;
+    }
+  }
+
+  function syncCardsLang() {
+    const dict = translations[getLang()].certificates;
+    cardButtons.forEach((btn) => {
+      const idx = Number(btn.dataset.certOpen);
+      const item = dict.items[idx];
+      if (!item) return;
+
+      btn.setAttribute('aria-label', `${dict.viewBtn}: ${item.title}`);
+      const img = btn.querySelector<HTMLImageElement>('[data-cert-img]');
+      const badge = btn.querySelector<HTMLElement>('[data-cert-badge]');
+      const title = btn.querySelector<HTMLElement>('[data-cert-title]');
+      const subtitle = btn.querySelector<HTMLElement>('[data-cert-subtitle]');
+
+      if (img) img.alt = item.imageAlt;
+      if (badge) badge.textContent = item.badge;
+      if (title) title.textContent = item.title;
+      if (subtitle) subtitle.textContent = item.subtitle;
+    });
+
+    if (lightbox && !lightbox.hidden) {
+      renderLightbox();
+    }
+  }
+
+  function openLightbox(idx: number, trigger: HTMLButtonElement) {
+    if (!lightbox) return;
+    lastTrigger = trigger;
+    currentIdx = idx;
+    isZoomed = false;
+    prevOverflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    lightbox.hidden = false;
+    renderLightbox();
+    lbCloseBtn?.focus();
+  }
+
+  function closeLightbox() {
+    if (!lightbox || lightbox.hidden) return;
+    lightbox.hidden = true;
+    isZoomed = false;
+    document.documentElement.style.overflow = prevOverflow;
+    lastTrigger?.focus();
+  }
+
+  function stepCert(delta: number) {
+    const total = translations[getLang()].certificates.items.length;
+    currentIdx = (currentIdx + delta + total) % total;
+    isZoomed = false;
+    renderLightbox();
+  }
+
+  cardButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.certOpen);
+      if (!Number.isNaN(idx)) openLightbox(idx, btn);
+    });
+  });
+
+  lbCloseBtn?.addEventListener('click', closeLightbox);
+  lbPrevBtn?.addEventListener('click', () => stepCert(-1));
+  lbNextBtn?.addEventListener('click', () => stepCert(1));
+
+  lbZoomBtn?.addEventListener('click', () => {
+    isZoomed = !isZoomed;
+    renderLightbox();
+  });
+
+  lbImg?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    isZoomed = !isZoomed;
+    renderLightbox();
+  });
+
+  lbStage?.addEventListener('click', (e) => {
+    if (e.target === lbStage) closeLightbox();
+  });
+
+  lightbox?.addEventListener('click', (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (!lightbox || lightbox.hidden) return;
+    if (e.key === 'Escape') {
+      closeLightbox();
+    } else if (e.key === 'ArrowLeft') {
+      stepCert(-1);
+    } else if (e.key === 'ArrowRight') {
+      stepCert(1);
+    } else if (e.key === '+' || e.key === '=') {
+      isZoomed = true;
+      renderLightbox();
+    } else if (e.key === '-') {
+      isZoomed = false;
+      renderLightbox();
+    }
+  });
+
+  const langObserver = new MutationObserver(syncCardsLang);
+  langObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['lang'],
+  });
+
+  window.addEventListener('pagehide', () => {
+    langObserver.disconnect();
+    if (lightbox && !lightbox.hidden) {
+      document.documentElement.style.overflow = prevOverflow;
+    }
+  }, { once: true });
+
+  syncCardsLang();
+</script>
