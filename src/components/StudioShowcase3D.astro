@@ -1,0 +1,495 @@
+---
+import { translations } from '../data/translations';
+
+const initial = translations.id.studio;
+const logoPath = '/images/Logo AEST Studio.png';
+// 11 lapis kedalaman untuk menghasilkan ketebalan 3D mengikuti kontur logo
+const extrudeLayers = [
+  { z: -10, br: 0.28 },
+  { z: -8, br: 0.34 },
+  { z: -6, br: 0.38 },
+  { z: -4, br: 0.44 },
+  { z: -2, br: 0.48 },
+  { z: 0, br: 0.56 },
+  { z: 2, br: 0.48 },
+  { z: 4, br: 0.44 },
+  { z: 6, br: 0.38 },
+  { z: 8, br: 0.34 },
+  { z: 10, br: 0.28 },
+];
+---
+
+<section
+  id="studio"
+  aria-labelledby="studio-heading"
+  class="relative scroll-mt-24 py-6 sm:py-8 lg:py-10"
+>
+  <div class="mx-auto w-full max-w-5xl px-4 sm:px-6">
+    <!-- Kontainer besar murni .liquid-glass tanpa override bg-*/border-* -->
+    <div class="liquid-glass relative overflow-hidden rounded-3xl p-5 sm:p-7 lg:p-9">
+      <!-- Pendar atmosfer halus selaras warna logo orange-burgundy -->
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute -top-24 -left-24 size-72 rounded-full bg-orange-500/16 blur-3xl dark:bg-orange-500/14"
+      ></div>
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute -right-24 -bottom-24 size-72 rounded-full bg-rose-700/16 blur-3xl dark:bg-rose-600/20"
+      ></div>
+
+      <div class="relative z-10 grid grid-cols-1 items-stretch gap-6 md:grid-cols-12 md:gap-8 lg:gap-10">
+        <!-- KOLOM KIRI: Full 3D Logo bisa diputar 360° segala sisi -->
+        <div class="flex flex-col items-center md:col-span-5 lg:col-span-6">
+          <div
+            id="aest-stage"
+            role="img"
+            aria-label="AEST PROJECT 3D Logo"
+            class="aest-stage relative flex min-h-[320px] w-full flex-1 cursor-grab items-center justify-center rounded-2xl select-none sm:min-h-[372px] md:min-h-[396px] lg:min-h-[432px]"
+          >
+            <!-- Cahaya pedestal lantai 3D -->
+            <div class="aest-floor-glow pointer-events-none" aria-hidden="true"></div>
+
+            <!-- Rig 3D penuh -->
+            <div id="aest-rig" class="aest-rig">
+              <!-- Cincin orbit tipis untuk aksen kedalaman 360° -->
+              <div class="aest-orbit aest-orbit-a pointer-events-none" aria-hidden="true"></div>
+              <div class="aest-orbit aest-orbit-b pointer-events-none" aria-hidden="true"></div>
+
+              <!-- Lapisan ekstrusi ketebalan logam 3D -->
+              {extrudeLayers.map((layer) => (
+                <div
+                  class="aest-layer aest-layer-mid pointer-events-none"
+                  style={`transform: translateZ(${layer.z}px); filter: brightness(${layer.br}) contrast(1.12) saturate(1.15);`}
+                  aria-hidden="true"
+                >
+                  <img
+                    src={logoPath}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    draggable="false"
+                    class="aest-img"
+                  />
+                </div>
+              ))}
+
+              <!-- Sisi Depan -->
+              <div class="aest-layer aest-face-front">
+                <img
+                  src={logoPath}
+                  alt="Logo AEST PROJECT"
+                  loading="lazy"
+                  decoding="async"
+                  draggable="false"
+                  class="aest-img"
+                />
+                <div class="aest-glare pointer-events-none" aria-hidden="true"></div>
+              </div>
+
+              <!-- Sisi Belakang -->
+              <div class="aest-layer aest-face-back">
+                <img
+                  src={logoPath}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  draggable="false"
+                  class="aest-img"
+                />
+                <div class="aest-glare pointer-events-none" aria-hidden="true"></div>
+              </div>
+            </div>
+          </div>
+
+          <p
+            data-i18n="studio.dragHint"
+            class="mt-2.5 text-center font-mono text-[11px] text-stone-600 dark:text-zinc-400"
+          >
+            {initial.dragHint}
+          </p>
+        </div>
+
+        <!-- KOLOM KANAN: Judul, Deskripsi & Perjalanan Waktu Studio -->
+        <div class="flex min-w-0 flex-col justify-center md:col-span-7 lg:col-span-6">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <p
+              data-i18n="studio.eyebrow"
+              class="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-orange-700 sm:text-xs dark:text-amber-400"
+            >
+              {initial.eyebrow}
+            </p>
+            <span class="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold text-stone-800 dark:text-zinc-100">
+              <span
+                class="size-1.5 rounded-full bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.9)]"
+                aria-hidden="true"
+              ></span>
+              <span data-i18n="studio.badge">{initial.badge}</span>
+            </span>
+          </div>
+
+          <h2
+            id="studio-heading"
+            data-i18n="studio.title"
+            class="aest-heading font-display mt-2.5 text-3xl font-bold tracking-tight sm:text-4xl lg:text-[2.6rem]"
+          >
+            {initial.title}
+          </h2>
+
+          <p
+            data-i18n="studio.description"
+            class="mt-3.5 text-sm leading-relaxed text-stone-700 sm:text-[15px] dark:text-zinc-300"
+          >
+            {initial.description}
+          </p>
+
+          <!-- Tag Bidang Studio -->
+          <div id="studio-tags" class="mt-4 flex flex-wrap gap-2">
+            {initial.tags.map((tag) => (
+              <span class="liquid-glass-pill rounded-lg px-2.5 py-1 font-mono text-[11px] font-medium text-stone-800 dark:text-zinc-200">
+                {tag}
+              </span>
+            ))}
+          </div>
+
+          <!-- Perjalanan Waktu Singkat Studio -->
+          <ol
+            id="studio-milestones"
+            class="mt-5 space-y-3 border-l-2 border-orange-500/35 pl-4 dark:border-rose-400/35"
+          >
+            {initial.milestones.map((m) => (
+              <li class="relative">
+                <span
+                  aria-hidden="true"
+                  class="aest-ms-dot absolute top-1.5 -left-[22px] size-2.5 rounded-full"
+                ></span>
+                <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                  <span class="font-mono text-xs font-bold text-[#800020] dark:text-amber-300">
+                    {m.period}
+                  </span>
+                  <span class="font-display text-xs font-semibold text-stone-900 sm:text-sm dark:text-zinc-100">
+                    {m.label}
+                  </span>
+                </div>
+                <p class="mt-0.5 text-xs leading-relaxed text-stone-600 sm:text-[13px] dark:text-zinc-400">
+                  {m.detail}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .aest-stage {
+    --logo-size: 210px;
+    perspective: 1300px;
+    touch-action: none;
+    background: radial-gradient(
+      circle at 50% 52%,
+      rgba(249, 115, 22, 0.14) 0%,
+      rgba(128, 0, 32, 0.1) 42%,
+      transparent 74%
+    );
+    border: 1px dashed rgba(128, 0, 32, 0.2);
+  }
+
+  :global(html.dark) .aest-stage {
+    background: radial-gradient(
+      circle at 50% 52%,
+      rgba(249, 115, 22, 0.14) 0%,
+      rgba(179, 15, 56, 0.18) 44%,
+      transparent 76%
+    );
+    border-color: rgba(251, 146, 60, 0.22);
+  }
+
+  @media (min-width: 640px) {
+    .aest-stage {
+      --logo-size: 250px;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .aest-stage {
+      --logo-size: 212px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .aest-stage {
+      --logo-size: 292px;
+    }
+  }
+
+  .aest-stage.is-dragging {
+    cursor: grabbing;
+  }
+
+  .aest-floor-glow {
+    position: absolute;
+    bottom: 8%;
+    left: 50%;
+    width: 64%;
+    height: 22%;
+    transform: translateX(-50%);
+    border-radius: 9999px;
+    background: radial-gradient(
+      ellipse at center,
+      rgba(234, 88, 12, 0.34) 0%,
+      rgba(128, 0, 32, 0.2) 48%,
+      transparent 76%
+    );
+    filter: blur(16px);
+  }
+
+  .aest-rig {
+    position: relative;
+    width: var(--logo-size);
+    height: var(--logo-size);
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  .aest-orbit {
+    position: absolute;
+    inset: -8%;
+    border-radius: 9999px;
+    border: 1px solid rgba(249, 115, 22, 0.28);
+    box-shadow: inset 0 0 18px rgba(179, 15, 56, 0.12);
+    backface-visibility: visible;
+  }
+
+  .aest-orbit-a {
+    transform: rotateX(74deg) rotateY(16deg);
+  }
+
+  .aest-orbit-b {
+    inset: -4%;
+    border-style: dashed;
+    border-color: rgba(226, 232, 240, 0.36);
+    transform: rotateX(68deg) rotateY(-28deg);
+  }
+
+  .aest-layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backface-visibility: visible;
+  }
+
+  .aest-face-front {
+    transform: translateZ(12px);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .aest-face-back {
+    transform: rotateY(180deg) translateZ(12px);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .aest-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+    filter: drop-shadow(0 10px 22px rgba(128, 0, 32, 0.32));
+  }
+
+  .aest-glare {
+    position: absolute;
+    inset: 6%;
+    border-radius: 9999px;
+    mix-blend-mode: soft-light;
+    background: radial-gradient(
+      circle at var(--gx, 45%) var(--gy, 35%),
+      rgba(255, 255, 255, 0.65) 0%,
+      rgba(255, 220, 180, 0.16) 28%,
+      transparent 58%
+    );
+  }
+
+  .aest-heading {
+    background: linear-gradient(125deg, #7f1d1d 0%, #c2410c 46%, #800020 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  :global(html.dark) .aest-heading {
+    background: linear-gradient(125deg, #ffffff 0%, #fed7aa 44%, #fda4af 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .aest-ms-dot {
+    background: linear-gradient(135deg, #f97316, #b30f38);
+    box-shadow: 0 0 10px rgba(249, 115, 22, 0.65);
+  }
+</style>
+
+<script>
+  import { translations } from '../data/translations';
+
+  type Lang = 'id' | 'en';
+  const getLang = (): Lang => (document.documentElement.lang === 'en' ? 'en' : 'id');
+
+  const stage = document.getElementById('aest-stage') as HTMLDivElement | null;
+  const rig = document.getElementById('aest-rig') as HTMLDivElement | null;
+  const glareEls = Array.from(document.querySelectorAll<HTMLElement>('.aest-glare'));
+  const tagsWrap = document.getElementById('studio-tags');
+  const milestonesList = document.getElementById('studio-milestones');
+
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let rotX = 6;
+  let rotY = -16;
+  let velX = 0;
+  let velY = 0;
+  let isDragging = false;
+  let lastX = 0;
+  let lastY = 0;
+  let lastFrame = performance.now();
+  let floatPhase = 0;
+  let rafId = 0;
+
+  function renderRig(now: number) {
+    const dt = Math.min((now - lastFrame) / 16.667, 3);
+    lastFrame = now;
+
+    if (!isDragging) {
+      rotX += velX * dt;
+      rotY += velY * dt;
+      const damping = Math.pow(0.92, dt);
+      velX *= damping;
+      velY *= damping;
+    }
+
+    floatPhase += dt * 0.025;
+    const bobY = prefersReduced || isDragging ? 0 : Math.sin(floatPhase) * 4;
+
+    if (rig) {
+      rig.style.transform = `translateY(${bobY.toFixed(2)}px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+    }
+
+    const gx = 50 + Math.sin((rotY * Math.PI) / 180) * 32;
+    const gy = 38 - Math.sin((rotX * Math.PI) / 180) * 26;
+    glareEls.forEach((el) => {
+      el.style.setProperty('--gx', `${gx.toFixed(1)}%`);
+      el.style.setProperty('--gy', `${gy.toFixed(1)}%`);
+    });
+
+    rafId = requestAnimationFrame(renderRig);
+  }
+
+  stage?.addEventListener('pointerdown', (e) => {
+    isDragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    velX = 0;
+    velY = 0;
+    stage.classList.add('is-dragging');
+    try {
+      stage.setPointerCapture(e.pointerId);
+    } catch {}
+  });
+
+  stage?.addEventListener('pointermove', (e) => {
+    if (!isDragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    // Putar 360° penuh bebas di sumbu X & Y
+    velY = dx * 0.65;
+    velX = -dy * 0.55;
+    rotY += velY;
+    rotX += velX;
+  });
+
+  function stopDragging(e: PointerEvent) {
+    if (!isDragging) return;
+    isDragging = false;
+    stage?.classList.remove('is-dragging');
+    try {
+      stage?.releasePointerCapture(e.pointerId);
+    } catch {}
+  }
+
+  stage?.addEventListener('pointerup', stopDragging);
+  stage?.addEventListener('pointercancel', stopDragging);
+
+  function syncStudioLang() {
+    const dict = translations[getLang()].studio;
+
+    if (tagsWrap) {
+      tagsWrap.replaceChildren();
+      for (const tag of dict.tags) {
+        const span = document.createElement('span');
+        span.className =
+          'liquid-glass-pill rounded-lg px-2.5 py-1 font-mono text-[11px] font-medium text-stone-800 dark:text-zinc-200';
+        span.textContent = tag;
+        tagsWrap.appendChild(span);
+      }
+    }
+
+    if (milestonesList) {
+      milestonesList.replaceChildren();
+      for (const m of dict.milestones) {
+        const li = document.createElement('li');
+        li.className = 'relative';
+
+        const dot = document.createElement('span');
+        dot.setAttribute('aria-hidden', 'true');
+        dot.className = 'aest-ms-dot absolute top-1.5 -left-[22px] size-2.5 rounded-full';
+
+        const head = document.createElement('div');
+        head.className = 'flex flex-wrap items-baseline gap-x-2 gap-y-0.5';
+
+        const period = document.createElement('span');
+        period.className = 'font-mono text-xs font-bold text-[#800020] dark:text-amber-300';
+        period.textContent = m.period;
+
+        const label = document.createElement('span');
+        label.className =
+          'font-display text-xs font-semibold text-stone-900 sm:text-sm dark:text-zinc-100';
+        label.textContent = m.label;
+
+        const detail = document.createElement('p');
+        detail.className =
+          'mt-0.5 text-xs leading-relaxed text-stone-600 sm:text-[13px] dark:text-zinc-400';
+        detail.textContent = m.detail;
+
+        head.append(period, label);
+        li.append(dot, head, detail);
+        milestonesList.appendChild(li);
+      }
+    }
+  }
+
+  const langObserver = new MutationObserver(syncStudioLang);
+  langObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['lang'],
+  });
+
+  window.addEventListener(
+    'pagehide',
+    () => {
+      cancelAnimationFrame(rafId);
+      langObserver.disconnect();
+    },
+    { once: true }
+  );
+
+  syncStudioLang();
+  rafId = requestAnimationFrame(renderRig);
+</script>

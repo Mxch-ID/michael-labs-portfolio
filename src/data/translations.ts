@@ -113,7 +113,7 @@ export const translations = {
       sizeMobile: "monitor 20 inci",
       subtitleSuffix: ". Pilih edisi (Home, Education, Pro), atur partisi storage, lalu lanjutkan hingga instalasi selesai.",
     },
-         certificates: {
+    certificates: {
       eyebrow: "Kredensial · IT, UI/UX & Cyber",
       title: "Sertifikat & Pencapaian",
       countBadge: "6 Sertifikat Resmi",
@@ -178,8 +178,43 @@ export const translations = {
         },
       ],
     },
-
-
+    music: {
+      labelOn: "♪ : Aktif",
+      labelOff: "♪ : Mati",
+      ariaToggleOn: "Matikan musik",
+      ariaToggleOff: "Nyalakan musik",
+      prevLabel: "Lagu sebelumnya",
+      nextLabel: "Lagu berikutnya",
+      missingHint: "File MP3 belum ditemukan di public/audio/",
+      menuOpen: "Buka menu navigasi",
+      menuClose: "Tutup menu navigasi",
+    },
+    studio: {
+      eyebrow: "Studio & Akar Kreatif",
+      badge: "Sejak 2021+",
+      title: "AEST STUDIO",
+      description:
+        "Di sinilah tempat awal saya belajar editing serta berbagai hal tentang fotografi dan videografi berada, sekaligus menjadi tempat dimulainya pertemanan terbaik dan seperjuangan saya melewati masa karantina Covid-19 di tahun 2021+ hingga saat ini.",
+      dragHint: "Seret logo untuk putar 360° ke segala sisi",
+      tags: ["Editing", "Fotografi", "Videografi", "2021+"],
+      milestones: [
+        {
+          period: "2021",
+          label: "Masa Karantina / Covid-19",
+          detail: "Titik awal belajar dunia editing, fotografi, dan videografi.",
+        },
+        {
+          period: "2021+",
+          label: "Teman Terbaik & Seperjuangan",
+          detail: "Tumbuh bersama rekan satu perjalanan dan proses berkarya.",
+        },
+        {
+          period: "Kini",
+          label: "Masih Aktif Berjalan",
+          detail: "Menjadi fondasi kreatif yang terus berkembang hingga saat ini.",
+        },
+      ],
+    },
   },
   en: {
     siteTitle: "Michael Labs — Portfolio",
@@ -295,7 +330,7 @@ export const translations = {
       sizeMobile: "20-inch monitor",
       subtitleSuffix: ". Choose an edition (Home, Education, Pro), configure storage partitions, then proceed until installation finishes.",
     },
-        certificates: {
+    certificates: {
       eyebrow: "Credentials · IT, UI/UX & Cyber",
       title: "Certificates & Achievements",
       countBadge: "6 Official Certificates",
@@ -360,6 +395,44 @@ export const translations = {
         },
       ],
     },
-
+    music: {
+      labelOn: "♪ : On",
+      labelOff: "♪ : Off",
+      ariaToggleOn: "Turn music off",
+      ariaToggleOff: "Turn music on",
+      prevLabel: "Previous track",
+      nextLabel: "Next track",
+      playLabel: "Play track",
+      pauseLabel: "Pause track",
+      missingHint: "MP3 file not found in public/audio/",
+      menuOpen: "Open navigation menu",
+      menuClose: "Close navigation menu",
+    },
+    studio: {
+      eyebrow: "Studio & Creative Roots",
+      badge: "Since 2021+",
+      title: "AEST STUDIO",
+      description:
+        "This is where I first started learning editing and everything about photography and videography. It also became where my closest friendships and shared journey began, growing through the Covid-19 quarantine in 2021+ up to today.",
+      dragHint: "Drag the logo to spin 360° freely",
+      tags: ["Editing", "Photography", "Videography", "2021+"],
+      milestones: [
+        {
+          period: "2021",
+          label: "Quarantine / Covid-19 Era",
+          detail: "The starting point for learning editing, photography, and videography.",
+        },
+        {
+          period: "2021+",
+          label: "Closest Friends & Shared Journey",
+          detail: "Growing alongside the companions who started the journey together.",
+        },
+        {
+          period: "Now",
+          label: "Still Going Strong",
+          detail: "A creative foundation that continues evolving to this day.",
+        },
+      ],
+    },
   },
 } as const;
