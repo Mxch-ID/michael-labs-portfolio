@@ -2,6 +2,9 @@
 import { translations } from '../data/translations';
 
 const initial = translations.id.certificates;
+const indexedItems = initial.items.map((item, idx) => ({ ...item, idx }));
+const featuredItems = indexedItems.slice(0, 2);
+const extraItems = indexedItems.slice(2);
 ---
 
 <section
@@ -12,7 +15,7 @@ const initial = translations.id.certificates;
   <div class="mx-auto w-full max-w-5xl px-4 sm:px-6">
     <!-- Container utama murni .liquid-glass tanpa override bg-*/border-* -->
     <div class="liquid-glass relative rounded-3xl p-4 sm:p-6 lg:p-7">
-      <!-- Header ringkas sejajar gaya IPhoneShowcase3D -->
+      <!-- Header ringkas -->
       <div class="flex flex-col gap-2.5 sm:flex-row sm:items-end sm:justify-between">
         <div class="min-w-0">
           <p
@@ -39,16 +42,15 @@ const initial = translations.id.certificates;
         </p>
       </div>
 
-      <!-- Dual Certificate Landscape Grid -->
+      <!-- 2 Sertifikat Utama (selalu tampil di depan: IT & UI-UX) -->
       <div class="mt-4 grid grid-cols-1 gap-4 sm:mt-5 sm:gap-5 md:grid-cols-2">
-        {initial.items.map((item, idx) => (
+        {featuredItems.map((item) => (
           <button
             type="button"
-            data-cert-open={idx}
+            data-cert-open={item.idx}
             aria-label={`${initial.viewBtn}: ${item.title}`}
             class="cert-card group flex w-full cursor-pointer flex-col rounded-2xl p-2.5 text-left sm:p-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d11a48]"
           >
-            <!-- Bingkai landscape rasio A4 (1.414:1) bebas crop -->
             <div class="cert-frame relative aspect-[1.414/1] w-full overflow-hidden rounded-xl">
               <img
                 data-cert-img
@@ -76,7 +78,6 @@ const initial = translations.id.certificates;
               </span>
             </div>
 
-            <!-- Metadata ringkas di bawah sertifikat -->
             <div class="mt-3 flex flex-1 flex-col justify-between gap-1.5 px-0.5">
               <div class="flex items-center justify-between gap-2">
                 <span
@@ -114,6 +115,135 @@ const initial = translations.id.certificates;
             </div>
           </button>
         ))}
+      </div>
+
+      <!-- Divider + Tombol Panah Bawah Minimalis (animasi naik-turun halus) -->
+      <div class="mt-4 flex items-center gap-3 sm:mt-5">
+        <span class="cert-divider h-px flex-1" aria-hidden="true"></span>
+        <button
+          id="cert-toggle-btn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="cert-more-panel"
+          aria-label={initial.showMore}
+          class="cert-toggle-btn liquid-glass-pill inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium text-stone-800 transition-all active:scale-95 dark:text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d11a48]"
+        >
+          <span id="cert-toggle-text">{initial.showMore}</span>
+          <span class="cert-arrow-bob inline-flex items-center justify-center" aria-hidden="true">
+            <svg
+              class="cert-arrow-svg size-4 text-[#800020] dark:text-rose-300"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </span>
+        </button>
+        <span class="cert-divider h-px flex-1" aria-hidden="true"></span>
+      </div>
+
+      <!-- Panel Tersembunyi (4 Sertifikat Lainnya dalam 1 kontainer yang sama) -->
+      <div
+        id="cert-more-panel"
+        aria-hidden="true"
+        inert
+        class="cert-more-wrap"
+      >
+        <div class="cert-more-inner">
+          <div class="-mx-1 px-1 pt-4 pb-2 sm:pt-5">
+            <div class="cert-more-tray rounded-2xl p-3 sm:p-4">
+              <div class="mb-3 flex items-center justify-between gap-2 px-0.5">
+                <p
+                  data-i18n="certificates.moreHeading"
+                  class="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-600 sm:text-[11px] dark:text-zinc-400"
+                >
+                  {initial.moreHeading}
+                </p>
+                <span class="font-mono text-[10px] font-semibold text-[#800020] dark:text-rose-300">
+                  +{extraItems.length}
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2">
+                {extraItems.map((item) => (
+                  <button
+                    type="button"
+                    data-cert-open={item.idx}
+                    aria-label={`${initial.viewBtn}: ${item.title}`}
+                    class="cert-card group flex w-full cursor-pointer flex-col rounded-2xl p-2.5 text-left sm:p-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d11a48]"
+                  >
+                    <div class="cert-frame relative aspect-[1.414/1] w-full overflow-hidden rounded-xl">
+                      <img
+                        data-cert-img
+                        src={item.image}
+                        alt={item.imageAlt}
+                        loading="lazy"
+                        decoding="async"
+                        class="size-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                      />
+                      <span class="cert-zoom-chip pointer-events-none absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium transition-all duration-200 group-hover:scale-105">
+                        <svg
+                          class="size-3.5 shrink-0"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <circle cx="11" cy="11" r="7" />
+                          <path d="m21 21-4.3-4.3M11 8v6M8 11h6" />
+                        </svg>
+                        <span data-i18n="certificates.viewBtn">{initial.viewBtn}</span>
+                      </span>
+                    </div>
+
+                    <div class="mt-3 flex flex-1 flex-col justify-between gap-1.5 px-0.5">
+                      <div class="flex items-center justify-between gap-2">
+                        <span
+                          data-cert-badge
+                          class="cert-badge inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider"
+                        >
+                          {item.badge}
+                        </span>
+                        <svg
+                          class="size-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+                          <path d="m9 12 2 2 4-4" />
+                        </svg>
+                      </div>
+                      <h3
+                        data-cert-title
+                        class="font-display text-sm font-semibold leading-snug text-stone-900 sm:text-[15px] dark:text-zinc-50"
+                      >
+                        {item.title}
+                      </h3>
+                      <p
+                        data-cert-subtitle
+                        class="text-xs leading-relaxed text-stone-600 dark:text-zinc-400"
+                      >
+                        {item.subtitle}
+                      </p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -192,7 +322,7 @@ const initial = translations.id.certificates;
       </div>
     </div>
 
-    <!-- Area gambar (otomatis berubah ke block-scroll saat zoom agar semua sudut terjangkau) -->
+    <!-- Area gambar -->
     <div id="cert-lb-stage" class="cert-lb-stage mx-auto my-3 flex min-h-0 w-full max-w-6xl flex-1 items-center justify-center overflow-auto rounded-2xl p-2 sm:p-4">
       <img
         id="cert-lb-img"
@@ -234,7 +364,7 @@ const initial = translations.id.certificates;
 </section>
 
 <style>
-  /* Kartu sertifikat bagian dalam: ringan 60fps tanpa double blur berat */
+  /* Kartu sertifikat bagian dalam */
   .cert-card {
     background: linear-gradient(
       145deg,
@@ -317,7 +447,112 @@ const initial = translations.id.certificates;
     color: #fecdd3;
   }
 
-  /* Lightbox modal (gelap elegan di kedua tema) */
+  /* Garis pemisah & tombol panah naik-turun */
+  .cert-divider {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(128, 0, 32, 0.28) 50%,
+      transparent 100%
+    );
+  }
+
+  :global(html.dark) .cert-divider {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(251, 113, 133, 0.3) 50%,
+      transparent 100%
+    );
+  }
+
+  @keyframes cert-arrow-bob {
+    0%, 100% {
+      transform: translateY(-1px);
+    }
+    50% {
+      transform: translateY(3px);
+    }
+  }
+
+  @keyframes cert-arrow-bob-up {
+    0%, 100% {
+      transform: translateY(1px);
+    }
+    50% {
+      transform: translateY(-2.5px);
+    }
+  }
+
+  .cert-arrow-bob {
+    will-change: transform;
+    animation: cert-arrow-bob 1.7s ease-in-out infinite;
+  }
+
+  .cert-arrow-svg {
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .cert-toggle-btn.is-open .cert-arrow-bob {
+    animation-name: cert-arrow-bob-up;
+  }
+
+  .cert-toggle-btn.is-open .cert-arrow-svg {
+    transform: rotate(180deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cert-arrow-bob,
+    .cert-toggle-btn.is-open .cert-arrow-bob {
+      animation: none;
+    }
+  }
+
+  /* Panel expandable smooth grid-rows */
+  .cert-more-wrap {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      grid-template-rows 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.36s ease,
+      visibility 0s linear 0.48s;
+  }
+
+  .cert-more-wrap.is-open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    transition:
+      grid-template-rows 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.36s ease,
+      visibility 0s;
+  }
+
+  .cert-more-inner {
+    overflow: hidden;
+  }
+
+  .cert-more-tray {
+    background: linear-gradient(
+      180deg,
+      rgba(128, 0, 32, 0.045) 0%,
+      rgba(255, 255, 255, 0.16) 100%
+    );
+    border: 1px dashed rgba(128, 0, 32, 0.28);
+  }
+
+  :global(html.dark) .cert-more-tray {
+    background: linear-gradient(
+      180deg,
+      rgba(128, 0, 32, 0.14) 0%,
+      rgba(12, 10, 14, 0.34) 100%
+    );
+    border: 1px dashed rgba(251, 113, 133, 0.28);
+  }
+
+  /* Lightbox modal */
   .cert-lightbox {
     background: radial-gradient(circle at 50% 25%, rgba(128, 0, 32, 0.24), rgba(6, 6, 10, 0.92) 65%);
     backdrop-filter: blur(18px);
@@ -385,6 +620,10 @@ const initial = translations.id.certificates;
   const getLang = (): Lang => (document.documentElement.lang === 'en' ? 'en' : 'id');
 
   const cardButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-cert-open]'));
+  const toggleBtn = document.getElementById('cert-toggle-btn') as HTMLButtonElement | null;
+  const toggleText = document.getElementById('cert-toggle-text');
+  const morePanel = document.getElementById('cert-more-panel') as HTMLDivElement | null;
+
   const lightbox = document.getElementById('cert-lightbox') as HTMLDivElement | null;
   const lbStage = document.getElementById('cert-lb-stage') as HTMLDivElement | null;
   const lbImg = document.getElementById('cert-lb-img') as HTMLImageElement | null;
@@ -400,10 +639,28 @@ const initial = translations.id.certificates;
   const lbNextText = document.getElementById('cert-lb-next-text');
   const lbHint = document.getElementById('cert-lb-hint');
 
+  let isExpanded = false;
   let currentIdx = 0;
   let isZoomed = false;
   let prevOverflow = '';
   let lastTrigger: HTMLButtonElement | null = null;
+
+  function syncToggleUI() {
+    const dict = translations[getLang()].certificates;
+    if (morePanel) {
+      morePanel.classList.toggle('is-open', isExpanded);
+      morePanel.setAttribute('aria-hidden', String(!isExpanded));
+      morePanel.toggleAttribute('inert', !isExpanded);
+    }
+    if (toggleBtn) {
+      toggleBtn.classList.toggle('is-open', isExpanded);
+      toggleBtn.setAttribute('aria-expanded', String(isExpanded));
+      toggleBtn.setAttribute('aria-label', isExpanded ? dict.showLess : dict.showMore);
+    }
+    if (toggleText) {
+      toggleText.textContent = isExpanded ? dict.showLess : dict.showMore;
+    }
+  }
 
   function renderLightbox() {
     if (!lightbox || !lbImg || !lbStage) return;
@@ -450,6 +707,8 @@ const initial = translations.id.certificates;
       if (subtitle) subtitle.textContent = item.subtitle;
     });
 
+    syncToggleUI();
+
     if (lightbox && !lightbox.hidden) {
       renderLightbox();
     }
@@ -481,6 +740,11 @@ const initial = translations.id.certificates;
     isZoomed = false;
     renderLightbox();
   }
+
+  toggleBtn?.addEventListener('click', () => {
+    isExpanded = !isExpanded;
+    syncToggleUI();
+  });
 
   cardButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
