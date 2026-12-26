@@ -6,6 +6,152 @@
   <!-- Frame tipis kiri/kanan jendela maximized -->
   <div id="wb-frame-border" class="wb-frame-border"></div>
 
+    <!-- Lapisan Desktop Windows 11 (tampil sebelum Brave dibuka) -->
+  <div id="win-desktop-layer" class="wbd-layer" aria-label="Windows 11 Desktop">
+    <img
+      src="/desktop/Wallpaper%20win%2011.jpg"
+      alt=""
+      draggable="false"
+      decoding="async"
+      loading="eager"
+      class="wbd-wallpaper"
+    />
+    <div class="wbd-vignette" aria-hidden="true"></div>
+        <!-- Notifikasi Windows 11 (otomatis ikut ID/EN) -->
+    <div id="wbd-toast" class="wbd-toast" role="status" aria-live="polite">
+      <span class="wbd-toast-dot" aria-hidden="true"></span>
+      <span id="wbd-toast-text">Tekan ikon Brave di beranda atau taskbar untuk lanjut ke web</span>
+    </div>
+
+    <div class="wbd-grid">
+      <!-- This PC (dekorasi) -->
+      <button type="button" class="wbd-icon" data-wbd-locked aria-label="This PC">
+        <span class="wbd-glyph">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <rect x="4" y="8" width="40" height="26" rx="2.5" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+            <rect x="6.5" y="10.5" width="35" height="21" rx="1" fill="url(#wbd-pc-grad)" />
+            <path d="M18 34h12l2 5H16l2-5z" fill="#94a3b8" />
+            <rect x="13" y="39" width="22" height="2.4" rx="1.2" fill="#cbd5e1" />
+            <defs>
+              <linearGradient id="wbd-pc-grad" x1="6" y1="10" x2="42" y2="32" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="52%" stop-color="#2563eb" />
+                <stop offset="100%" stop-color="#1e3a8a" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="wbd-label">This PC</span>
+      </button>
+
+      <!-- Recycle Bin (dekorasi) -->
+      <button type="button" class="wbd-icon" data-wbd-locked aria-label="Recycle Bin">
+        <span class="wbd-glyph">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M11 11h26l-2.4 29.2a3 3 0 0 1-3 2.8H16.4a3 3 0 0 1-3-2.8L11 11z" fill="rgba(226,232,240,0.78)" stroke="#94a3b8" stroke-width="1.6" />
+            <path d="M14 14l1.8 24.5h16.4L34 14H14z" fill="rgba(186,230,253,0.45)" />
+            <ellipse cx="24" cy="11" rx="13.5" ry="3.4" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4" />
+            <path d="M24 20l3 5.2h-6L24 20zm-4.8 9.2h9.6L27 32.5h-6l-1.8-3.3z" fill="none" stroke="#0284c7" stroke-width="1.8" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="wbd-label">Recycle Bin</span>
+      </button>
+
+      <!-- Brave Browser (SATU-SATUNYA ikon yang bisa dibuka) -->
+      <button type="button" id="wbd-app-brave" class="wbd-icon is-brave" aria-label="Brave Browser">
+        <span class="wbd-glyph wbd-brave-glyph">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M24 4L8.8 9.6l2.8 19.4c1 6.2 5.8 11 12.4 13.4 6.6-2.4 11.4-7.2 12.4-13.4L39.2 9.6 24 4z" fill="#fb542b" />
+            <path d="M24 8.4l10.8 4-2.2 15.2c-.8 4.6-4.2 8-8.6 10-4.4-2-7.8-5.4-8.6-10L13.2 12.4 24 8.4z" fill="#ff7a3d" />
+            <path d="M24 12.8l-6.4 3.6 1.6 6.4L24 20.4l4.8 2.4 1.6-6.4L24 12.8zm0 11L20.2 27 24 33.6 27.8 27 24 23.8z" fill="#fff7ed" />
+          </svg>
+        </span>
+        <span class="wbd-label">Brave</span>
+      </button>
+
+      <!-- VS Code (dekorasi) -->
+      <button type="button" class="wbd-icon" data-wbd-locked aria-label="Visual Studio Code">
+        <span class="wbd-glyph">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M33.5 5.2L15.4 22.1 7.9 16.4 5 18.2v11.6l2.9 1.8 7.5-5.7 18.1 16.9L42 38.7V9.3l-8.5-4.1z" fill="#0065a9" />
+            <path d="M33.5 5.2L15.4 22.1l6.4 4.8L42 9.3l-8.5-4.1z" fill="#007acc" />
+            <path d="M33.5 42.8L15.4 25.9l6.4-4.8L42 38.7l-8.5 4.1z" fill="#1f9cf0" />
+            <path d="M33.5 5.2v37.6L42 38.7V9.3l-8.5-4.1z" fill="#29b6f6" />
+          </svg>
+        </span>
+        <span class="wbd-label">VS Code</span>
+      </button>
+
+      <!-- Google Chrome (dekorasi) -->
+      <button type="button" class="wbd-icon" data-wbd-locked aria-label="Google Chrome">
+        <span class="wbd-glyph">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <circle cx="24" cy="24" r="20" fill="#fff" />
+            <path d="M24 4a20 20 0 0 1 17.3 10H24a10 10 0 0 0-8.6 5L6.8 14A20 20 0 0 1 24 4z" fill="#ea4335" />
+            <path d="M6.8 14l8.6 5A10 10 0 0 0 24 34l-8.6 10A20 20 0 0 1 6.8 14z" fill="#34a853" />
+            <path d="M41.3 14A20 20 0 0 1 15.4 44L24 34a10 10 0 0 0 8.6-15L41.3 14z" fill="#fbbc05" />
+            <circle cx="24" cy="24" r="10.2" fill="#ffffff" />
+            <circle cx="24" cy="24" r="8" fill="#1a73e8" />
+          </svg>
+        </span>
+        <span class="wbd-label">Chrome</span>
+      </button>
+
+      <!-- Adobe Photoshop (file asli dari public/desktop) -->
+      <button type="button" class="wbd-icon" data-wbd-locked aria-label="Adobe Photoshop">
+        <span class="wbd-glyph">
+          <img
+            src="/desktop/ikon%20Adobe_Photoshop_CC_icon.svg.webp"
+            alt="Photoshop"
+            draggable="false"
+            class="wbd-img-icon"
+          />
+        </span>
+        <span class="wbd-label">Photoshop</span>
+      </button>
+
+      <!-- DaVinci Resolve (file asli dari public/desktop) -->
+      <button type="button" class="wbd-icon" data-wbd-locked aria-label="DaVinci Resolve">
+        <span class="wbd-glyph">
+          <img
+            src="/desktop/ikon%20DaVinci_Resolve_Studio.png"
+            alt="DaVinci Resolve"
+            draggable="false"
+            class="wbd-img-icon is-contain"
+          />
+        </span>
+        <span class="wbd-label">DaVinci Resolve</span>
+      </button>
+
+      <!-- Genshin Impact (file asli dari public/desktop) -->
+      <button type="button" class="wbd-icon" data-wbd-locked aria-label="Genshin Impact">
+        <span class="wbd-glyph">
+          <img
+            src="/desktop/Ikon%20Genshin.jpg"
+            alt="Genshin Impact"
+            draggable="false"
+            class="wbd-img-icon"
+          />
+        </span>
+        <span class="wbd-label">Genshin Impact</span>
+      </button>
+
+      <!-- Honkai: Star Rail (file asli dari public/desktop) -->
+      <button type="button" class="wbd-icon" data-wbd-locked aria-label="Honkai: Star Rail">
+        <span class="wbd-glyph">
+          <img
+            src="/desktop/Ikon%20HSR.png"
+            alt="Honkai: Star Rail"
+            draggable="false"
+            class="wbd-img-icon"
+          />
+        </span>
+        <span class="wbd-label">Honkai: Star Rail</span>
+      </button>
+    </div>
+  </div>
+
+
   <!-- BAR ATAS: Brave Browser (Tab Strip + Address Bar) -->
   <div id="wb-top-bar" class="wb-top-bar">
     <!-- Row 1: Tab Strip (1 tab saja: https://mxch.my.id) -->
@@ -319,6 +465,281 @@
     transform: none;
     will-change: auto;
   }
+    /* Pastikan urutan layer tajam: Taskbar paling atas, Desktop di bawah Top Bar & Frame */
+  #wb-taskbar { z-index: 20; }
+  #wb-top-bar { z-index: 15; }
+  #wb-frame-border { z-index: 12; }
+  #win-brave-click-shield { z-index: 10; }
+
+  #wb-top-bar.is-brave-active .wb-win-btn {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  /* Sembunyikan indikator aktif Brave di taskbar saat masih di Desktop */
+  :global(#wb-tb-brave.is-desktop-idle) {
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  :global(#wb-tb-brave.is-desktop-idle::after),
+  :global(#wb-tb-brave.is-desktop-idle::before),
+  :global(#wb-tb-brave.is-desktop-idle .wb-tb-indicator),
+  :global(#wb-tb-brave.is-desktop-idle .wb-active-dot),
+  :global(#wb-tb-brave.is-desktop-idle .wb-tb-dot) {
+    opacity: 0 !important;
+    transform: scaleX(0.25);
+  }
+
+  /* Layer Desktop Windows 11 */
+  .wbd-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    overflow: hidden;
+    background: #020617;
+    opacity: 1;
+    visibility: visible;
+    transform: translate3d(0, 0, 0) scale(1);
+    transform-origin: center center;
+    transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: auto;
+    user-select: none;
+    -webkit-user-select: none;
+    will-change: opacity, transform;
+  }
+
+  .wbd-layer.is-zoom-out {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(1.045);
+    pointer-events: none;
+  }
+
+  .wbd-wallpaper {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    pointer-events: none;
+  }
+
+  .wbd-vignette {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgba(2, 6, 23, 0.28) 0%, rgba(2, 6, 23, 0.04) 38%, transparent 70%),
+      linear-gradient(180deg, rgba(2, 6, 23, 0.14) 0%, transparent 25%, rgba(2, 6, 23, 0.22) 100%);
+    pointer-events: none;
+  }
+
+  .wbd-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(auto-fill, 88px);
+    grid-auto-columns: 82px;
+    gap: 6px 6px;
+    width: fit-content;
+    max-width: 100%;
+    height: calc(100% - 56px);
+    padding: 14px 12px 12px;
+    align-content: start;
+    justify-content: start;
+  }
+
+  .wbd-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 5px;
+    width: 82px;
+    padding: 7px 4px 6px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #f8fafc;
+    cursor: default;
+    outline: none;
+    transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
+  }
+
+  .wbd-icon:hover {
+    background: rgba(255, 255, 255, 0.13);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  .wbd-icon.is-selected {
+    background: rgba(96, 165, 250, 0.24);
+    border-color: rgba(147, 197, 253, 0.56);
+  }
+
+  .wbd-icon.is-brave {
+    cursor: pointer;
+  }
+
+  .wbd-icon.is-brave:hover {
+    background: rgba(251, 84, 43, 0.22);
+    border-color: rgba(255, 160, 122, 0.52);
+    transform: translateY(-1px);
+  }
+
+  .wbd-icon.is-brave:active {
+    transform: scale(0.95);
+  }
+
+  .wbd-glyph {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+
+  .wbd-glyph svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.48));
+  }
+
+  .wbd-brave-glyph svg {
+    animation: wbdBravePulse 2.6s ease-in-out infinite;
+  }
+
+  .wbd-img-icon {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 10px;
+    display: block;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.48);
+  }
+
+  .wbd-img-icon.is-contain {
+    object-fit: contain;
+    box-shadow: none;
+    filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.5));
+  }
+
+  .wbd-label {
+    font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+    font-size: 11px;
+    line-height: 1.2;
+    font-weight: 400;
+    text-align: center;
+    color: #f8fafc;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92), 0 0 8px rgba(0, 0, 0, 0.55);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: break-word;
+  }
+
+  .wbd-icon.is-shake {
+    animation: wbdShake 0.3s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  }
+
+  @keyframes wbdBravePulse {
+    0%, 100% {
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 6px rgba(251, 84, 43, 0.35));
+    }
+    50% {
+      filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 14px rgba(255, 122, 61, 0.85));
+    }
+  }
+
+  @keyframes wbdShake {
+    0%, 100% { transform: translateX(0); }
+    22% { transform: translateX(-3px); }
+    48% { transform: translateX(3px); }
+    74% { transform: translateX(-2px); }
+  }
+
+  @media (max-width: 639px) {
+    .wbd-grid {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: none;
+      width: 100%;
+      height: auto;
+      gap: 10px 6px;
+      padding: 20px 10px 12px;
+    }
+
+    .wbd-icon {
+      width: 100%;
+    }
+
+    .wbd-glyph {
+      width: 42px;
+      height: 42px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wbd-layer,
+    .wbd-icon,
+    .wbd-brave-glyph svg {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+  /* Animasi buka/tutup jendela Brave berpusat ke ikon taskbar */
+  #wb-top-bar.is-dock-anim {
+    transition: transform 0.44s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease;
+    will-change: transform, opacity;
+  }
+
+  #wb-frame-border.is-dock-anim {
+    transition: opacity 0.32s ease;
+    will-change: opacity;
+  }
+
+  .wbd-toast {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 30;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    max-width: min(92vw, 390px);
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(15, 23, 42, 0.82);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: #f8fafc;
+    font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+    font-size: 12px;
+    line-height: 1.35;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(0.97);
+    pointer-events: none;
+    transition: opacity 0.32s ease, transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .wbd-toast.is-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  .wbd-toast-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background: #fb542b;
+    box-shadow: 0 0 10px rgba(251, 84, 43, 0.9);
+    flex-shrink: 0;
+  }
+
 </style>
 
 <style>
@@ -827,12 +1248,18 @@
   (() => {
     const init = () => {
       const chrome = document.getElementById('win-brave-chrome');
+      const desktopLayer = document.getElementById('win-desktop-layer');
+      const braveDesktopBtn = document.getElementById('wbd-app-brave');
+      const toastEl = document.getElementById('wbd-toast');
+      const toastTextEl = document.getElementById('wbd-toast-text');
       const topBar = document.getElementById('wb-top-bar');
       const taskbar = document.getElementById('wb-taskbar');
       const frameBorder = document.getElementById('wb-frame-border');
       const shield = document.getElementById('win-brave-click-shield');
       const siteTarget = document.getElementById('site-chrome-target');
       const maxBtn = document.getElementById('wb-btn-max');
+      const minBtn = topBar?.querySelector('.wb-win-controls .wb-win-btn:not(#wb-btn-max):not(.is-close)');
+      const closeBtn = topBar?.querySelector('.wb-win-controls .wb-win-btn.is-close');
       const tbBraveBtn = document.getElementById('wb-tb-brave');
       const timeEl = document.getElementById('wb-tb-time');
       const dateEl = document.getElementById('wb-tb-date');
@@ -842,8 +1269,6 @@
       const tabTitle = document.getElementById('wb-tab-title');
       if (!chrome || !topBar || !taskbar || !shield || !siteTarget) return;
 
-      const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
-      const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
       const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       const getHeights = () => {
@@ -866,6 +1291,11 @@
         const isEn = document.documentElement.lang === 'en';
         if (weatherDesc) weatherDesc.textContent = isEn ? 'Light rain' : 'Hujan ringan';
         if (tabTitle) tabTitle.textContent = 'Michael Labs';
+        if (toastTextEl) {
+          toastTextEl.textContent = isEn
+            ? 'Click the Brave icon on the desktop or taskbar to continue to the web'
+            : 'Tekan ikon Brave di beranda atau taskbar untuk lanjut ke web';
+        }
       };
 
       updateTrayClock();
@@ -889,15 +1319,43 @@
       const langObs = new MutationObserver(syncLocale);
       langObs.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
-      let active = false;
-      let entered = false;
-      let currentP = 0;
-      let enterTimer = 0;
-      let activatedAt = 0;
-      let enteredAt = 0;
+      // phase: 'desktop' | 'brave' | 'fullscreen'
+      let phase = 'desktop';
+      let introEngaged = false;
+      let phaseChangedAt = 0;
       let lastReopenAt = 0;
+      let enterTimer = 0;
+      let desktopHideTimer = 0;
+      let toastTimer = 0;
       let touchStartY = 0;
       let touchMoved = false;
+
+      const clearTimers = () => {
+        window.clearTimeout(enterTimer);
+        window.clearTimeout(desktopHideTimer);
+      };
+
+      const showToast = (duration = 4200) => {
+        if (!toastEl) return;
+        syncLocale();
+        window.clearTimeout(toastTimer);
+        toastEl.classList.add('is-visible');
+        toastTimer = window.setTimeout(() => {
+          toastEl.classList.remove('is-visible');
+        }, duration);
+      };
+
+      const hideToast = () => {
+        window.clearTimeout(toastTimer);
+        toastEl?.classList.remove('is-visible');
+      };
+
+      const getDockOrigin = () => {
+        const rect = tbBraveBtn?.getBoundingClientRect();
+        if (!rect || rect.width === 0) return '50% 100%';
+        const x = Math.round(rect.left + rect.width / 2);
+        return `${x}px 100%`;
+      };
 
       const setIntroDone = (done) => {
         const intro = document.getElementById('so-opening');
@@ -911,11 +1369,16 @@
         document.body.style.removeProperty('overflow-y');
       };
 
+      const syncTaskbarBrave = (isOpen) => {
+        if (!tbBraveBtn) return;
+        tbBraveBtn.classList.toggle('is-active', isOpen);
+        tbBraveBtn.classList.toggle('is-desktop-idle', !isOpen);
+      };
+
       const showChrome = () => {
         chrome.style.display = '';
         chrome.style.visibility = 'visible';
         chrome.style.pointerEvents = '';
-        shield.style.display = '';
       };
 
       const hideChrome = () => {
@@ -931,102 +1394,255 @@
         siteTarget.style.transition = '';
       };
 
-      const render = (p, animate) => {
-        const { topH, tbH } = getHeights();
-        const e = easeInOutCubic(clamp01(p));
+      const positionSiteForBrave = () => {
+        const { topH } = getHeights();
+        siteTarget.classList.remove('is-wb-clear');
+        siteTarget.style.transition = 'none';
+        siteTarget.style.transform = `translate3d(0, ${topH}px, 0)`;
+      };
+
+      const clearDesktopSelection = () => {
+        desktopLayer?.querySelectorAll('.wbd-icon.is-selected').forEach((el) => el.classList.remove('is-selected'));
+      };
+
+      const showDesktop = (animate, updateLock = true) => {
+        clearTimers();
         const useAnim = Boolean(animate) && !prefersReduced();
+        const origin = getDockOrigin();
 
-        const barTrans = useAnim ? 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease' : 'none';
-        topBar.style.transition = barTrans;
-        taskbar.style.transition = barTrans;
-        if (frameBorder) frameBorder.style.transition = useAnim ? 'opacity 0.28s ease' : 'none';
+        phase = 'desktop';
+        phaseChangedAt = Date.now();
+        clearDesktopSelection();
+        showChrome();
+        syncTaskbarBrave(false);
 
-        topBar.style.transform = `translate3d(0, ${(-topH * e).toFixed(1)}px, 0)`;
-        topBar.style.opacity = (1 - e).toFixed(3);
-        taskbar.style.transform = `translate3d(0, ${(tbH * e).toFixed(1)}px, 0)`;
-        taskbar.style.opacity = (1 - e).toFixed(3);
-        if (frameBorder) frameBorder.style.opacity = (1 - e).toFixed(3);
-
-        if (e >= 0.999 && !useAnim) {
-          clearSiteTransform();
-        } else {
-          siteTarget.classList.remove('is-wb-clear');
-          siteTarget.style.transition = useAnim ? 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
-          siteTarget.style.transform = `translate3d(0, ${Math.round(topH * (1 - e))}px, 0)`;
+        if (updateLock) {
+          document.documentElement.style.overflow = 'hidden';
+          setIntroDone(false);
+          showToast(4500);
         }
 
-        shield.classList.toggle('is-active', active && !entered && e < 0.85);
+        positionSiteForBrave();
+
+        shield.classList.remove('is-active');
+        shield.style.display = 'none';
+
+        taskbar.style.transition = 'none';
+        taskbar.style.transform = 'translate3d(0, 0px, 0)';
+        taskbar.style.opacity = '1';
+        taskbar.style.pointerEvents = 'auto';
+
+        topBar.classList.remove('is-brave-active');
+        topBar.style.pointerEvents = 'none';
+        topBar.style.transformOrigin = origin;
+        topBar.style.transition = useAnim ? 'transform 0.36s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.24s ease' : 'none';
+        topBar.style.transform = 'translate3d(0, 18px, 0) scale(0.18, 0.22)';
+        topBar.style.opacity = '0';
+
+        if (frameBorder) {
+          frameBorder.style.transformOrigin = origin;
+          frameBorder.style.transition = useAnim ? 'opacity 0.24s ease' : 'none';
+          frameBorder.style.opacity = '0';
+        }
+
+        if (desktopLayer) {
+          desktopLayer.style.visibility = 'visible';
+          desktopLayer.style.pointerEvents = 'auto';
+          if (useAnim) {
+            desktopLayer.style.transition = 'opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)';
+            desktopLayer.classList.add('is-zoom-out');
+            void desktopLayer.offsetWidth;
+            desktopLayer.classList.remove('is-zoom-out');
+          } else {
+            desktopLayer.style.transition = 'none';
+            desktopLayer.classList.remove('is-zoom-out');
+          }
+        }
+      };
+
+      const openBrave = (animate) => {
+        if (phase === 'brave') return;
+        clearTimers();
+        hideToast();
+        const useAnim = Boolean(animate) && !prefersReduced();
+        const origin = getDockOrigin();
+
+        phase = 'brave';
+        phaseChangedAt = Date.now();
+        clearDesktopSelection();
+        showChrome();
+        document.documentElement.style.overflow = 'hidden';
+        setIntroDone(false);
+        syncTaskbarBrave(true);
+        positionSiteForBrave();
+
+        shield.style.display = '';
+        shield.classList.add('is-active');
+
+        taskbar.style.transition = 'none';
+        taskbar.style.transform = 'translate3d(0, 0px, 0)';
+        taskbar.style.opacity = '1';
+        taskbar.style.pointerEvents = 'auto';
+
+        topBar.classList.add('is-brave-active');
+        topBar.style.pointerEvents = 'auto';
+        topBar.style.transformOrigin = origin;
+
+        if (useAnim) {
+          topBar.style.transition = 'none';
+          topBar.style.transform = 'translate3d(0, 18px, 0) scale(0.18, 0.22)';
+          topBar.style.opacity = '0';
+          void topBar.offsetHeight;
+          topBar.style.transition = 'transform 0.44s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease';
+        } else {
+          topBar.style.transition = 'none';
+        }
+        topBar.style.transform = 'translate3d(0, 0px, 0) scale(1, 1)';
+        topBar.style.opacity = '1';
+
+        if (frameBorder) {
+          frameBorder.style.transformOrigin = origin;
+          frameBorder.style.transition = useAnim ? 'opacity 0.34s ease' : 'none';
+          frameBorder.style.opacity = '1';
+        }
+
+        if (desktopLayer) {
+          desktopLayer.style.pointerEvents = 'none';
+          if (useAnim) {
+            desktopLayer.style.transition = 'opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)';
+            desktopLayer.classList.add('is-zoom-out');
+            desktopHideTimer = window.setTimeout(() => {
+              if (phase !== 'desktop' && desktopLayer) desktopLayer.style.visibility = 'hidden';
+            }, 420);
+          } else {
+            desktopLayer.style.transition = 'none';
+            desktopLayer.classList.add('is-zoom-out');
+            desktopLayer.style.visibility = 'hidden';
+          }
+        }
       };
 
       const enterFullscreen = () => {
-        if (entered && !active) {
+        if (phase === 'fullscreen') {
           unlockScroll();
           clearSiteTransform();
           hideChrome();
           return;
         }
-        window.clearTimeout(enterTimer);
-        active = false;
-        entered = true;
-        enteredAt = Date.now();
-        currentP = 1;
+        clearTimers();
+        hideToast();
+        const { topH, tbH } = getHeights();
+
+        phase = 'fullscreen';
+        phaseChangedAt = Date.now();
+        introEngaged = false;
 
         shield.classList.remove('is-active');
         shield.style.display = 'none';
+        topBar.classList.remove('is-brave-active');
+        topBar.style.pointerEvents = 'none';
+        taskbar.style.pointerEvents = 'none';
+
+        if (desktopLayer) {
+          desktopLayer.classList.add('is-zoom-out');
+          desktopLayer.style.visibility = 'hidden';
+          desktopLayer.style.pointerEvents = 'none';
+        }
+
         unlockScroll();
         setIntroDone(true);
 
         if (prefersReduced()) {
-          render(1, false);
           clearSiteTransform();
           hideChrome();
           return;
         }
 
-        render(1, true);
+        const barTrans = 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease';
+        topBar.style.transformOrigin = '50% 0%';
+        topBar.style.transition = barTrans;
+        topBar.style.transform = `translate3d(0, ${-topH}px, 0)`;
+        topBar.style.opacity = '0';
+
+        taskbar.style.transition = barTrans;
+        taskbar.style.transform = `translate3d(0, ${tbH}px, 0)`;
+        taskbar.style.opacity = '0';
+
+        if (frameBorder) {
+          frameBorder.style.transition = 'opacity 0.28s ease';
+          frameBorder.style.opacity = '0';
+        }
+
+        siteTarget.classList.remove('is-wb-clear');
+        siteTarget.style.transition = 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)';
+        siteTarget.style.transform = 'translate3d(0, 0px, 0)';
+
         enterTimer = window.setTimeout(() => {
-          if (!entered) return;
+          if (phase !== 'fullscreen') return;
           clearSiteTransform();
           hideChrome();
         }, 380);
       };
 
-      const handoffToLockscreen = (dy) => {
-        window.clearTimeout(enterTimer);
-        active = false;
-        entered = false;
-        shield.classList.remove('is-active');
-        if (window.__mxchLock && typeof window.__mxchLock.reopenByDelta === 'function') {
-          window.__mxchLock.reopenByDelta(dy);
-        }
-      };
-
-      const reopenPreview = () => {
+      const reopenBraveFromFullscreen = () => {
         if (Date.now() - lastReopenAt < 500) return;
         lastReopenAt = Date.now();
-        window.clearTimeout(enterTimer);
+        clearTimers();
+        const { topH, tbH } = getHeights();
 
-        entered = false;
-        active = true;
-        activatedAt = Date.now();
-        currentP = 0;
+        phase = 'brave';
+        introEngaged = true;
+        phaseChangedAt = Date.now();
 
         showChrome();
+        syncTaskbarBrave(true);
         document.documentElement.style.overflow = 'hidden';
         setIntroDone(false);
         updateTrayClock();
 
-        if (prefersReduced()) {
-          render(0, false);
-          return;
+        if (desktopLayer) {
+          desktopLayer.style.transition = 'none';
+          desktopLayer.classList.add('is-zoom-out');
+          desktopLayer.style.visibility = 'hidden';
+          desktopLayer.style.pointerEvents = 'none';
         }
 
-        render(1, false);
+        shield.style.display = '';
+        shield.classList.add('is-active');
+
+        topBar.style.transformOrigin = getDockOrigin();
+        const barTrans = 'transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease';
+        topBar.classList.add('is-brave-active');
+        topBar.style.pointerEvents = 'auto';
+        topBar.style.transition = barTrans;
+        topBar.style.transform = 'translate3d(0, 0px, 0) scale(1, 1)';
+        topBar.style.opacity = '1';
+
+        taskbar.style.pointerEvents = 'auto';
+        taskbar.style.transition = barTrans;
+        taskbar.style.transform = `translate3d(0, ${tbH}px, 0)`;
+        void taskbar.offsetHeight;
+        taskbar.style.transform = 'translate3d(0, 0px, 0)';
+        taskbar.style.opacity = '1';
+
+        if (frameBorder) {
+          frameBorder.style.transition = 'opacity 0.28s ease';
+          frameBorder.style.opacity = '1';
+        }
+
         siteTarget.classList.remove('is-wb-clear');
-        siteTarget.style.transition = 'none';
-        siteTarget.style.transform = 'translate3d(0, 0px, 0)';
-        void topBar.offsetHeight;
-        render(0, true);
+        siteTarget.style.transition = 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)';
+        siteTarget.style.transform = `translate3d(0, ${topH}px, 0)`;
+      };
+
+      const handoffToLockscreen = (dy) => {
+        clearTimers();
+        hideToast();
+        introEngaged = false;
+        shield.classList.remove('is-active');
+        if (window.__mxchLock && typeof window.__mxchLock.reopenByDelta === 'function') {
+          window.__mxchLock.reopenByDelta(dy);
+        }
       };
 
       const normalizeWheelY = (e) => {
@@ -1040,113 +1656,167 @@
         if (e.ctrlKey || e.metaKey) return;
         const dy = normalizeWheelY(e);
 
-        if (active && !entered) {
+        if (introEngaged && phase === 'desktop') {
           e.preventDefault();
           e.stopImmediatePropagation();
-          if (Date.now() - activatedAt < 650) return;
-          if (dy > 4) {
-            enterFullscreen();
-          } else if (dy < -4) {
-            handoffToLockscreen(dy);
-          }
+          if (Date.now() - phaseChangedAt < 650) return;
+          if (dy > 4) openBrave(true);
+          else if (dy < -4) handoffToLockscreen(dy);
           return;
         }
 
-        if (entered && Date.now() - enteredAt > 700 && window.scrollY <= 0 && dy < -20) {
+        if (introEngaged && phase === 'brave') {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          if (Date.now() - phaseChangedAt < 550) return;
+          if (dy > 4) enterFullscreen();
+          else if (dy < -4) showDesktop(true);
+          return;
+        }
+
+        if (phase === 'fullscreen' && Date.now() - phaseChangedAt > 700 && window.scrollY <= 0 && dy < -20) {
           e.preventDefault();
           e.stopPropagation();
-          reopenPreview();
+          reopenBraveFromFullscreen();
         }
       };
 
       const onTouchStart = (e) => {
-        if (!active || entered) return;
+        if (!introEngaged || phase === 'fullscreen') return;
         touchStartY = e.touches[0]?.clientY ?? 0;
         touchMoved = false;
       };
 
       const onTouchMove = (e) => {
-        if (!active || entered) return;
+        if (!introEngaged || phase === 'fullscreen') return;
         const y = e.touches[0]?.clientY ?? touchStartY;
         if (Math.abs(touchStartY - y) > 10) touchMoved = true;
       };
 
-      const onTouchEnd = (e) => {
-        if (!active || entered) return;
-        if (Date.now() - activatedAt < 250) return;
+      const onDesktopTouchEnd = (e) => {
+        if (!introEngaged || phase !== 'desktop' || !touchMoved) return;
+        if (Date.now() - phaseChangedAt < 250) return;
+        const endY = e.changedTouches[0]?.clientY ?? touchStartY;
+        const dy = touchStartY - endY;
+        if (dy > 24) openBrave(true);
+        else if (dy < -24) handoffToLockscreen(dy * 2);
+      };
+
+      const onShieldTouchEnd = (e) => {
+        if (!introEngaged || phase !== 'brave') return;
+        if (Date.now() - phaseChangedAt < 250) return;
         if (!touchMoved) {
           enterFullscreen();
           return;
         }
         const endY = e.changedTouches[0]?.clientY ?? touchStartY;
         const dy = touchStartY - endY;
-        if (dy > 20) {
-          enterFullscreen();
-        } else if (dy < -20) {
-          handoffToLockscreen(dy * 2);
-        }
+        if (dy > 24) enterFullscreen();
+        else if (dy < -24) showDesktop(true);
       };
 
       const onKeyDown = (e) => {
-        if (!active || entered) return;
-        if (['ArrowDown', 'PageDown', ' ', 'Enter', 'Escape'].includes(e.key)) {
+        if (!introEngaged || phase === 'fullscreen') return;
+        if (['ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) {
           e.preventDefault();
           e.stopImmediatePropagation();
-          enterFullscreen();
+          if (phase === 'desktop') openBrave(true);
+          else enterFullscreen();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          if (phase === 'brave') showDesktop(true);
         } else if (['ArrowUp', 'PageUp'].includes(e.key)) {
           e.preventDefault();
           e.stopImmediatePropagation();
-          handoffToLockscreen(-80);
+          if (phase === 'desktop') handoffToLockscreen(-80);
+          else showDesktop(true);
         }
       };
 
+      braveDesktopBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (phase === 'desktop') openBrave(true);
+      });
+
+      desktopLayer?.querySelectorAll('[data-wbd-locked]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          clearDesktopSelection();
+          btn.classList.add('is-selected');
+          btn.classList.remove('is-shake');
+          void btn.offsetWidth;
+          btn.classList.add('is-shake');
+          showToast(3200);
+        });
+      });
+
+      desktopLayer?.addEventListener('click', () => clearDesktopSelection());
+
+      shield.addEventListener('click', () => {
+        if (phase === 'brave') enterFullscreen();
+      });
+      maxBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (phase === 'brave') enterFullscreen();
+      });
+      minBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (phase === 'brave') showDesktop(true);
+      });
+      closeBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (phase === 'brave') showDesktop(true);
+      });
+      tbBraveBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (phase === 'desktop') openBrave(true);
+        else if (phase === 'brave') enterFullscreen();
+      });
+
+      desktopLayer?.addEventListener('touchstart', onTouchStart, { passive: true });
+      desktopLayer?.addEventListener('touchmove', onTouchMove, { passive: true });
+      desktopLayer?.addEventListener('touchend', onDesktopTouchEnd, { passive: true });
+
+      shield.addEventListener('touchstart', onTouchStart, { passive: true });
+      shield.addEventListener('touchmove', onTouchMove, { passive: true });
+      shield.addEventListener('touchend', onShieldTouchEnd, { passive: true });
+
+      window.addEventListener('wheel', onWheel, { passive: false, capture: true });
+      window.addEventListener('keydown', onKeyDown, true);
+      window.addEventListener('resize', () => {
+        if (phase !== 'fullscreen') positionSiteForBrave();
+      });
+
       window.__mxchBrave = {
         activate() {
-          window.clearTimeout(enterTimer);
-          active = true;
-          entered = false;
-          activatedAt = Date.now();
-          currentP = 0;
-          showChrome();
-          document.documentElement.style.overflow = 'hidden';
+          introEngaged = true;
           window.scrollTo({ top: 0, behavior: 'auto' });
           updateTrayClock();
-          render(0, false);
+          showDesktop(false, true);
         },
         deactivate() {
-          window.clearTimeout(enterTimer);
-          active = false;
-          entered = false;
+          clearTimers();
+          hideToast();
+          introEngaged = false;
           shield.classList.remove('is-active');
           unlockScroll();
         },
         enterNow: enterFullscreen,
       };
 
-      shield.addEventListener('click', enterFullscreen);
-      maxBtn?.addEventListener('click', enterFullscreen);
-      tbBraveBtn?.addEventListener('click', enterFullscreen);
-
-      shield.addEventListener('touchstart', onTouchStart, { passive: true });
-      shield.addEventListener('touchmove', onTouchMove, { passive: true });
-      shield.addEventListener('touchend', onTouchEnd, { passive: true });
-
-      window.addEventListener('wheel', onWheel, { passive: false, capture: true });
-      window.addEventListener('keydown', onKeyDown, true);
-      window.addEventListener('resize', () => {
-        if (!entered) render(currentP, false);
-      });
       window.addEventListener(
         'pagehide',
         () => {
           langObs.disconnect();
           window.clearInterval(clockTimer);
-          window.clearTimeout(enterTimer);
+          clearTimers();
+          window.clearTimeout(toastTimer);
         },
         { once: true }
       );
 
-      render(0, false);
+      showDesktop(false, false);
     };
 
     if (document.readyState === 'loading') {
