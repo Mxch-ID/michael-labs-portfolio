@@ -17,7 +17,7 @@ export const translations = {
     },
     sections: {
       projectsTitle: "Studi Kasus Proyek",
-      timelineTitle: "Perjalanan Karier (2021–2026)",
+      timelineTitle: "Perjalanan Karier ( 2021–2026 )",
       contactTitle: "Kontak & Tautan",
     },
     projects: {
@@ -206,7 +206,7 @@ export const translations = {
       tags: ["Editing", "Fotografi", "Videografi", "2021+"],
       milestones: [
         {
-          period: "2021",
+          period: "2020",
           label: "Masa Karantina / Covid-19",
           detail: "Titik awal belajar dunia editing, fotografi, dan videografi.",
         },
@@ -241,7 +241,7 @@ export const translations = {
     },
     sections: {
       projectsTitle: "Project Case Studies",
-      timelineTitle: "Career Journey (2021–2026)",
+      timelineTitle: "Career Journey ( 2021–2026 )",
       contactTitle: "Contact & Links",
     },
     projects: {
@@ -427,12 +427,12 @@ export const translations = {
       badge: "Since 2021+",
       title: "AEST STUDIO",
       description:
-        "This is where I first started learning editing and everything about photography and videography. It also became where my closest friendships and shared journey began, growing through the Covid-19 quarantine in 2021+ up to today.",
+        "This is where I first started learning editing and everything about photography and videography. It also became where my closest friendships and shared journey began, growing through the Covid-19 quarantine in 2020+ up to today.",
       dragHint: "Drag the logo to spin 360° freely",
-      tags: ["Editing", "Photography", "Videography", "2021+"],
+      tags: ["Editing", "Photography", "Videography", "2020+"],
       milestones: [
         {
-          period: "2021",
+          period: "2020",
           label: "Quarantine / Covid-19 Era",
           detail: "The starting point for learning editing, photography, and videography.",
         },
