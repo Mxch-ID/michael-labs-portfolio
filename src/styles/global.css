@@ -1,0 +1,401 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Outfit", "Plus Jakarta Sans", ui-sans-serif, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root,
+html[data-theme="night"] {
+  color-scheme: dark;
+  --sea-bg-fallback: #040d18;
+  --sea-ink: #f4f7fb;
+  --sea-ink-muted: rgba(235, 242, 250, 0.84);
+  --sea-ink-soft: rgba(210, 224, 240, 0.62);
+  --sea-line: rgba(240, 246, 255, 0.24);
+  --sea-surface: rgba(6, 14, 26, 0.44);
+  --sea-surface-solid: rgba(6, 14, 26, 0.9);
+  --sea-accent: #bae6fd;
+  --sea-text-shadow: 0 2px 20px rgba(2, 8, 18, 0.62), 0 1px 3px rgba(2, 8, 18, 0.42);
+}
+
+html[data-theme="morning"] {
+  color-scheme: light;
+  --sea-bg-fallback: #2d5575;
+  --sea-ink: #0f172a;
+  --sea-ink-muted: rgba(15, 23, 42, 0.84);
+  --sea-ink-soft: rgba(15, 23, 42, 0.64);
+  --sea-line: rgba(15, 23, 42, 0.26);
+  --sea-surface: rgba(248, 250, 252, 0.62);
+  --sea-surface-solid: rgba(248, 250, 252, 0.94);
+  --sea-accent: #0f172a;
+  --sea-text-shadow: 0 1px 16px rgba(255, 255, 255, 0.68);
+}
+
+@layer base {
+  html {
+    background-color: var(--sea-bg-fallback);
+    color: var(--sea-ink);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--sea-bg-fallback);
+    color: var(--sea-ink);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 1.5px solid var(--sea-ink);
+    outline-offset: 3px;
+  }
+}
+
+/* Aturan resmi agar Lenis tidak bentrok dengan scroll-behavior bawaan */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Utilitas teks mengambang editorial — adaptif per lingkungan */
+.sea-text-shadow {
+  text-shadow: var(--sea-text-shadow);
+}
+
+.stage-open-block {
+  --stage-ink: #f8fafc;
+  --stage-muted: rgba(241, 245, 249, 0.88);
+  --stage-line: rgba(241, 245, 249, 0.34);
+  --stage-pill: rgba(8, 18, 34, 0.38);
+  --stage-shadow: 0 2px 26px rgba(2, 6, 16, 0.68), 0 1px 4px rgba(2, 6, 16, 0.5);
+  position: relative;
+  color: var(--stage-ink);
+  text-shadow: var(--stage-shadow);
+  border: 0;
+  background: transparent;
+}
+
+.stage-open-block[data-env="underwater"] {
+  --stage-ink: #f2fbff;
+  --stage-muted: rgba(226, 245, 255, 0.9);
+  --stage-line: rgba(186, 230, 253, 0.4);
+  --stage-pill: rgba(4, 24, 42, 0.42);
+  --stage-shadow: 0 2px 28px rgba(1, 12, 24, 0.72), 0 1px 4px rgba(1, 10, 20, 0.55);
+}
+
+.stage-open-block[data-env="indoor"] {
+  --stage-ink: #f7f4ef;
+  --stage-muted: rgba(242, 236, 226, 0.84);
+  --stage-line: rgba(247, 240, 228, 0.32);
+  --stage-pill: rgba(16, 13, 12, 0.46);
+  --stage-shadow: 0 2px 22px rgba(4, 3, 6, 0.62), 0 1px 3px rgba(4, 3, 6, 0.42);
+}
+
+.stage-open-block[data-ink="dark"] {
+  --stage-ink: #0f172a;
+  --stage-muted: rgba(15, 23, 42, 0.82);
+  --stage-line: rgba(15, 23, 42, 0.3);
+  --stage-pill: rgba(255, 255, 255, 0.56);
+  --stage-shadow: 0 1px 18px rgba(255, 255, 255, 0.76), 0 0 2px rgba(255, 255, 255, 0.4);
+}
+
+.stage-open-block .stage-muted {
+  color: var(--stage-muted);
+}
+
+/* Halo kontras radial ultra-halus tanpa tepi kotak untuk zona terang */
+.stage-scrim {
+  position: relative;
+  isolation: isolate;
+}
+
+.stage-scrim::before {
+  content: "";
+  position: absolute;
+  inset: -2.25rem -2.75rem;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(4, 14, 28, 0.34) 0%,
+    rgba(4, 14, 28, 0.14) 52%,
+    transparent 78%
+  );
+}
+
+.stage-open-block[data-env="indoor"].stage-scrim::before {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(10, 8, 12, 0.36) 0%,
+    rgba(10, 8, 12, 0.12) 56%,
+    transparent 80%
+  );
+}
+
+.stage-open-block[data-ink="dark"].stage-scrim::before {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.3) 0%,
+    rgba(255, 255, 255, 0.1) 52%,
+    transparent 78%
+  );
+}
+
+/* Garis border tidak tampil permanen; hanya terlihat tipis saat diinteraksi */
+.stage-open-block .stage-hairline {
+  border-color: transparent;
+  transition: border-color 220ms ease;
+}
+
+.stage-open-block .stage-hairline:hover,
+.stage-open-block .stage-hairline:focus-visible,
+.stage-open-block .stage-hairline:active {
+  border-color: var(--stage-line);
+}
+
+/* Tombol/aksi mengambang bersih — border muncul saat disentuh/ditekan/fokus */
+.stage-open-block .stage-chip,
+.stage-open-block .stage-action {
+  border: 1px solid transparent;
+  background-color: transparent;
+  transition:
+    border-color 220ms ease,
+    background-color 220ms ease,
+    opacity 220ms ease,
+    transform 220ms ease;
+}
+
+.stage-open-block .stage-chip:hover,
+.stage-open-block .stage-chip:focus-visible,
+.stage-open-block .stage-chip:active,
+.stage-open-block .stage-chip[aria-expanded="true"],
+.stage-open-block .stage-action:hover,
+.stage-open-block .stage-action:focus-visible,
+.stage-open-block .stage-action:active,
+.stage-open-block .stage-action[aria-expanded="true"] {
+  border-color: var(--stage-line);
+  background-color: var(--stage-pill);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* Tombol Frosted-Glass Sinematik untuk INTRO & CTA utama */
+.stage-btn-primary,
+.stage-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  cursor: pointer;
+  border-radius: 9999px;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  text-shadow: 0 1px 10px rgba(1, 8, 18, 0.45);
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 240ms ease,
+    border-color 240ms ease,
+    box-shadow 240ms ease,
+    opacity 220ms ease;
+}
+
+.stage-btn-primary {
+  color: #f8fafc;
+  border: 1px solid rgba(224, 242, 254, 0.46);
+  background: linear-gradient(
+    135deg,
+    rgba(224, 242, 254, 0.24) 0%,
+    rgba(12, 42, 68, 0.48) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 10px 28px rgba(2, 12, 26, 0.38);
+}
+
+.stage-btn-primary:hover,
+.stage-btn-primary:focus-visible {
+  transform: translateY(-1px);
+  border-color: rgba(240, 249, 255, 0.72);
+  background: linear-gradient(
+    135deg,
+    rgba(224, 242, 254, 0.34) 0%,
+    rgba(14, 52, 82, 0.56) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 14px 34px rgba(2, 16, 34, 0.46);
+}
+
+.stage-btn-ghost {
+  color: rgba(241, 245, 249, 0.94);
+  border: 1px solid rgba(226, 240, 255, 0.28);
+  background: rgba(6, 22, 40, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 6px 18px rgba(2, 10, 22, 0.26);
+}
+
+.stage-btn-ghost:hover,
+.stage-btn-ghost:focus-visible {
+  transform: translateY(-1px);
+  border-color: rgba(226, 240, 255, 0.52);
+  background: rgba(8, 28, 50, 0.46);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 10px 24px rgba(2, 12, 26, 0.34);
+}
+
+.stage-btn-primary:active,
+.stage-btn-ghost:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.stage-open-block[data-ink="dark"] .stage-btn-primary {
+  color: #0f172a;
+  text-shadow: none;
+  border-color: rgba(15, 23, 42, 0.32);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(226, 238, 248, 0.62) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 8px 22px rgba(15, 23, 42, 0.12);
+}
+
+.stage-open-block[data-ink="dark"] .stage-btn-ghost {
+  color: rgba(15, 23, 42, 0.9);
+  text-shadow: none;
+  border-color: rgba(15, 23, 42, 0.22);
+  background: rgba(255, 255, 255, 0.42);
+  box-shadow: none;
+}
+
+/* Pantulan teks tenang di atas air kaca — otomatis mati di ruangan indoor & bawah laut */
+.water-text-reflection {
+  position: relative;
+  transform-origin: top center;
+  transform: perspective(520px) rotateX(18deg) scaleY(-0.74);
+  opacity: 0.24;
+  filter: blur(0.65px);
+  text-shadow: none;
+  -webkit-mask-image:
+    linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.85) 0%,
+      rgba(0, 0, 0, 0.42) 34%,
+      rgba(0, 0, 0, 0.12) 66%,
+      transparent 94%
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 1) 0px,
+      rgba(0, 0, 0, 1) 2px,
+      rgba(0, 0, 0, 0.56) 4px,
+      rgba(0, 0, 0, 0.96) 6px
+    );
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.85) 0%,
+      rgba(0, 0, 0, 0.42) 34%,
+      rgba(0, 0, 0, 0.12) 66%,
+      transparent 94%
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 1) 0px,
+      rgba(0, 0, 0, 1) 2px,
+      rgba(0, 0, 0, 0.56) 4px,
+      rgba(0, 0, 0, 0.96) 6px
+    );
+  mask-composite: intersect;
+  animation: calmGlassRipple 6.4s ease-in-out infinite;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform, opacity, mask-position;
+}
+
+.stage-open-block[data-env="indoor"] .water-text-reflection,
+.stage-open-block[data-env="underwater"] .water-text-reflection {
+  display: none;
+}
+
+@keyframes calmGlassRipple {
+  0%,
+  100% {
+    transform: perspective(520px) rotateX(18deg) scaleY(-0.72) translate3d(0, 0, 0) skewX(-0.6deg);
+    opacity: 0.2;
+    -webkit-mask-position: 0 0, 0 0;
+    mask-position: 0 0, 0 0;
+  }
+  50% {
+    transform: perspective(520px) rotateX(20deg) scaleY(-0.76) translate3d(1.5px, 0.5px, 0) skewX(0.6deg);
+    opacity: 0.27;
+    -webkit-mask-position: 0 0, 0 4px;
+    mask-position: 0 0, 0 4px;
+  }
+}
+
+/* Panel berborder khusus modal fullscreen (PortalChamber & ruang penuh) */
+.sea-panel {
+  border: 1px solid var(--sea-line);
+  background-color: var(--sea-surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Scrollbar minimalis */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--sea-line);
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sea-transition,
+  .water-text-reflection,
+  .stage-btn-primary,
+  .stage-btn-ghost {
+    transition: none !important;
+    animation: none !important;
+  }
+}

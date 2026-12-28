@@ -1,0 +1,1305 @@
+---
+---
+
+<div id="sea-canvas-root" aria-hidden="true">
+  <canvas id="sea-webgl-canvas"></canvas>
+  <div id="sea-breach-veil"></div>
+  <div id="sea-mist-veil"></div>
+  <div id="sea-portal-flash"></div>
+</div>
+
+<style>
+  #sea-canvas-root {
+    --sea-breach-veil: 0;
+    --sea-mist-veil: 0;
+    --sea-portal-flash: 0;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background: #041524;
+  }
+
+  #sea-webgl-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  #sea-breach-veil,
+  #sea-mist-veil,
+  #sea-portal-flash {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    will-change: opacity;
+  }
+
+  /* Tint lembut saat menembus permukaan air INTRO -> CH 00 */
+  #sea-breach-veil {
+    opacity: var(--sea-breach-veil);
+    background: radial-gradient(
+      circle at 50% 42%,
+      rgba(125, 224, 242, 0.36) 0%,
+      rgba(26, 114, 146, 0.32) 48%,
+      rgba(4, 26, 44, 0.45) 100%
+    );
+  }
+
+  /* Puncak kabut horizon ultra-halus saat tukar CH 00 <-> CH 01 */
+  #sea-mist-veil {
+    opacity: var(--sea-mist-veil);
+    background: linear-gradient(
+      180deg,
+      rgba(22, 42, 62, 0.52) 0%,
+      rgba(164, 192, 214, 0.42) 52%,
+      rgba(14, 30, 48, 0.56) 100%
+    );
+  }
+
+  /* Cincin lembut tipis sesaat ketika melewati bidang portal */
+  #sea-portal-flash {
+    opacity: var(--sea-portal-flash);
+    background: radial-gradient(
+      circle at 50% 50%,
+      rgba(248, 250, 252, 0.14) 0%,
+      rgba(14, 22, 34, 0.28) 100%
+    );
+  }
+</style>
+
+<script>
+  import * as THREE from 'three';
+  import { chapters, type ChapterItem, type WorldKey } from '../data/portfolio';
+  import { createPbrTextureBank } from './sea/pbrTextures';
+  import { createUnderwaterWorld } from './sea/underwaterWorld';
+  import { createOceanWorlds, type OceanSceneKey } from './sea/oceanWorlds';
+  import {
+    createWarmCozyWorlds,
+    type WorldCameraHint,
+    type WorldPortalAnchor,
+  } from './sea/worlds/warmCozyWorlds';
+  import { createTechWorlds } from './sea/worlds/techWorlds';
+
+  type UnifiedIndoorKey =
+    | 'bedroom'
+    | 'atelier'
+    | 'cafe'
+    | 'lab'
+    | 'gallery'
+    | 'darkroom'
+    | 'skybridge';
+
+  interface UnifiedIndoorWorld {
+    key: UnifiedIndoorKey;
+    group: THREE.Group;
+    offset: THREE.Vector3;
+    backgroundHex: string;
+    fogHex: string;
+    fogDensity: number;
+    povs: WorldCameraHint[];
+    portal?: WorldPortalAnchor;
+    slot?: THREE.Group;
+  }
+
+  interface ChapterRange {
+    start: number;
+    end: number;
+    span: number;
+  }
+
+  interface SeaStateDetail {
+    index: number;
+    chapter: ChapterItem;
+    localT: number;
+    progress: number;
+    textOpacity: number;
+    subPovIndex: number;
+    portalActive: boolean;
+    portalKind: string;
+    theme: 'dark' | 'light';
+  }
+
+  const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
+  const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+  const smoothstep = (e0: number, e1: number, x: number): number => {
+    const t = clamp01((x - e0) / (e1 - e0));
+    return t * t * (3 - 2 * t);
+  };
+  const easeOutCubic = (t: number): number => 1 - Math.pow(1 - clamp01(t), 3);
+  const easeInOutCubic = (t: number): number => {
+    const x = clamp01(t);
+    return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  };
+
+  const isOceanKey = (k: WorldKey): k is OceanSceneKey =>
+    k === 'ocean-dock' || k === 'ocean-watchtower' || k === 'ocean-horizon';
+
+  const isIndoorKey = (k: WorldKey): k is UnifiedIndoorKey =>
+    k === 'bedroom' ||
+    k === 'atelier' ||
+    k === 'cafe' ||
+    k === 'lab' ||
+    k === 'gallery' ||
+    k === 'darkroom' ||
+    k === 'skybridge';
+
+  /**
+   * Rentang scroll ternormalisasi [0..1] mengikuti `scrollWeight` di `portfolio.ts`.
+   */
+  function buildChapterRanges(): ChapterRange[] {
+    const total = chapters.reduce((sum, ch) => sum + ch.scrollWeight, 0);
+    let acc = 0;
+    return chapters.map((ch, idx) => {
+      const start = acc / total;
+      acc += ch.scrollWeight;
+      const end = idx === chapters.length - 1 ? 1 : acc / total;
+      return { start, end, span: Math.max(0.0001, end - start) };
+    });
+  }
+
+  function findChapterIndex(progress: number, ranges: ChapterRange[]): number {
+    if (progress >= 0.9999) return ranges.length - 1;
+    for (let i = 0; i < ranges.length; i++) {
+      if (progress < ranges[i].end) return i;
+    }
+    return ranges.length - 1;
+  }
+
+  /**
+   * Titik kamera hero untuk INTRO bawah laut dan 3 babak laut kaca tenang.
+   */
+  function getOceanCameraHint(key: WorldKey): WorldCameraHint {
+    switch (key) {
+      case 'underwater':
+        return {
+          pos: new THREE.Vector3(0, -4.55, 5.4),
+          lookAt: new THREE.Vector3(0, -4.05, -14.5),
+          fov: 50,
+        };
+      case 'ocean-dock':
+        return {
+          pos: new THREE.Vector3(-0.7, 2.45, 4.3),
+          lookAt: new THREE.Vector3(2.9, 2.15, -15.5),
+          fov: 46,
+        };
+      case 'ocean-watchtower':
+        return {
+          pos: new THREE.Vector3(-0.55, 2.85, 4.8),
+          lookAt: new THREE.Vector3(3.15, 4.15, -16.8),
+          fov: 46,
+        };
+       case 'ocean-horizon':
+      default:
+        return {
+          pos: new THREE.Vector3(0, 2.58, 6.85),
+          lookAt: new THREE.Vector3(0, 1.92, -14.2),
+          fov: 45,
+        };
+    }
+  }
+
+  /**
+   * Posisi lokal/dunia untuk Kubus Portal arsitektural di sisi ruang terbuka tiap babak `cube`.
+   */
+  function getCubePortalSpec(
+    key: WorldKey,
+    indoorMap: Record<UnifiedIndoorKey, UnifiedIndoorWorld>
+  ): { center: THREE.Vector3; size: number } {
+    if (key === 'ocean-watchtower') {
+      return {
+        center: new THREE.Vector3(-1.85, 2.55, -5.2),
+        size: 2.25,
+      };
+    }
+    if (key === 'atelier') {
+      return {
+        center: indoorMap.atelier.offset.clone().add(new THREE.Vector3(-1.25, 1.88, -1.85)),
+        size: 1.82,
+      };
+    }
+    if (key === 'lab') {
+      return {
+        center: indoorMap.lab.offset.clone().add(new THREE.Vector3(-2.05, 1.72, -1.65)),
+        size: 1.82,
+      };
+    }
+    if (key === 'darkroom') {
+      return {
+        center: indoorMap.darkroom.offset.clone().add(new THREE.Vector3(1.85, 1.74, -1.85)),
+        size: 1.84,
+      };
+    }
+    if (key === 'skybridge') {
+      return {
+        center: indoorMap.skybridge.offset.clone().add(new THREE.Vector3(0, 2.25, -24.12)),
+        size: 2.42,
+      };
+    }
+    return {
+      center: new THREE.Vector3(0, 2.0, -5.0),
+      size: 1.9,
+    };
+  }
+
+  function detectTheme(): 'dark' | 'light' {
+    const raw = document.documentElement.dataset.theme;
+    return raw === 'light' ? 'light' : 'dark';
+  }
+
+  function initSeaCanvas(): void {
+    const root = document.getElementById('sea-canvas-root');
+    const canvas = document.getElementById('sea-webgl-canvas') as HTMLCanvasElement | null;
+    if (!root || !canvas || root.dataset.mounted === '1') return;
+    root.dataset.mounted = '1';
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ranges = buildChapterRanges();
+
+    // ========== Renderer & Scene ==========
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        powerPreference: 'high-performance',
+        alpha: false,
+      });
+    } catch {
+      return;
+    }
+
+    const dprCap = Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(dprCap);
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.02;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
+
+    const scene = new THREE.Scene();
+    const fog = new THREE.FogExp2('#031c2e', 0.032);
+    scene.fog = fog;
+    scene.background = new THREE.Color('#031c2e');
+
+    // near = 0.08 agar menyelam dekat ke layar laptop CH 04 (26 cm) nol clipping!
+    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / Math.max(1, window.innerHeight), 0.08, 520);
+    const portalCam = new THREE.PerspectiveCamera(48, window.innerWidth / Math.max(1, window.innerHeight), 0.08, 520);
+
+    // ========== Modul Dunia 3D HD ==========
+    const maxAniso = renderer.capabilities.getMaxAnisotropy();
+    const bank = createPbrTextureBank(maxAniso);
+    const underwaterWorld = createUnderwaterWorld(bank);
+    const oceanWorld = createOceanWorlds(bank);
+    const warmCozy = createWarmCozyWorlds(bank);
+    const tech = createTechWorlds(bank);
+
+    scene.add(underwaterWorld.group);
+    scene.add(oceanWorld.group);
+    scene.add(warmCozy.bedroom.group, warmCozy.atelier.group, warmCozy.cafe.group);
+    scene.add(tech.lab.group, tech.gallery.group, tech.darkroom.group, tech.skybridge.group);
+
+    const indoorMap: Record<UnifiedIndoorKey, UnifiedIndoorWorld> = {
+      bedroom: warmCozy.bedroom,
+      atelier: warmCozy.atelier,
+      cafe: warmCozy.cafe,
+      lab: tech.lab,
+      gallery: tech.gallery,
+      darkroom: tech.darkroom,
+      skybridge: tech.skybridge,
+    };
+
+    const oceanHints: Record<string, WorldCameraHint> = {
+      underwater: getOceanCameraHint('underwater'),
+      'ocean-dock': getOceanCameraHint('ocean-dock'),
+      'ocean-watchtower': getOceanCameraHint('ocean-watchtower'),
+      'ocean-horizon': getOceanCameraHint('ocean-horizon'),
+    };
+
+    const cubeSpecs = new Map<WorldKey, { center: THREE.Vector3; size: number }>();
+    (['ocean-watchtower', 'atelier', 'lab', 'darkroom', 'skybridge'] as WorldKey[]).forEach((wk) => {
+      cubeSpecs.set(wk, getCubePortalSpec(wk, indoorMap));
+    });
+
+    // ========== Mesin Portal Live (`portalRT`) ==========
+    const portalRT = new THREE.WebGLRenderTarget(1024, 576, {
+      type: THREE.HalfFloatType,
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
+      depthBuffer: true,
+      stencilBuffer: false,
+    });
+    portalRT.texture.wrapS = THREE.ClampToEdgeWrapping;
+    portalRT.texture.wrapT = THREE.ClampToEdgeWrapping;
+
+    const drawingSize = new THREE.Vector2();
+    renderer.getDrawingBufferSize(drawingSize);
+
+    const portalUniforms = {
+      uTex: { value: portalRT.texture as THREE.Texture },
+      uResolution: { value: drawingSize.clone() },
+      uTexAspect: { value: window.innerWidth / Math.max(1, window.innerHeight) },
+      uQuadAspect: { value: 1.0 },
+      uBlendScreen: { value: 0.0 },
+      uPortalMix: { value: 1.0 },
+      uRimColor: { value: new THREE.Color('#dbeafe') },
+      uTime: { value: 0.0 },
+    };
+
+    const portalLiveMat = new THREE.ShaderMaterial({
+      uniforms: portalUniforms,
+      transparent: true,
+      depthWrite: true,
+      vertexShader: /* glsl */ `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform sampler2D uTex;
+        uniform vec2 uResolution;
+        uniform float uTexAspect;
+        uniform float uQuadAspect;
+        uniform float uBlendScreen;
+        uniform float uPortalMix;
+        uniform vec3 uRimColor;
+        uniform float uTime;
+        varying vec2 vUv;
+
+        vec2 fitCover(vec2 uv, float texAspect, float quadAspect) {
+          vec2 p = uv - 0.5;
+          if (quadAspect > texAspect) {
+            p.y *= texAspect / max(0.001, quadAspect);
+          } else {
+            p.x *= quadAspect / max(0.001, texAspect);
+          }
+          return clamp(p + 0.5, vec2(0.002), vec2(0.998));
+        }
+
+        void main() {
+          vec2 coverUv = fitCover(vUv, uTexAspect, uQuadAspect);
+          vec2 screenUv = clamp(gl_FragCoord.xy / max(uResolution, vec2(1.0)), vec2(0.002), vec2(0.998));
+          vec2 uv = mix(coverUv, screenUv, uBlendScreen);
+
+          // Micro wobble super tipis tepat di tepi luar bingkai sebelum penuh
+          vec2 center = vUv - 0.5;
+          float edge = max(abs(center.x), abs(center.y)) * 2.0;
+          float rimMask = smoothstep(0.84, 1.0, edge) * (1.0 - uBlendScreen);
+          uv += normalize(center + vec2(0.0001)) * sin(uTime * 3.0 + edge * 12.0) * 0.002 * rimMask;
+
+          vec3 col = texture2D(uTex, clamp(uv, vec2(0.002), vec2(0.998))).rgb;
+          // Highlight tepi kaca halus (hilang penuh saat kamera masuk ke layar)
+          col = mix(col, uRimColor, rimMask * 0.28);
+
+          gl_FragColor = vec4(col, uPortalMix);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }
+      `,
+    });
+
+    // ========== Kubus Portal Arsitektural (12 Bar Titanium + 4 Siku Kuningan) ==========
+    const portalCubeGroup = new THREE.Group();
+    portalCubeGroup.name = 'architectural-portal-cube';
+    portalCubeGroup.visible = false;
+    scene.add(portalCubeGroup);
+
+    const cubeTiMat = new THREE.MeshStandardMaterial({
+      color: '#cfd8e4',
+      map: bank.brushedMetal.map,
+      normalMap: bank.brushedMetal.normalMap,
+      roughnessMap: bank.brushedMetal.roughnessMap,
+      roughness: 0.26,
+      metalness: 0.92,
+      transparent: true,
+      opacity: 1,
+    });
+    const cubeBrassMat = new THREE.MeshStandardMaterial({
+      color: '#d8b679',
+      map: bank.brushedMetal.map,
+      roughness: 0.28,
+      metalness: 0.9,
+      transparent: true,
+      opacity: 1,
+    });
+    const cubeHairGlowMat = new THREE.MeshBasicMaterial({
+      color: '#e0f2fe',
+      transparent: true,
+      opacity: 0.55,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+
+    const portalApertureGeo = new THREE.PlaneGeometry(1, 1);
+    const portalApertureMesh = new THREE.Mesh(portalApertureGeo, portalLiveMat);
+    portalApertureMesh.position.z = 0.02;
+    portalCubeGroup.add(portalApertureMesh);
+
+    const barGeoX = new THREE.BoxGeometry(1, 0.036, 0.048);
+    const barGeoY = new THREE.BoxGeometry(0.036, 1, 0.048);
+    const barGeoZ = new THREE.BoxGeometry(0.032, 0.032, 0.52);
+
+    interface AssemblingPart {
+      mesh: THREE.Mesh;
+      basePos: THREE.Vector3;
+      offsetDir: THREE.Vector3;
+    }
+    const assemblingParts: AssemblingPart[] = [];
+
+    const addBar = (geo: THREE.BufferGeometry, mat: THREE.Material, bx: number, by: number, bz: number, ox: number, oy: number, oz: number) => {
+      const m = new THREE.Mesh(geo, mat);
+      const basePos = new THREE.Vector3(bx, by, bz);
+      const offsetDir = new THREE.Vector3(ox, oy, oz);
+      m.position.copy(basePos);
+      portalCubeGroup.add(m);
+      assemblingParts.push({ mesh: m, basePos, offsetDir });
+    };
+
+    // Bingkai depan
+    addBar(barGeoX, cubeTiMat, 0, 0.51, 0.02, 0, 0.48, 0.22);
+    addBar(barGeoX, cubeTiMat, 0, -0.51, 0.02, 0, -0.48, 0.22);
+    addBar(barGeoY, cubeTiMat, -0.51, 0, 0.02, -0.48, 0, 0.22);
+    addBar(barGeoY, cubeTiMat, 0.51, 0, 0.02, 0.48, 0, 0.22);
+    // Bingkai belakang tipis memberi kesan ruang kubus 3D
+    addBar(barGeoX, cubeTiMat, 0, 0.51, -0.5, 0, 0.52, -0.45);
+    addBar(barGeoX, cubeTiMat, 0, -0.51, -0.5, 0, -0.52, -0.45);
+    addBar(barGeoY, cubeTiMat, -0.51, 0, -0.5, -0.52, 0, -0.45);
+    addBar(barGeoY, cubeTiMat, 0.51, 0, -0.5, 0.52, 0, -0.45);
+    // 4 rusuk kedalaman Z
+    for (const sx of [-0.51, 0.51]) {
+      for (const sy of [-0.51, 0.51]) {
+        addBar(barGeoZ, cubeTiMat, sx, sy, -0.24, sx * 0.72, sy * 0.72, -0.24);
+      }
+    }
+    // 4 siku aksen kuningan satin depan
+    const cornerGeo = new THREE.BoxGeometry(0.14, 0.14, 0.068);
+    for (const sx of [-0.47, 0.47]) {
+      for (const sy of [-0.47, 0.47]) {
+        addBar(cornerGeo, cubeBrassMat, sx, sy, 0.025, sx * 0.9, sy * 0.9, 0.36);
+      }
+    }
+    // Garis cahaya tipis di dalam bingkai depan
+    const innerGlowGeoX = new THREE.BoxGeometry(0.98, 0.012, 0.012);
+    const innerGlowGeoY = new THREE.BoxGeometry(0.012, 0.98, 0.012);
+    addBar(innerGlowGeoX, cubeHairGlowMat, 0, 0.495, 0.032, 0, 0.3, 0.1);
+    addBar(innerGlowGeoX, cubeHairGlowMat, 0, -0.495, 0.032, 0, -0.3, 0.1);
+    addBar(innerGlowGeoY, cubeHairGlowMat, -0.495, 0, 0.032, -0.3, 0, 0.1);
+    addBar(innerGlowGeoY, cubeHairGlowMat, 0.495, 0, 0.032, 0.3, 0, 0.1);
+
+    // ========== State Animasi & Scroll ==========
+    let currentTheme: 'dark' | 'light' = detectTheme();
+    let targetThemeMix = currentTheme === 'light' ? 1 : 0;
+    let themeMix = targetThemeMix;
+
+    const getScrollProgress = (): number => {
+      const docRange = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      return clamp01(window.scrollY / docRange);
+    };
+
+    let targetProgress = getScrollProgress();
+    let smoothProgress = targetProgress;
+    let pointerNx = 0;
+    let pointerNy = 0;
+    let smoothPx = 0;
+    let smoothPy = 0;
+
+    let activePortalMeshRef: THREE.Mesh | null = null;
+    let activePortalFallbackRef: THREE.Material | null = null;
+
+    const restoreScreenPortalMaterial = (): void => {
+      if (activePortalMeshRef && activePortalFallbackRef) {
+        activePortalMeshRef.material = activePortalFallbackRef;
+      }
+      activePortalMeshRef = null;
+      activePortalFallbackRef = null;
+    };
+
+    // Scratch vectors / colors (nol alokasi GC di loop animasi)
+    const tmpPos = new THREE.Vector3();
+    const tmpDestPos = new THREE.Vector3();
+    const tmpDestLook = new THREE.Vector3();
+    const tmpLook = new THREE.Vector3();
+    const tmpPosB = new THREE.Vector3();
+    const tmpLookB = new THREE.Vector3();
+    const tmpRight = new THREE.Vector3();
+    const tmpUp = new THREE.Vector3();
+    const tmpFwd = new THREE.Vector3();
+    const tmpCenter = new THREE.Vector3();
+    const tmpNormal = new THREE.Vector3();
+    const tmpQuat = new THREE.Quaternion();
+    const tmpBg = new THREE.Color();
+    const tmpFog = new THREE.Color();
+    const tmpDestFwd = new THREE.Vector3();
+    const visibleSet = new Set<string>();
+    const emptySet = new Set<string>();
+
+    const renderToPortalRT = (
+      destKey: WorldKey,
+      diveT: number,
+      elapsed: number,
+      waveTime: number,
+      savedState: {
+        oceanVis: boolean;
+        uwVis: boolean;
+        skyVis: boolean;
+        waterVis: boolean;
+        dockVis: boolean;
+        towerVis: boolean;
+        horVis: boolean;
+      }
+    ): void => {
+      const destIndoor = isIndoorKey(destKey) ? indoorMap[destKey] : null;
+      const destOceanHint = oceanHints[destKey];
+      const destHint = destIndoor ? destIndoor.povs[0] : destOceanHint;
+
+      if (destIndoor) {
+        tmpDestPos.copy(destHint.pos).add(destIndoor.offset);
+        tmpDestLook.copy(destHint.lookAt).add(destIndoor.offset);
+      } else {
+        tmpDestPos.copy(destHint.pos);
+        tmpDestLook.copy(destHint.lookAt);
+      }
+
+      // Gerakkan kamera portal sedikit maju menyatu ke landing shot tujuan saat diveT -> 1
+      tmpDestFwd.copy(tmpDestLook).sub(tmpDestPos).normalize();
+      const pullback = (1 - easeInOutCubic(diveT)) * (destIndoor ? 0.55 : 1.15);
+      portalCam.position.copy(tmpDestPos).addScaledVector(tmpDestFwd, -pullback);
+      portalCam.fov = destHint.fov ?? 46;
+      portalCam.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      portalCam.updateProjectionMatrix();
+      portalCam.lookAt(tmpDestLook);
+      portalCam.updateMatrixWorld(true);
+
+      const prevTarget = renderer.getRenderTarget();
+      const prevBg = scene.background;
+      const prevFog = scene.fog;
+      const prevShadowAuto = renderer.shadowMap.autoUpdate;
+      const prevCubeVis = portalCubeGroup.visible;
+
+      try {
+        portalCubeGroup.visible = false;
+
+        if (destIndoor) {
+          underwaterWorld.group.visible = false;
+          oceanWorld.group.visible = false;
+          visibleSet.clear();
+          visibleSet.add(destIndoor.key);
+          warmCozy.setVisibility(visibleSet);
+          tech.setVisibility(visibleSet);
+          warmCozy.update(elapsed, themeMix);
+          tech.update(elapsed, themeMix);
+
+          tmpBg.set(destIndoor.backgroundHex);
+          tmpFog.set(destIndoor.fogHex);
+          scene.background = tmpBg;
+          scene.fog = new THREE.FogExp2(destIndoor.fogHex, destIndoor.fogDensity);
+        } else {
+          // Tujuan portal kubus akhir: FINALE ocean-horizon!
+          warmCozy.setVisibility(emptySet);
+          tech.setVisibility(emptySet);
+          underwaterWorld.group.visible = false;
+          oceanWorld.group.visible = true;
+          oceanWorld.skyMesh.visible = true;
+          oceanWorld.waterMesh.visible = true;
+          oceanWorld.update({
+            elapsed,
+            waveTime,
+            themeMix,
+            activeScene: 'ocean-horizon',
+            dockVisible: false,
+            watchtowerVisible: false,
+            horizonVisible: true,
+            camera: portalCam,
+            submergedFactor: 0,
+            horizonGlowMix: 1,
+            lightIntensityScale: 1,
+          });
+          // Render refleksi planar khusus cincin kompas agar cermin air hidup di dalam portal Skybridge!
+          oceanWorld.renderReflection(renderer, scene, portalCam, [portalCubeGroup]);
+          scene.background = oceanWorld.atmosphere.fogColor;
+          scene.fog = new THREE.FogExp2(
+            oceanWorld.atmosphere.fogColor.getHex(),
+            oceanWorld.atmosphere.fogDensity
+          );
+        }
+
+        renderer.shadowMap.autoUpdate = false;
+        renderer.setRenderTarget(portalRT);
+        renderer.clear(true, true, false);
+        renderer.render(scene, portalCam);
+      } finally {
+        portalCubeGroup.visible = prevCubeVis;
+        underwaterWorld.group.visible = savedState.uwVis;
+        oceanWorld.group.visible = savedState.oceanVis;
+        oceanWorld.skyMesh.visible = savedState.skyVis;
+        oceanWorld.waterMesh.visible = savedState.waterVis;
+        oceanWorld.dockGroup.visible = savedState.dockVis;
+        oceanWorld.watchtowerGroup.visible = savedState.towerVis;
+        oceanWorld.horizonGroup.visible = savedState.horVis;
+        scene.background = prevBg;
+        scene.fog = prevFog;
+        renderer.shadowMap.autoUpdate = prevShadowAuto;
+        renderer.setRenderTarget(prevTarget);
+      }
+    };
+
+    const updateSize = (): void => {
+      const w = window.innerWidth;
+      const h = Math.max(1, window.innerHeight);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      portalCam.aspect = w / h;
+      portalCam.updateProjectionMatrix();
+      oceanWorld.resize(w, h, dpr);
+
+      const pScale = Math.min(1.5, Math.max(1.0, dpr));
+      const pw = Math.max(512, Math.min(1920, Math.round(w * pScale)));
+      const ph = Math.max(288, Math.min(1080, Math.round(h * pScale)));
+      if (portalRT.width !== pw || portalRT.height !== ph) {
+        portalRT.setSize(pw, ph);
+      }
+
+      renderer.getDrawingBufferSize(drawingSize);
+      portalUniforms.uResolution.value.copy(drawingSize);
+      portalUniforms.uTexAspect.value = w / h;
+    };
+
+    let lastDispatchedIdx = -1;
+    let lastDispatchedSub = -1;
+    let lastDispatchedPortal = false;
+    let lastDispatchedOpacity = -1;
+    let lastDispatchTime = 0;
+
+    const emitState = (detail: SeaStateDetail, now: number): void => {
+      const changedDiscrete =
+        detail.index !== lastDispatchedIdx ||
+        detail.subPovIndex !== lastDispatchedSub ||
+        detail.portalActive !== lastDispatchedPortal ||
+        Math.abs(detail.textOpacity - lastDispatchedOpacity) > 0.03;
+
+      if (!changedDiscrete && now - lastDispatchTime < 80) return;
+
+      lastDispatchedIdx = detail.index;
+      lastDispatchedSub = detail.subPovIndex;
+      lastDispatchedPortal = detail.portalActive;
+      lastDispatchedOpacity = detail.textOpacity;
+      lastDispatchTime = now;
+
+      document.documentElement.dataset.env = detail.chapter.env;
+      document.documentElement.dataset.ink = detail.chapter.inkMode;
+      document.documentElement.dataset.chapter = detail.chapter.id;
+
+      window.dispatchEvent(new CustomEvent<SeaStateDetail>('sea:state', { detail }));
+    };
+
+    // ========== Loop Utama 60 FPS ==========
+    let rafId = 0;
+    let destroyed = false;
+    let lastTime = performance.now();
+    let elapsed = 0;
+    let waveTime = 0;
+
+    const renderFrame = (now: number): void => {
+      if (destroyed) return;
+      rafId = requestAnimationFrame(renderFrame);
+
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) * 0.001));
+      lastTime = now;
+      elapsed += dt;
+      waveTime += dt * (reducedMotion ? 0.35 : 0.88);
+
+      // Damping halus progress scroll, tema, dan parallax mouse
+      const scrollLerp = reducedMotion ? 1.0 : 1 - Math.exp(-dt * 8.5);
+      smoothProgress += (targetProgress - smoothProgress) * scrollLerp;
+      if (Math.abs(targetProgress - smoothProgress) < 0.0001) smoothProgress = targetProgress;
+
+      themeMix += (targetThemeMix - themeMix) * (1 - Math.exp(-dt * 4.5));
+
+      const pxTarget = reducedMotion ? 0 : pointerNx;
+      const pyTarget = reducedMotion ? 0 : pointerNy;
+      smoothPx += (pxTarget - smoothPx) * (1 - Math.exp(-dt * 5.0));
+      smoothPy += (pyTarget - smoothPy) * (1 - Math.exp(-dt * 5.0));
+
+      // Evaluasi babak aktif
+      const chIdx = findChapterIndex(smoothProgress, ranges);
+      const ch = chapters[chIdx];
+      const nextCh = chapters[Math.min(chapters.length - 1, chIdx + 1)];
+      const range = ranges[chIdx];
+      const localT = clamp01((smoothProgress - range.start) / range.span);
+
+      // Reset veil default
+      let breachVeil = 0;
+      let mistVeil = 0;
+      let portalFlash = 0;
+      let textOpacity = 1;
+      let subPovIndex = 0;
+      let portalActive = false;
+      let portalAssembleT = 0;
+      let portalDiveT = 0;
+      let renderPortalDest: WorldKey | null = null;
+      let parallaxScale = 1.0;
+
+      // Reset material layar/pintu sebelumnya
+      restoreScreenPortalMaterial();
+      portalCubeGroup.visible = false;
+
+      // Status default visibilitas
+      let uwVis = false;
+      let oceanVis = false;
+      let skyVis = false;
+      let waterVis = false;
+      let dockVis = false;
+      let towerVis = false;
+      let horVis = false;
+      let activeOceanKey: OceanSceneKey | null = null;
+      let horizonGlowMix = 0;
+      let submergedFactor = 0;
+
+      visibleSet.clear();
+
+      // ---- 1. INTRO: Bawah Laut -> Naik Permukaan (`rise`) ----
+      if (ch.portalOut === 'rise') {
+        const uwHint = oceanHints.underwater;
+        const dockHint = oceanHints['ocean-dock'];
+        textOpacity = 1 - smoothstep(0.36, 0.52, localT);
+        const riseT = easeInOutCubic(smoothstep(0.52, 1.0, localT));
+
+        tmpPos.lerpVectors(uwHint.pos, dockHint.pos, riseT);
+        tmpLook.lerpVectors(uwHint.lookAt, dockHint.lookAt, riseT);
+        camera.fov = lerp(uwHint.fov ?? 50, dockHint.fov ?? 46, riseT);
+        parallaxScale = 1 - riseT * 0.45;
+
+        submergedFactor = 1 - smoothstep(-0.35, 0.35, tmpPos.y);
+        // Veil tipis hijau-biru tepat saat menembus y = 0
+        breachVeil = Math.max(0, 1 - Math.abs(tmpPos.y) / 0.95) * 0.72;
+
+        uwVis = submergedFactor > 0.04;
+        oceanVis = true;
+        skyVis = true;
+        waterVis = true;
+        dockVis = submergedFactor < 0.72;
+        activeOceanKey = 'ocean-dock';
+      }
+      // ---- 2. CH 00: Dermaga Observatorium -> Watchtower (`glide`) ----
+      else if (ch.portalOut === 'glide') {
+        const dockHint = oceanHints['ocean-dock'];
+        const towerHint = oceanHints['ocean-watchtower'];
+        textOpacity = 1 - smoothstep(0.42, 0.56, localT);
+        const glideT = easeInOutCubic(smoothstep(0.56, 1.0, localT));
+
+        // Lengkungan kabut horizon halus agar Dermaga dan Watchtower tak pernah bertumpuk
+        const swapPoint = 0.5;
+        mistVeil = Math.pow(Math.max(0, 1 - Math.abs(glideT - swapPoint) / 0.34), 1.6) * 0.62;
+        const swapDone = glideT >= swapPoint;
+
+        const driftZ = Math.sin(glideT * Math.PI) * -2.2;
+        tmpPos.lerpVectors(dockHint.pos, towerHint.pos, glideT);
+        tmpPos.z += driftZ;
+        tmpLook.lerpVectors(dockHint.lookAt, towerHint.lookAt, glideT);
+        camera.fov = lerp(dockHint.fov ?? 46, towerHint.fov ?? 46, glideT);
+
+        oceanVis = true;
+        skyVis = true;
+        waterVis = true;
+        dockVis = !swapDone;
+        towerVis = swapDone;
+        activeOceanKey = swapDone ? 'ocean-watchtower' : 'ocean-dock';
+      }
+      // ---- 3. CH 02: Dimensi Rumah Warm Cozy (2 POV + Portal Layar Monitor PC!) ----
+      else if (ch.portalOut === 'monitor' && isIndoorKey(ch.worldKey)) {
+        const room = indoorMap[ch.worldKey];
+        const pov0 = room.povs[0];
+        const pov1 = room.povs[1] ?? pov0;
+        const portal = room.portal!;
+
+        visibleSet.add(room.key);
+        subPovIndex = localT >= 0.36 ? 1 : 0;
+
+        if (localT < 0.64) {
+          const panT = easeInOutCubic(smoothstep(0.27, 0.45, localT));
+          tmpPos.lerpVectors(pov0.pos, pov1.pos, panT).add(room.offset);
+          tmpLook.lerpVectors(pov0.lookAt, pov1.lookAt, panT).add(room.offset);
+          camera.fov = lerp(pov0.fov ?? 48, pov1.fov ?? 50, panT);
+          textOpacity = 1;
+        } else {
+          textOpacity = 1 - smoothstep(0.62, 0.72, localT);
+          const toScreenT = easeInOutCubic(smoothstep(0.68, 0.83, localT));
+          portalDiveT = easeInOutCubic(smoothstep(0.83, 1.0, localT));
+          portalActive = localT >= 0.72;
+          parallaxScale = 1 - Math.max(toScreenT, portalDiveT);
+
+          // Posisi perpendicular persis di depan layar monitor PC 16:9
+          portal.screenMesh.getWorldPosition(tmpCenter);
+          portal.screenMesh.getWorldQuaternion(tmpQuat);
+          tmpNormal.set(0, 0, 1).applyQuaternion(tmpQuat).normalize();
+          const approachDist =
+            (portal.height * 0.5) /
+              Math.tan(THREE.MathUtils.degToRad((pov0.fov ?? 48) * 0.5)) *
+            1.28;
+          tmpPosB.copy(tmpCenter).addScaledVector(tmpNormal, approachDist);
+          tmpLookB.copy(tmpCenter);
+
+          if (localT < 0.83) {
+            tmpPos.copy(pov1.pos).add(room.offset).lerp(tmpPosB, toScreenT);
+            tmpLook.copy(pov1.lookAt).add(room.offset).lerp(tmpLookB, toScreenT);
+            camera.fov = lerp(pov1.fov ?? 50, 48, toScreenT);
+          } else {
+            // Selam lurus ke tengah monitor PC!
+            tmpPos.copy(tmpPosB).lerp(tmpCenter.clone().addScaledVector(tmpNormal, 0.14), portalDiveT);
+            tmpLook.copy(tmpCenter);
+            camera.fov = 48;
+            portalFlash = smoothstep(0.92, 1.0, portalDiveT) * 0.35;
+          }
+
+          if (portalActive) {
+            renderPortalDest = nextCh.worldKey;
+            portalUniforms.uQuadAspect.value = portal.width / Math.max(0.01, portal.height);
+            portalUniforms.uPortalMix.value = smoothstep(0.72, 0.82, localT);
+            portalUniforms.uBlendScreen.value = smoothstep(0.45, 0.96, portalDiveT);
+            portalUniforms.uRimColor.value.set('#ffcf96');
+            activePortalMeshRef = portal.screenMesh;
+            activePortalFallbackRef = portal.fallbackMaterial;
+            portal.screenMesh.material = portalLiveMat;
+          }
+        }
+      }
+      // ---- 4. CH 04 (Laptop DaVinci) & CH 06 (Pintu Darkroom) ----
+      else if (
+        (ch.portalOut === 'laptop' || ch.portalOut === 'door') &&
+        isIndoorKey(ch.worldKey)
+      ) {
+        const room = indoorMap[ch.worldKey];
+        const pov0 = room.povs[0];
+        const portal = room.portal!;
+        visibleSet.add(room.key);
+
+        textOpacity = 1 - smoothstep(0.42, 0.54, localT);
+        const toPortalT = easeInOutCubic(smoothstep(0.52, 0.72, localT));
+        portalDiveT = easeInOutCubic(smoothstep(0.72, 1.0, localT));
+        portalActive = localT >= 0.54;
+        parallaxScale = 1 - Math.max(toPortalT, portalDiveT);
+
+        // Hitung posisi tepat tegak lurus terhadap normal layar laptop / ambang pintu
+        portal.screenMesh.getWorldPosition(tmpCenter);
+        portal.screenMesh.getWorldQuaternion(tmpQuat);
+        tmpNormal.set(0, 0, 1).applyQuaternion(tmpQuat).normalize();
+        const fovTarget = ch.portalOut === 'laptop' ? 46 : 48;
+        const approachDist =
+          (portal.height * 0.5) /
+            Math.tan(THREE.MathUtils.degToRad(fovTarget * 0.5)) *
+          (ch.portalOut === 'laptop' ? 1.24 : 1.32);
+
+        tmpPosB.copy(tmpCenter).addScaledVector(tmpNormal, approachDist);
+        tmpLookB.copy(tmpCenter);
+
+        if (localT < 0.72) {
+          tmpPos.copy(pov0.pos).add(room.offset).lerp(tmpPosB, toPortalT);
+          tmpLook.copy(pov0.lookAt).add(room.offset).lerp(tmpLookB, toPortalT);
+          camera.fov = lerp(pov0.fov ?? 46, fovTarget, toPortalT);
+        } else {
+          const stopDist = ch.portalOut === 'laptop' ? 0.1 : 0.22;
+          tmpPos.copy(tmpPosB).lerp(tmpCenter.clone().addScaledVector(tmpNormal, stopDist), portalDiveT);
+          tmpLook.copy(tmpCenter);
+          camera.fov = fovTarget;
+          portalFlash = smoothstep(0.92, 1.0, portalDiveT) * 0.35;
+        }
+
+        if (portalActive) {
+          renderPortalDest = nextCh.worldKey;
+          portalUniforms.uQuadAspect.value = portal.width / Math.max(0.01, portal.height);
+          portalUniforms.uPortalMix.value = smoothstep(0.54, 0.68, localT);
+          portalUniforms.uBlendScreen.value = smoothstep(0.42, 0.96, portalDiveT);
+          portalUniforms.uRimColor.value.set(ch.portalOut === 'laptop' ? '#ffd49c' : '#fda4af');
+          activePortalMeshRef = portal.screenMesh;
+          activePortalFallbackRef = portal.fallbackMaterial;
+          portal.screenMesh.material = portalLiveMat;
+        }
+      }
+      // ---- 5. Babak dengan Kubus Portal (`CH 01`, `CH 03`, `CH 05`, `CH 07`, `CH 08`) ----
+      else if (ch.portalOut === 'cube') {
+        const isSky = ch.worldKey === 'skybridge';
+        const dwellEnd = isSky ? 0.6 : 0.42;
+        const exitEnd = isSky ? 0.7 : 0.55;
+        const assembleEnd = isSky ? 0.83 : 0.75;
+
+        textOpacity = 1 - smoothstep(dwellEnd, exitEnd, localT);
+        portalAssembleT = easeOutCubic(smoothstep(exitEnd, assembleEnd, localT));
+        portalDiveT = easeInOutCubic(smoothstep(assembleEnd, 1.0, localT));
+        portalActive = localT >= exitEnd;
+        parallaxScale = 1 - portalDiveT;
+
+        let baseFov = 46;
+        if (isOceanKey(ch.worldKey)) {
+          const h = oceanHints[ch.worldKey];
+          tmpPos.copy(h.pos);
+          tmpLook.copy(h.lookAt);
+          baseFov = h.fov ?? 46;
+          oceanVis = true;
+          skyVis = true;
+          waterVis = true;
+          towerVis = ch.worldKey === 'ocean-watchtower';
+          activeOceanKey = ch.worldKey;
+        } else if (isIndoorKey(ch.worldKey)) {
+          const room = indoorMap[ch.worldKey];
+          visibleSet.add(room.key);
+
+          if (isSky && room.povs.length >= 3) {
+            const glideT = clamp01(localT / dwellEnd);
+            if (glideT < 0.5) {
+              const s = easeInOutCubic(glideT * 2);
+              tmpPos.lerpVectors(room.povs[0].pos, room.povs[1].pos, s).add(room.offset);
+              tmpLook.lerpVectors(room.povs[0].lookAt, room.povs[1].lookAt, s).add(room.offset);
+              baseFov = lerp(room.povs[0].fov ?? 50, room.povs[1].fov ?? 50, s);
+              subPovIndex = glideT < 0.28 ? 0 : 1;
+            } else {
+              const s = easeInOutCubic((glideT - 0.5) * 2);
+              tmpPos.lerpVectors(room.povs[1].pos, room.povs[2].pos, s).add(room.offset);
+              tmpLook.lerpVectors(room.povs[1].lookAt, room.povs[2].lookAt, s).add(room.offset);
+              baseFov = lerp(room.povs[1].fov ?? 50, room.povs[2].fov ?? 48, s);
+              subPovIndex = glideT < 0.72 ? 1 : 2;
+            }
+          } else {
+            tmpPos.copy(room.povs[0].pos).add(room.offset);
+            tmpLook.copy(room.povs[0].lookAt).add(room.offset);
+            baseFov = room.povs[0].fov ?? 46;
+          }
+        }
+
+        // Rakit & posisikan kubus portal arsitektural
+        const spec = cubeSpecs.get(ch.worldKey);
+        if (spec && portalActive) {
+          portalCubeGroup.visible = true;
+          portalCubeGroup.position.copy(spec.center);
+          portalCubeGroup.position.y += Math.sin(elapsed * 1.1) * (isSky ? 0.02 : 0.055) * (1 - portalDiveT);
+          portalCubeGroup.scale.setScalar(spec.size * (0.72 + 0.28 * portalAssembleT));
+
+          // Orientasikan tepat menghadap posisi kamera base
+          portalCubeGroup.lookAt(tmpPos);
+
+          const spread = (1 - portalAssembleT) * 0.85;
+          for (let i = 0; i < assemblingParts.length; i++) {
+            const p = assemblingParts[i];
+            p.mesh.position.copy(p.basePos).addScaledVector(p.offsetDir, spread);
+          }
+          cubeTiMat.opacity = clamp01(portalAssembleT * 1.35) * (1 - smoothstep(0.76, 1.0, portalDiveT));
+          cubeBrassMat.opacity = cubeTiMat.opacity;
+          cubeHairGlowMat.opacity = 0.55 * cubeTiMat.opacity;
+
+          // Kamera bergerak lurus memasuki portal saat fase Dive
+          tmpFwd.copy(tmpPos).sub(spec.center).normalize();
+          const approachDist =
+            (spec.size * 0.5) / Math.tan(THREE.MathUtils.degToRad(baseFov * 0.5)) * 1.48;
+          tmpPosB.copy(spec.center).addScaledVector(tmpFwd, approachDist);
+          tmpLookB.copy(spec.center);
+
+          if (localT < assembleEnd) {
+            const focusT = smoothstep(0.15, 1.0, portalAssembleT);
+            tmpPos.lerp(tmpPosB, focusT);
+            tmpLook.lerp(tmpLookB, focusT);
+          } else {
+            tmpPos.copy(tmpPosB).lerp(spec.center.clone().addScaledVector(tmpFwd, 0.24), portalDiveT);
+            tmpLook.copy(spec.center);
+            portalFlash = smoothstep(0.92, 1.0, portalDiveT) * 0.35;
+          }
+
+          renderPortalDest = nextCh.worldKey;
+          portalUniforms.uQuadAspect.value = 1.0;
+          portalUniforms.uPortalMix.value = clamp01(smoothstep(0.18, 0.88, portalAssembleT));
+          portalUniforms.uBlendScreen.value = smoothstep(0.45, 0.96, portalDiveT);
+          portalUniforms.uRimColor.value.set(isSky ? '#e0f2fe' : '#f8e2c4');
+        }
+        camera.fov = baseFov;
+      }
+      // ---- 6. FINALE: Open Horizon (Cincin Kompas Logam + Tinta Gelap Kontras Tinggi) ----
+      else {
+        const h = oceanHints['ocean-horizon'];
+        tmpPos.copy(h.pos);
+        tmpLook.copy(h.lookAt);
+        camera.fov = h.fov ?? 46;
+        oceanVis = true;
+        skyVis = true;
+        waterVis = true;
+        horVis = true;
+        activeOceanKey = 'ocean-horizon';
+        horizonGlowMix = 1.0;
+        textOpacity = 1.0;
+      }
+
+      // Terapkan subtle mouse parallax & micro camera breath
+      const breath = reducedMotion ? 0 : Math.sin(elapsed * 0.55) * 0.035;
+      tmpFwd.copy(tmpLook).sub(tmpPos).normalize();
+      tmpRight.crossVectors(tmpFwd, camera.up).normalize();
+      tmpUp.crossVectors(tmpRight, tmpFwd).normalize();
+
+      const pAmp = ch.env === 'indoor' ? 0.085 : 0.14;
+      camera.position
+        .copy(tmpPos)
+        .addScaledVector(tmpRight, smoothPx * pAmp * parallaxScale)
+        .addScaledVector(tmpUp, (smoothPy * -pAmp * 0.65 + breath) * parallaxScale);
+      camera.lookAt(tmpLook);
+      camera.updateProjectionMatrix();
+      camera.updateMatrixWorld(true);
+
+      // Update seluruh visibilitas & dunia aktif
+      underwaterWorld.group.visible = uwVis;
+      oceanWorld.group.visible = oceanVis;
+      oceanWorld.skyMesh.visible = skyVis;
+      oceanWorld.waterMesh.visible = waterVis;
+      oceanWorld.dockGroup.visible = dockVis;
+      oceanWorld.watchtowerGroup.visible = towerVis;
+      oceanWorld.horizonGroup.visible = horVis;
+
+      warmCozy.setVisibility(visibleSet);
+      tech.setVisibility(visibleSet);
+
+      if (oceanVis) {
+        oceanWorld.update({
+          elapsed,
+          waveTime,
+          themeMix,
+          activeScene: activeOceanKey,
+          dockVisible: dockVis,
+          watchtowerVisible: towerVis,
+          horizonVisible: horVis,
+          camera,
+          submergedFactor,
+          horizonGlowMix,
+          lightIntensityScale: Math.max(0.08, 1 - submergedFactor),
+        });
+      }
+
+      if (uwVis) {
+        underwaterWorld.update({
+          elapsed,
+          waveTime,
+          themeMix,
+          uwDeep: oceanWorld.atmosphere.uwDeep,
+          uwSurface: oceanWorld.atmosphere.uwSurface,
+          sunColor: oceanWorld.atmosphere.sunColor,
+          sunDir: oceanWorld.atmosphere.sunDir,
+          cameraPosition: camera.position,
+          submergedFactor,
+        });
+      }
+
+      warmCozy.update(elapsed, themeMix);
+      tech.update(elapsed, themeMix);
+
+      // Atur Background & Fog untuk pass utama
+      if (ch.env === 'indoor' && isIndoorKey(ch.worldKey)) {
+        const room = indoorMap[ch.worldKey];
+        tmpBg.set(room.backgroundHex);
+        tmpFog.set(room.fogHex);
+        scene.background = tmpBg;
+        fog.color.copy(tmpFog);
+        fog.density = room.fogDensity;
+        scene.fog = fog;
+      } else if (submergedFactor > 0.45) {
+        scene.background = oceanWorld.atmosphere.uwDeep;
+        fog.color.copy(oceanWorld.atmosphere.uwDeep);
+        fog.density = 0.032;
+        scene.fog = fog;
+      } else {
+        scene.background = oceanWorld.atmosphere.fogColor;
+        fog.color.copy(oceanWorld.atmosphere.fogColor);
+        fog.density = oceanWorld.atmosphere.fogDensity + mistVeil * 0.018;
+        scene.fog = fog;
+      }
+
+      // Pass Portal Live (`portalRT`) sebelum render utama
+      portalUniforms.uTime.value = elapsed;
+      if (renderPortalDest) {
+        renderToPortalRT(renderPortalDest, portalDiveT, elapsed, waveTime, {
+          oceanVis,
+          uwVis,
+          skyVis,
+          waterVis,
+          dockVis,
+          towerVis,
+          horVis,
+        });
+      }
+
+      // Pass Refleksi Cermin Air Kaca (hanya saat berada di atas permukaan laut)
+      if (oceanVis && waterVis && submergedFactor < 0.72 && camera.position.y > 0.08) {
+        oceanWorld.renderReflection(renderer, scene, camera, [portalCubeGroup]);
+      }
+
+      // Pass Utama ke Layar
+            if (ch.worldKey === 'ocean-horizon') {
+        scene.environmentIntensity = 1.18;
+      } else if (ch.worldKey === 'atelier') {
+        scene.environmentIntensity = 1.05;
+      } else if (ch.env === 'ocean') {
+        scene.environmentIntensity = 0.62 + themeMix * 0.24;
+      } else if (ch.env === 'underwater') {
+        scene.environmentIntensity = 0.22;
+      } else if (ch.worldKey === 'lab' || ch.worldKey === 'gallery' || ch.worldKey === 'skybridge') {
+        scene.environmentIntensity = 0.72;
+      } else {
+        // bedroom, cafe, darkroom tetap hangat & tidak wash out
+        scene.environmentIntensity = 0.40;
+      }
+      // Pass Utama ke Layar
+      renderer.render(scene, camera);
+
+      // Update CSS veil & dispatch state ke HUD / index.astro
+      root.style.setProperty('--sea-breach-veil', breachVeil.toFixed(3));
+      root.style.setProperty('--sea-mist-veil', mistVeil.toFixed(3));
+      root.style.setProperty('--sea-portal-flash', portalFlash.toFixed(3));
+
+      emitState(
+        {
+          index: chIdx,
+          chapter: ch,
+          localT,
+          progress: smoothProgress,
+          textOpacity,
+          subPovIndex,
+          portalActive,
+          portalKind: ch.portalOut,
+          theme: currentTheme,
+        },
+        now
+      );
+    };
+
+    // ========== Listeners & Kontrol Eksternal ==========
+    const onScroll = (): void => {
+      targetProgress = getScrollProgress();
+    };
+
+    const onPointerMove = (e: PointerEvent): void => {
+      pointerNx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+      pointerNy = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+    };
+
+    const scrollToChapter = (targetIdx: number, subPov = 0, instant = false): void => {
+      const clampedIdx = Math.max(0, Math.min(chapters.length - 1, targetIdx));
+      const r = ranges[clampedIdx];
+      let targetLocal = clampedIdx === chapters.length - 1 ? 0.5 : 0.08;
+      if (chapters[clampedIdx].id === 'sertifikat' && subPov === 1) {
+        targetLocal = 0.52;
+      } else if (chapters[clampedIdx].id === 'perjalanan' && subPov > 0) {
+        targetLocal = subPov === 1 ? 0.32 : 0.52;
+      }
+      const norm = clamp01(r.start + r.span * targetLocal);
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const top = Math.round(norm * maxScroll);
+      window.scrollTo({
+        top,
+        behavior: instant || reducedMotion ? 'auto' : 'smooth',
+      });
+    };
+
+    const onScrollToEvent = (ev: Event): void => {
+      const detail = (ev as CustomEvent<{ index: number; subPov?: number; instant?: boolean }>).detail;
+      if (detail && typeof detail.index === 'number') {
+        scrollToChapter(detail.index, detail.subPov ?? 0, Boolean(detail.instant));
+      }
+    };
+
+    const onTriggerPortalEvent = (ev: Event): void => {
+      const detail = (ev as CustomEvent<{ index?: number }>).detail;
+      const baseIdx =
+        detail && typeof detail.index === 'number'
+          ? detail.index
+          : findChapterIndex(smoothProgress, ranges);
+      scrollToChapter(baseIdx + 1, 0, false);
+    };
+
+    const onThemeEvent = (ev: Event): void => {
+      const detail = (ev as CustomEvent<{ theme: 'dark' | 'light' }>).detail;
+      if (detail?.theme === 'light' || detail?.theme === 'dark') {
+        currentTheme = detail.theme;
+        targetThemeMix = currentTheme === 'light' ? 1 : 0;
+      }
+    };
+
+    const themeObserver = new MutationObserver(() => {
+      const next = detectTheme();
+      if (next !== currentTheme) {
+        currentTheme = next;
+        targetThemeMix = next === 'light' ? 1 : 0;
+      }
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+
+    const onResize = (): void => {
+      updateSize();
+    };
+
+    const onContextLost = (e: Event): void => {
+      e.preventDefault();
+      cancelAnimationFrame(rafId);
+    };
+
+    const cleanup = (): void => {
+      if (destroyed) return;
+      destroyed = true;
+      cancelAnimationFrame(rafId);
+      restoreScreenPortalMaterial();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('sea:scroll-to', onScrollToEvent);
+      window.removeEventListener('sea:trigger-portal', onTriggerPortalEvent);
+      window.removeEventListener('sea:theme-change', onThemeEvent);
+      window.removeEventListener('pagehide', cleanup);
+      document.removeEventListener('astro:before-swap', cleanup);
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      themeObserver.disconnect();
+
+      portalApertureGeo.dispose();
+      barGeoX.dispose();
+      barGeoY.dispose();
+      barGeoZ.dispose();
+      cornerGeo.dispose();
+      innerGlowGeoX.dispose();
+      innerGlowGeoY.dispose();
+      portalLiveMat.dispose();
+      cubeTiMat.dispose();
+      cubeBrassMat.dispose();
+      cubeHairGlowMat.dispose();
+      portalRT.dispose();
+
+      underwaterWorld.dispose();
+      oceanWorld.dispose();
+      warmCozy.dispose();
+      tech.dispose();
+      bank.dispose();
+      renderer.dispose();
+      delete root.dataset.mounted;
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('sea:scroll-to', onScrollToEvent);
+    window.addEventListener('sea:trigger-portal', onTriggerPortalEvent);
+    window.addEventListener('sea:theme-change', onThemeEvent);
+    window.addEventListener('pagehide', cleanup);
+    document.addEventListener('astro:before-swap', cleanup);
+    canvas.addEventListener('webglcontextlost', onContextLost);
+
+    updateSize();
+    rafId = requestAnimationFrame(renderFrame);
+  }
+
+  initSeaCanvas();
+  document.addEventListener('astro:page-load', initSeaCanvas);
+  import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+</script>

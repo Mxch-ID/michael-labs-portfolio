@@ -1,0 +1,275 @@
+---
+import PortalChamber from '../PortalChamber.astro';
+import { portfolioData } from '../../data/portfolio';
+
+const p = portfolioData.profile;
+---
+
+<PortalChamber
+  id="profil"
+  code="CH 01"
+  title="Operator Sistem"
+  variant="blueprint"
+  width="lg"
+  statusTag="DOSSIER · WIB LIVE"
+>
+  <div class="profile-wrap mx-auto max-w-4xl py-2 sm:py-4">
+    <!-- Baris Atas: Nama Lengkap + Tanda Tangan Kaligrafi SVG -->
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-[var(--sea-line)] pb-5 sm:flex-nowrap">
+      <div class="min-w-0">
+        <p class="font-mono text-[10px] tracking-[0.22em] uppercase opacity-60">
+          Identitas Operator · TKJ &amp; Editing
+        </p>
+        <h3 class="mt-1 font-display text-2xl font-bold tracking-tight uppercase sm:text-4xl">
+          {p.fullName}
+        </h3>
+      </div>
+
+      <div
+        class="profile-signature shrink-0 cursor-pointer select-none sm:ml-auto"
+        tabindex="0"
+        aria-label="Tanda tangan kaligrafi Michael"
+      >
+        <svg
+          class="profile-sig-svg"
+          viewBox="0 0 468 252"
+          fill="none"
+          role="img"
+          aria-label="Tanda tangan Michael"
+        >
+          <defs>
+            <linearGradient id="michael-sig-grad" x1="20" y1="220" x2="448" y2="26" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" style="stop-color: var(--sig-start);" />
+              <stop offset="48%" style="stop-color: var(--sig-mid);" />
+              <stop offset="100%" style="stop-color: var(--sig-end);" />
+            </linearGradient>
+          </defs>
+
+          <path
+            class="sig-stroke sig-s1"
+            pathLength="100"
+            d="M 267 46 C 261 68, 253 84, 245 99 C 214 148, 66 206, 20 176 C 0 162, 62 106, 152 80 C 208 64, 244 74, 260 96 C 276 118, 282 174, 264 236"
+            stroke="url(#michael-sig-grad)"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            class="sig-stroke sig-s2"
+            pathLength="100"
+            d="M 250 118 C 274 78, 306 36, 322 21 C 327 16, 331 20, 326 29 C 312 58, 292 94, 270 128"
+            stroke="url(#michael-sig-grad)"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            class="sig-stroke sig-s2-swell"
+            pathLength="100"
+            d="M 326 29 C 312 58, 292 94, 270 128"
+            stroke="url(#michael-sig-grad)"
+            stroke-width="4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            opacity="0.88"
+          />
+          <path
+            class="sig-stroke sig-s3"
+            pathLength="100"
+            d="M 270 128 C 278 118, 286 106, 289 102 C 286 112, 281 120, 287 120 C 292 120, 300 107, 303 102 C 296 108, 294 118, 302 117 C 308 116, 320 96, 325 84 C 327 79, 322 79, 317 90 C 312 101, 309 112, 311 115 C 314 116, 322 100, 326 98 C 327 104, 322 113, 328 113 C 334 112, 342 98, 340 94 C 336 92, 330 102, 332 109 C 334 113, 344 106, 350 96 C 355 96, 358 84, 351 86 C 344 88, 342 104, 354 104 C 364 90, 378 68, 388 52"
+            stroke="url(#michael-sig-grad)"
+            stroke-width="2.3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            class="sig-stroke sig-s4"
+            pathLength="100"
+            d="M 388 52 C 378 68, 362 96, 356 108 C 351 118, 362 114, 378 100 C 402 80, 434 78, 446 98 C 460 120, 438 154, 398 156 C 362 158, 318 130, 236 154 C 192 167, 168 178, 178 187 C 190 198, 246 184, 296 152 C 344 120, 394 128, 410 158 C 417 171, 412 186, 400 198"
+            stroke="url(#michael-sig-grad)"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <ellipse
+            class="sig-stroke sig-i-dot"
+            pathLength="100"
+            cx="310"
+            cy="78"
+            rx="4.2"
+            ry="5.2"
+            transform="rotate(14 310 78)"
+            stroke="url(#michael-sig-grad)"
+            stroke-width="2.2"
+          />
+          <circle class="sig-dot sig-dot-m" cx="267" cy="46" r="2.6" fill="var(--sig-start)" />
+          <circle class="sig-dot sig-dot-l" cx="388" cy="52" r="3.4" fill="var(--sig-end)" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Baris Bawah: Foto & Jam WIB (kiri) | Bio & CV (kanan) -->
+    <div class="mt-6 grid grid-cols-1 items-start gap-6 sm:grid-cols-[auto_1fr] sm:gap-9">
+      <div class="flex flex-col items-start">
+        <div class="relative aspect-square w-36 overflow-hidden border border-[var(--sea-line)] p-1.5 sm:w-44">
+          <img
+            src={p.photo}
+            alt={p.photoAlt}
+            loading="lazy"
+            decoding="async"
+            class="size-full object-cover object-top"
+          />
+        </div>
+
+        <div class="mt-3 space-y-1 font-mono text-[10px] tracking-[0.16em] uppercase">
+          <p class="font-semibold">{p.location}</p>
+          <p class="flex items-center gap-2 tabular-nums opacity-75">
+            <span class="size-1.5 rounded-full bg-rose-500" aria-hidden="true"></span>
+            <span id="profile-wib-clock">--:--:-- WIB</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-col justify-between gap-6 sm:self-center">
+        <p class="max-w-[60ch] text-sm leading-relaxed opacity-90 sm:text-base">
+          {p.bio}
+        </p>
+
+        <dl class="grid grid-cols-2 gap-3 border-t border-[var(--sea-line)] pt-4 font-mono text-[11px] sm:grid-cols-3">
+          <div>
+            <dt class="text-[9px] tracking-[0.18em] uppercase opacity-55">Fokus Utama</dt>
+            <dd class="mt-0.5 font-medium">TKJ &amp; Editing</dd>
+          </div>
+          <div>
+            <dt class="text-[9px] tracking-[0.18em] uppercase opacity-55">Domisili</dt>
+            <dd class="mt-0.5 font-medium">Jombang, ID</dd>
+          </div>
+          <div>
+            <dt class="text-[9px] tracking-[0.18em] uppercase opacity-55">Status</dt>
+            <dd class="mt-0.5 font-medium">Aktif Berkarya</dd>
+          </div>
+        </dl>
+
+        <div>
+          <a
+            href={p.cvUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group inline-flex items-center gap-2 border border-[var(--sea-line)] px-4 py-2.5 font-mono text-[11px] font-medium tracking-[0.18em] uppercase transition-colors hover:bg-current/10"
+          >
+            <span>{p.cvLabel}</span>
+            <svg
+              class="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path d="M7 17 17 7" stroke-linecap="round" />
+              <path d="M8 7h9v9" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</PortalChamber>
+
+<style>
+  .profile-wrap {
+    --sig-start: #be123c;
+    --sig-mid: #f43f5e;
+    --sig-end: #fecdd3;
+  }
+
+  :global(html[data-theme="morning"]) .profile-wrap {
+    --sig-start: #5e0017;
+    --sig-mid: #8a0a28;
+    --sig-end: #b30f38;
+  }
+
+  .profile-signature {
+    transform: rotate(-3deg);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    outline: none;
+  }
+
+  .profile-signature:hover,
+  .profile-signature:focus-visible {
+    transform: rotate(-1.5deg) scale(1.05);
+  }
+
+  .profile-sig-svg {
+    width: clamp(10.5rem, 21vw, 15rem);
+    height: auto;
+    overflow: visible;
+  }
+
+  .sig-stroke {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 0;
+  }
+
+  .sig-dot {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .profile-signature:hover .sig-s1,
+  .profile-signature:focus-visible .sig-s1 { animation: sigDraw 0.48s cubic-bezier(0.4, 0, 0.2, 1) both; }
+  .profile-signature:hover .sig-s2,
+  .profile-signature:focus-visible .sig-s2 { animation: sigDraw 0.34s cubic-bezier(0.4, 0, 0.2, 1) 0.3s both; }
+  .profile-signature:hover .sig-s2-swell,
+  .profile-signature:focus-visible .sig-s2-swell { animation: sigDraw 0.22s cubic-bezier(0.4, 0, 0.2, 1) 0.42s both; }
+  .profile-signature:hover .sig-s3,
+  .profile-signature:focus-visible .sig-s3 { animation: sigDraw 0.46s cubic-bezier(0.4, 0, 0.2, 1) 0.54s both; }
+  .profile-signature:hover .sig-s4,
+  .profile-signature:focus-visible .sig-s4 { animation: sigDraw 0.54s cubic-bezier(0.35, 0, 0.2, 1) 0.84s both; }
+  .profile-signature:hover .sig-i-dot,
+  .profile-signature:focus-visible .sig-i-dot { animation: sigDraw 0.2s ease 1.18s both; }
+  .profile-signature:hover .sig-dot-m,
+  .profile-signature:focus-visible .sig-dot-m { animation: sigPop 0.25s ease 0s both; }
+  .profile-signature:hover .sig-dot-l,
+  .profile-signature:focus-visible .sig-dot-l { animation: sigPop 0.28s ease 0.96s both; }
+
+  @keyframes sigDraw {
+    from { stroke-dashoffset: 100; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  @keyframes sigPop {
+    0% { transform: scale(0); opacity: 0; }
+    65% { transform: scale(1.25); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .profile-signature:hover .sig-stroke,
+    .profile-signature:hover .sig-dot,
+    .profile-signature:focus-visible .sig-stroke,
+    .profile-signature:focus-visible .sig-dot {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  const clockEl = document.getElementById('profile-wib-clock');
+  const wibFormatter = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Jakarta',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  });
+
+  function updateWibClock() {
+    if (!clockEl) return;
+    clockEl.textContent = `${wibFormatter.format(new Date())} WIB`;
+  }
+
+  updateWibClock();
+  const timer = window.setInterval(updateWibClock, 1000);
+  window.addEventListener('pagehide', () => window.clearInterval(timer), { once: true });
+</script>

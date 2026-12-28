@@ -1,16 +1,1656 @@
 ---
+import SeaCanvas from '../components/SeaCanvas.astro';
+import { chapters, portfolioData, type WorldKey } from '../data/portfolio';
+
+const totalRawWeight = Math.max(
+  0.001,
+  chapters.reduce((sum, ch) => sum + ch.scrollWeight, 0)
+);
+// Pertahankan rasio persis terhadap buildChapterRanges() di SeaCanvas.astro;
+// normalisasi otomatis bila scrollWeight memakai skala besar (> 40).
+const scrollableVh = totalRawWeight > 40 ? 1650 : Math.round(totalRawWeight * 115);
+
+const serializedPayload = JSON.stringify({
+  chapters: chapters.map((ch) => ({
+    id: ch.id,
+    env: ch.env,
+    inkMode: ch.inkMode,
+    worldKey: ch.worldKey,
+    portalOut: ch.portalOut,
+    scrollWeight: ch.scrollWeight,
+  })),
+  certificates: portfolioData.certificates.items.slice(0, 6).map((item) => ({
+    title: item.title,
+    badge: item.badge,
+    image: item.image,
+  })),
+  projects: portfolioData.projects.items.slice(0, 2).map((item) => ({
+    title: item.title,
+    badge: item.badge,
+    tags: [...item.tags],
+    image: item.image,
+  })),
+  studioLogo: portfolioData.studio.logo,
+  timeline: {
+    tech: portfolioData.timeline.tech.map((t) => ({
+      year: t.year,
+      role: t.role,
+    })),
+    creative: portfolioData.timeline.creative.map((c) => ({
+      year: c.year,
+      role: c.role,
+    })),
+  },
+}).replace(/</g, '\\u003c');
+
+const SHORT_LABELS: Record<WorldKey, string> = {
+  underwater: 'INTRO',
+  'ocean-dock': '00',
+  'ocean-watchtower': '01',
+  bedroom: '02',
+  atelier: '03',
+  cafe: '04',
+  lab: '05',
+  gallery: '06',
+  darkroom: '07',
+  skybridge: '08',
+  'ocean-horizon': 'FINALE',
+};
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
+<!doctype html>
+<html lang="id" data-theme="dark" data-env="underwater" data-ink="light" data-chapter="intro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portofolio Interaktif 3D — Perjalanan Lintas Dimensi</title>
+    <meta
+      name="description"
+      content="Portofolio interaktif 3D berbasis Astro dan Three.js: perjalanan dari dasar laut kaca, kamar setup warm cozy, atelier, kafe malam, lab Windows 11, galeri proyek, darkroom AEST, hingga koridor waktu 2021–2026."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      try {
+        var saved = localStorage.getItem('portfolio-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch (_err) {
+        // Abaikan bila localStorage diblokir
+      }
+    </script>
+  </head>
+
+  <body>
+    <SeaCanvas />
+
+    <!-- Lintasan scroll virtual (proporsional dengan scrollWeight di portfolio.ts) -->
+    <main
+      id="scroll-track"
+      style={`height: calc(${scrollableVh}vh + 100vh);`}
+      aria-label="Lintasan perjalanan portofolio 3D"
+    >
+      <div class="sr-only">
+        Gunakan tombol gulir halaman, tombol panah atas/bawah, atau bilah navigasi bawah untuk berpindah antarbabak portofolio 3D.
+      </div>
+    </main>
+
+    <!-- Lapisan HUD Mengambang -->
+    <div id="hud-root" class="hud-root">
+      <!-- Garis progres ultra-tipis di tepi atas -->
+      <div class="hud-top-rail" aria-hidden="true">
+        <div id="hud-top-progress" class="hud-top-progress"></div>
+      </div>
+
+      <!-- Bar Atas Minimal -->
+      <header class="hud-topbar">
+        <div class="hud-brand-group">
+          <span id="hud-chapter-code" class="hud-code-pill">INTRO</span>
+          <span id="hud-chapter-env" class="hud-env-label">BAWAH LAUT</span>
+        </div>
+
+        <button
+          id="btn-theme-toggle"
+          type="button"
+          class="hud-glass-btn hud-theme-btn"
+          aria-label="Ganti tema antara Malam dan Pagi"
+          aria-pressed="false"
+        >
+          <span class="theme-dot" aria-hidden="true"></span>
+          <span id="theme-label">Malam</span>
+        </button>
+      </header>
+
+      <!-- Kartu Narasi Babak (posisi adaptif agar objek hero 3D tetap bersih) -->
+      <section
+        id="hud-card"
+        class="hud-card"
+        data-side="center"
+        data-world="underwater"
+        aria-live="polite"
+      >
+        <p id="hud-eyebrow" class="hud-eyebrow">INTRO · PERMUKAAN</p>
+        <h1 id="hud-title" class="hud-title">Dari Dasar Laut Menuju Cakrawala</h1>
+        <p id="hud-body" class="hud-body">
+          Gulir perlahan untuk naik menembus permukaan air kaca dan masuk ke setiap ruang kerja, proyek, dan perjalanan kreatif.
+        </p>
+
+        <div id="hud-meta-pills" class="hud-meta-pills"></div>
+        <div id="hud-subpov-group" class="hud-subpov-group" hidden></div>
+
+        <div id="hud-actions" class="hud-actions">
+          <button id="btn-primary-cta" type="button" class="hud-btn-primary">
+            Naik ke Permukaan ↓
+          </button>
+          <button id="btn-secondary-cta" type="button" class="hud-btn-secondary" hidden>
+            Lihat Detail
+          </button>
+        </div>
+      </section>
+
+      <!-- Petunjuk Gulir Halus (tampil di INTRO) -->
+      <div id="hud-scroll-hint" class="hud-scroll-hint" aria-hidden="true">
+        <span class="scroll-line"></span>
+        <span>SCROLL</span>
+      </div>
+
+      <!-- Skip Dock Bawah -->
+      <nav class="hud-dock-wrap" aria-label="Navigasi cepat antarbabak">
+        <div class="hud-dock">
+          <div class="hud-dock-items">
+            {chapters.map((ch, idx) => (
+              <button
+                type="button"
+                class="hud-dock-btn"
+                data-nav-idx={idx}
+                aria-current={idx === 0 ? 'step' : undefined}
+              >
+                {SHORT_LABELS[ch.worldKey] ?? String(idx).padStart(2, '0')}
+              </button>
+            ))}
+          </div>
+          <span id="hud-chapter-count" class="hud-dock-count">
+            01 / {String(chapters.length).padStart(2, '0')}
+          </span>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Modal Pratinjau (Sertifikat / Studi Kasus / Linimasa) -->
+    <div id="hud-modal" class="hud-modal" role="dialog" aria-modal="true" aria-labelledby="hud-modal-title" hidden>
+      <div id="hud-modal-backdrop" class="hud-modal-backdrop"></div>
+      <div class="hud-modal-panel">
+        <div class="hud-modal-header">
+          <div>
+            <p id="hud-modal-sub" class="hud-modal-sub">ARSIP</p>
+            <h2 id="hud-modal-title" class="hud-modal-title">Detail</h2>
+          </div>
+          <button id="btn-modal-close" type="button" class="hud-modal-close" aria-label="Tutup panel detail">
+            ×
+          </button>
+        </div>
+        <div id="hud-modal-body" class="hud-modal-body"></div>
+      </div>
+    </div>
+
+    <script
+      type="application/json"
+      id="portfolio-hud-data"
+      set:html={serializedPayload}
+    ></script>
+
+    <style>
+            /* Perketat lebar kartu samping agar tidak pernah menyentuh objek hero kanan/kiri */
+      .hud-card[data-side='left'],
+      .hud-card[data-side='right'] {
+        max-width: min(25.5rem, 36vw);
+      }
+
+      /* Frosted glass super halus khusus ruang ramai/terang: INTRO, CH 02 POV01, CH 04 Kafe, CH 07 Darkroom */
+      .hud-card[data-world='underwater'],
+      .hud-card[data-world='bedroom'],
+      .hud-card[data-world='cafe'],
+      .hud-card[data-world='darkroom'] {
+        padding: 1.05rem 1.25rem;
+        border-radius: 1rem;
+        background: rgba(6, 12, 22, 0.58);
+        border: 1px solid rgba(248, 250, 252, 0.14);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34);
+      }
+
+      /* INTRO: taruh lebih rendah di zona pasir gelap, jauh di bawah gerombolan ikan terang */
+      .hud-card[data-world='underwater'] {
+        bottom: clamp(4.65rem, 8.2vh, 5.8rem);
+        max-width: min(37rem, 80vw);
+        gap: 0.55rem;
+      }
+
+      .hud-card[data-world='underwater'] .hud-title {
+        font-size: clamp(1.55rem, 2.9vw, 2.3rem);
+      }
+
+      /* CH 02 POV 02 (6 Sertifikat) & CH 06 (2 Studi Kasus Galeri):
+         Ubah jadi dock horizontal bawah yang ramping — seluruh bingkai karya 100% BEBAS! */
+      .hud-card[data-world='bedroom'][data-subpov='1'],
+      .hud-card[data-world='gallery'] {
+        top: auto;
+        left: 50%;
+        right: auto;
+        bottom: clamp(4.65rem, 8.2vh, 5.8rem);
+        transform: translateX(-50%);
+        width: min(64rem, 92vw);
+        max-width: none;
+        padding: 0.9rem 1.25rem;
+        border-radius: 1rem;
+        background: rgba(8, 12, 20, 0.72);
+        border: 1px solid rgba(248, 250, 252, 0.16);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) auto;
+        grid-template-areas:
+          'eyebrow actions'
+          'title actions'
+          'body subpov';
+        column-gap: 1.5rem;
+        row-gap: 0.25rem;
+        align-items: center;
+      }
+
+      .hud-card[data-world='bedroom'][data-subpov='1'] .hud-eyebrow,
+      .hud-card[data-world='gallery'] .hud-eyebrow {
+        grid-area: eyebrow;
+      }
+
+      .hud-card[data-world='bedroom'][data-subpov='1'] .hud-title,
+      .hud-card[data-world='gallery'] .hud-title {
+        grid-area: title;
+        font-size: clamp(1.2rem, 2vw, 1.65rem);
+      }
+
+      .hud-card[data-world='bedroom'][data-subpov='1'] .hud-body,
+      .hud-card[data-world='gallery'] .hud-body {
+        grid-area: body;
+        font-size: 0.84rem;
+        max-width: none;
+      }
+
+      .hud-card[data-world='bedroom'][data-subpov='1'] .hud-meta-pills,
+      .hud-card[data-world='gallery'] .hud-meta-pills {
+        display: none;
+      }
+
+      .hud-card[data-world='bedroom'][data-subpov='1'] .hud-subpov-group {
+        grid-area: subpov;
+        justify-self: end;
+      }
+
+      .hud-card[data-world='bedroom'][data-subpov='1'] .hud-actions,
+      .hud-card[data-world='gallery'] .hud-actions {
+        grid-area: actions;
+        justify-self: end;
+        margin-top: 0;
+      }
+
+      /* CH 08 Skybridge: rampingkan header di atas supaya lorong & gerbang cahaya 100% terbuka */
+      .hud-card[data-world='skybridge'] {
+        top: max(3.65rem, calc(env(safe-area-inset-top) + 3.0rem));
+        bottom: auto;
+        max-width: min(44rem, 86vw);
+        gap: 0.42rem;
+        padding: 0.65rem 1.2rem 0.78rem;
+        border-radius: 1rem;
+        background: rgba(7, 14, 28, 0.54);
+        border: 1px solid rgba(148, 197, 255, 0.14);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+      }
+
+      .hud-card[data-world='skybridge'] .hud-title {
+        font-size: clamp(1.32rem, 2.2vw, 1.85rem);
+      }
+
+      .hud-card[data-world='skybridge'] .hud-body {
+        font-size: 0.84rem;
+        line-height: 1.42;
+        max-width: 60ch;
+      }
+
+      .hud-card[data-world='skybridge'] .hud-meta-pills {
+        display: none;
+      }
+
+      /* FINALE: kartu kaca alabaster ramping di pita air bawah (nol tabrak cincin kompas!) */
+      .hud-card[data-world='ocean-horizon'] {
+        bottom: clamp(4.65rem, 8vh, 5.65rem);
+        max-width: min(40rem, 86vw);
+        gap: 0.45rem;
+        padding: 0.85rem 1.35rem;
+        border-radius: 1.05rem;
+        background: rgba(234, 238, 242, 0.72);
+        border: 1px solid rgba(15, 23, 42, 0.14);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+      }
+
+      .hud-card[data-world='ocean-horizon'] .hud-title {
+        font-size: clamp(1.42rem, 2.4vw, 2.05rem);
+      }
+
+      .hud-card[data-world='ocean-horizon'] .hud-body {
+        font-size: 0.88rem;
+        line-height: 1.48;
+        max-width: 54ch;
+      }
+      :root {
+        --font-display: 'Outfit', system-ui, sans-serif;
+        --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+        --ink-primary: #f8fafc;
+        --ink-secondary: rgba(226, 232, 240, 0.86);
+        --ink-muted: rgba(203, 213, 225, 0.68);
+        --hud-surface: rgba(8, 15, 26, 0.48);
+        --hud-surface-strong: rgba(10, 17, 30, 0.72);
+        --hud-border: rgba(248, 250, 252, 0.16);
+        --hud-accent: #f5b675;
+        --hud-accent-ink: #0f172a;
+        --hud-shadow: 0 2px 18px rgba(0, 0, 0, 0.36);
+        --card-text-shadow: 0 2px 24px rgba(2, 8, 18, 0.55);
+      }
+
+      html[data-ink='dark'] {
+        --ink-primary: #0f172a;
+        --ink-secondary: rgba(15, 23, 42, 0.84);
+        --ink-muted: rgba(30, 41, 59, 0.68);
+        --hud-surface: rgba(248, 250, 252, 0.62);
+        --hud-surface-strong: rgba(241, 245, 249, 0.82);
+        --hud-border: rgba(15, 23, 42, 0.16);
+        --hud-accent: #0f172a;
+        --hud-accent-ink: #f8fafc;
+        --hud-shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+        --card-text-shadow: none;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        min-height: 100%;
+        background: #041524;
+        color: var(--ink-primary);
+        font-family: var(--font-body);
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+
+      html[data-theme='light'],
+      html[data-theme='light'] body {
+        background: #cad6e2;
+      }
+
+      #scroll-track {
+        position: relative;
+        width: 100%;
+        z-index: 1;
+        pointer-events: none;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+      }
+
+      /* ========== HUD Root ========== */
+      .hud-root {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        pointer-events: none;
+        color: var(--ink-primary);
+        transition: color 0.38s ease;
+      }
+
+      .hud-top-rail {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: rgba(148, 163, 184, 0.18);
+      }
+
+      .hud-top-progress {
+        height: 100%;
+        width: 0%;
+        background: var(--hud-accent);
+        transition: background-color 0.35s ease;
+      }
+
+      /* ========== Top Bar ========== */
+      .hud-topbar {
+        position: fixed;
+        top: max(1rem, env(safe-area-inset-top));
+        left: clamp(1rem, 3.8vw, 3.2rem);
+        right: clamp(1rem, 3.8vw, 3.2rem);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      .hud-brand-group {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+      }
+
+      .hud-code-pill {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        padding: 0.42rem 0.76rem;
+        border-radius: 999px;
+        background: var(--hud-surface);
+        border: 1px solid var(--hud-border);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        box-shadow: var(--hud-shadow);
+      }
+
+      .hud-env-label {
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        letter-spacing: 0.14em;
+        color: var(--ink-muted);
+        text-shadow: var(--card-text-shadow);
+      }
+
+      .hud-glass-btn {
+        pointer-events: auto;
+        cursor: pointer;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        color: var(--ink-primary);
+        background: var(--hud-surface);
+        border: 1px solid var(--hud-border);
+        border-radius: 999px;
+        padding: 0.42rem 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.48rem;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        transition: transform 0.2s ease, background-color 0.3s ease, border-color 0.3s ease;
+      }
+
+      .hud-glass-btn:hover {
+        transform: translateY(-1px);
+        background: var(--hud-surface-strong);
+      }
+
+      .theme-dot {
+        width: 0.52rem;
+        height: 0.52rem;
+        border-radius: 999px;
+        background: #60a5fa;
+        box-shadow: 0 0 10px rgba(96, 165, 250, 0.75);
+      }
+
+      html[data-theme='light'] .theme-dot {
+        background: #f59e0b;
+        box-shadow: 0 0 10px rgba(245, 158, 11, 0.75);
+      }
+
+      /* ========== Kartu Narasi Adaptif ========== */
+      .hud-card {
+        position: fixed;
+        pointer-events: auto;
+        max-width: min(29.5rem, 42vw);
+        display: flex;
+        flex-direction: column;
+        gap: 0.72rem;
+        text-shadow: var(--card-text-shadow);
+        transition: opacity 0.16s linear;
+        will-change: opacity;
+      }
+
+      .hud-card.is-hidden {
+        pointer-events: none;
+      }
+
+      .hud-card[data-side='left'] {
+        left: clamp(1.25rem, 4.5vw, 4.5rem);
+        top: 50%;
+        transform: translateY(-50%);
+      }
+
+      .hud-card[data-side='right'] {
+        right: clamp(1.25rem, 4.5vw, 4.5rem);
+        top: 50%;
+        transform: translateY(-50%);
+      }
+
+      .hud-card[data-side='center'] {
+        left: 50%;
+        bottom: clamp(5.2rem, 12vh, 8.2rem);
+        transform: translateX(-50%);
+        max-width: min(40rem, 84vw);
+        text-align: center;
+        align-items: center;
+      }
+
+      /* Koridor Waktu: jaga jalur tengah & totem kanan-kiri tetap lapang */
+      .hud-card[data-world='skybridge'] {
+        top: max(4.4rem, calc(env(safe-area-inset-top) + 3.6rem));
+        bottom: auto;
+      }
+
+      .hud-eyebrow {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--hud-accent);
+      }
+
+      .hud-title {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(1.75rem, 3.6vw, 2.85rem);
+        font-weight: 700;
+        line-height: 1.08;
+        letter-spacing: -0.025em;
+        color: var(--ink-primary);
+      }
+
+      .hud-card[data-world='skybridge'] .hud-title {
+        font-size: clamp(1.5rem, 2.9vw, 2.35rem);
+      }
+
+      .hud-body {
+        margin: 0;
+        font-size: clamp(0.92rem, 1.15vw, 1.03rem);
+        line-height: 1.62;
+        color: var(--ink-secondary);
+        max-width: 44ch;
+      }
+
+      .hud-meta-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        align-items: center;
+      }
+
+      .hud-card[data-side='center'] .hud-meta-pills {
+        justify-content: center;
+      }
+
+      :global(.hud-pill) {
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        letter-spacing: 0.06em;
+        padding: 0.28rem 0.62rem;
+        border-radius: 999px;
+        background: var(--hud-surface);
+        border: 1px solid var(--hud-border);
+        color: var(--ink-secondary);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+      }
+
+      :global(.hud-studio-chip) {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.26rem 0.68rem 0.26rem 0.34rem;
+        border-radius: 999px;
+        background: var(--hud-surface);
+        border: 1px solid var(--hud-border);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        color: var(--ink-primary);
+      }
+
+      :global(.hud-studio-chip img) {
+        width: 1.35rem;
+        height: 1.35rem;
+        border-radius: 999px;
+        object-fit: cover;
+        background: rgba(15, 23, 42, 0.7);
+      }
+
+      .hud-subpov-group {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+      }
+
+      .hud-subpov-group[hidden] {
+        display: none;
+      }
+
+      :global(.hud-subpov-btn) {
+        cursor: pointer;
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        padding: 0.32rem 0.72rem;
+        border-radius: 999px;
+        border: 1px solid var(--hud-border);
+        background: var(--hud-surface);
+        color: var(--ink-muted);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        transition: all 0.2s ease;
+      }
+
+      :global(.hud-subpov-btn.is-active) {
+        background: var(--hud-accent);
+        color: var(--hud-accent-ink);
+        border-color: transparent;
+      }
+
+      .hud-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin-top: 0.25rem;
+      }
+
+      .hud-card[data-side='center'] .hud-actions {
+        justify-content: center;
+      }
+
+      .hud-btn-primary,
+      .hud-btn-secondary {
+        cursor: pointer;
+        font-family: var(--font-body);
+        font-size: 0.86rem;
+        font-weight: 600;
+        padding: 0.62rem 1.15rem;
+        border-radius: 999px;
+        transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.25s ease;
+      }
+
+      .hud-btn-primary {
+        border: 1px solid transparent;
+        background: var(--hud-accent);
+        color: var(--hud-accent-ink);
+        box-shadow: var(--hud-shadow);
+      }
+
+      .hud-btn-secondary {
+        border: 1px solid var(--hud-border);
+        background: var(--hud-surface);
+        color: var(--ink-primary);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+      }
+
+      .hud-btn-secondary[hidden] {
+        display: none;
+      }
+
+      .hud-btn-primary:hover,
+      .hud-btn-secondary:hover {
+        transform: translateY(-1px);
+      }
+
+      /* ========== Scroll Hint (INTRO) ========== */
+      .hud-scroll-hint {
+        position: fixed;
+        right: clamp(1.2rem, 3.8vw, 3.2rem);
+        bottom: max(4.9rem, calc(env(safe-area-inset-bottom) + 4.4rem));
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.45rem;
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        letter-spacing: 0.2em;
+        color: var(--ink-muted);
+        transition: opacity 0.35s ease;
+      }
+
+      .scroll-line {
+        width: 1px;
+        height: 2.2rem;
+        background: linear-gradient(180deg, transparent 0%, var(--hud-accent) 100%);
+      }
+
+      /* ========== Bottom Skip Dock ========== */
+      .hud-dock-wrap {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: max(1rem, env(safe-area-inset-bottom));
+        display: flex;
+        justify-content: center;
+        padding: 0 0.85rem;
+      }
+
+      .hud-dock {
+        pointer-events: auto;
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        max-width: 100%;
+        padding: 0.34rem 0.5rem 0.34rem 0.4rem;
+        border-radius: 999px;
+        background: var(--hud-surface);
+        border: 1px solid var(--hud-border);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        box-shadow: var(--hud-shadow);
+      }
+
+      .hud-dock-items {
+        display: flex;
+        align-items: center;
+        gap: 0.18rem;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      .hud-dock-items::-webkit-scrollbar {
+        display: none;
+      }
+
+      .hud-dock-btn {
+        cursor: pointer;
+        flex: 0 0 auto;
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        padding: 0.38rem 0.62rem;
+        border-radius: 999px;
+        border: 0;
+        background: transparent;
+        color: var(--ink-muted);
+        transition: color 0.2s ease, background-color 0.2s ease;
+      }
+
+      .hud-dock-btn:hover {
+        color: var(--ink-primary);
+      }
+
+      .hud-dock-btn[aria-current='step'] {
+        background: var(--hud-accent);
+        color: var(--hud-accent-ink);
+      }
+
+      .hud-dock-count {
+        flex: 0 0 auto;
+        font-family: var(--font-mono);
+        font-size: 0.66rem;
+        letter-spacing: 0.08em;
+        color: var(--ink-muted);
+        padding: 0 0.4rem 0 0.55rem;
+        border-left: 1px solid var(--hud-border);
+      }
+
+      /* ========== Modal Detail ========== */
+      .hud-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: grid;
+        place-items: center;
+        padding: 1.25rem;
+      }
+
+      .hud-modal[hidden] {
+        display: none;
+      }
+
+      .hud-modal-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(3, 8, 16, 0.72);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+      }
+
+      .hud-modal-panel {
+        position: relative;
+        z-index: 1;
+        width: min(54rem, 100%);
+        max-height: min(84vh, 52rem);
+        display: flex;
+        flex-direction: column;
+        border-radius: 1.25rem;
+        background: rgba(11, 17, 29, 0.94);
+        border: 1px solid rgba(248, 250, 252, 0.16);
+        color: #f8fafc;
+        overflow: hidden;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.52);
+      }
+
+      .hud-modal-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1.2rem 1.4rem;
+        border-bottom: 1px solid rgba(248, 250, 252, 0.1);
+      }
+
+      .hud-modal-sub {
+        margin: 0 0 0.25rem;
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        letter-spacing: 0.14em;
+        color: #f5b675;
+        text-transform: uppercase;
+      }
+
+      .hud-modal-title {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 1.35rem;
+        font-weight: 700;
+      }
+
+      .hud-modal-close {
+        cursor: pointer;
+        width: 2.15rem;
+        height: 2.15rem;
+        border-radius: 999px;
+        border: 1px solid rgba(248, 250, 252, 0.18);
+        background: rgba(255, 255, 255, 0.06);
+        color: #f8fafc;
+        font-size: 1.35rem;
+        line-height: 1;
+      }
+
+      .hud-modal-body {
+        padding: 1.25rem 1.4rem 1.5rem;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+
+      :global(.modal-grid) {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+        gap: 1rem;
+      }
+
+      :global(.modal-card) {
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+        padding: 0.72rem;
+        border-radius: 0.85rem;
+        background: rgba(30, 41, 59, 0.48);
+        border: 1px solid rgba(248, 250, 252, 0.1);
+      }
+
+      :global(.modal-card img) {
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        object-fit: cover;
+        border-radius: 0.55rem;
+        background: #0f172a;
+      }
+
+      :global(.modal-card-badge) {
+        font-family: var(--font-mono);
+        font-size: 0.65rem;
+        letter-spacing: 0.1em;
+        color: #7dd3fc;
+        text-transform: uppercase;
+      }
+
+      :global(.modal-card-title) {
+        margin: 0;
+        font-size: 0.92rem;
+        font-weight: 600;
+        line-height: 1.35;
+      }
+
+      :global(.modal-tags) {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+      }
+
+      :global(.modal-tag) {
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        padding: 0.18rem 0.5rem;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.78);
+        color: rgba(226, 232, 240, 0.84);
+      }
+
+      :global(.timeline-cols) {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+        gap: 1.25rem;
+      }
+
+      :global(.timeline-col-title) {
+        margin: 0 0 0.75rem;
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      :global(.timeline-col-title.is-tech) {
+        color: #38bdf8;
+      }
+
+      :global(.timeline-col-title.is-creative) {
+        color: #f59e0b;
+      }
+
+      :global(.timeline-list) {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+      }
+
+      :global(.timeline-item) {
+        display: grid;
+        grid-template-columns: 3.4rem 1fr;
+        gap: 0.65rem;
+        align-items: baseline;
+        padding: 0.58rem 0.75rem;
+        border-radius: 0.65rem;
+        background: rgba(30, 41, 59, 0.45);
+        border: 1px solid rgba(248, 250, 252, 0.08);
+      }
+
+      :global(.timeline-year) {
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        font-weight: 600;
+        color: #f8fafc;
+      }
+
+      :global(.timeline-role) {
+        font-size: 0.86rem;
+        color: rgba(226, 232, 240, 0.88);
+      }
+
+      /* ========== Responsif Ponsel ========== */
+      @media (max-width: 768px) {
+        .hud-env-label {
+          display: none;
+        }
+
+        .hud-card,
+        .hud-card[data-side='left'],
+        .hud-card[data-side='right'],
+        .hud-card[data-side='center'] {
+          left: 1rem;
+          right: 1rem;
+          top: auto;
+          bottom: max(4.75rem, calc(env(safe-area-inset-bottom) + 4.3rem));
+          transform: none;
+          max-width: none;
+          text-align: left;
+          align-items: flex-start;
+          padding: 0.9rem 1rem;
+          border-radius: 1rem;
+          background: var(--hud-surface);
+          border: 1px solid var(--hud-border);
+          backdrop-filter: blur(12px);
+          -webkit-backdrop-filter: blur(12px);
+        }
+
+        .hud-card[data-world='skybridge'] {
+          top: max(4.15rem, calc(env(safe-area-inset-top) + 3.4rem));
+          bottom: auto;
+        }
+
+        .hud-card[data-side='center'] .hud-meta-pills,
+        .hud-card[data-side='center'] .hud-actions {
+          justify-content: flex-start;
+        }
+
+        .hud-scroll-hint {
+          display: none;
+        }
+
+        .hud-dock-count {
+          display: none;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .hud-card,
+        .hud-root,
+        .hud-glass-btn,
+        .hud-btn-primary,
+        .hud-btn-secondary {
+          transition: none;
+        }
+      }
+    </style>
+
+    <script>
+      interface PayloadChapter {
+        id: string;
+        env: 'underwater' | 'ocean' | 'indoor';
+        inkMode: 'light' | 'dark';
+        worldKey: string;
+        portalOut: string;
+        scrollWeight: number;
+      }
+
+      interface PayloadCert {
+        title: string;
+        badge: string;
+        image: string;
+      }
+
+      interface PayloadProject {
+        title: string;
+        badge: string;
+        tags: string[];
+        image: string;
+      }
+
+      interface PayloadTimelineEntry {
+        year: string;
+        role: string;
+      }
+
+      interface HudPayload {
+        chapters: PayloadChapter[];
+        certificates: PayloadCert[];
+        projects: PayloadProject[];
+        studioLogo: string;
+        timeline: {
+          tech: PayloadTimelineEntry[];
+          creative: PayloadTimelineEntry[];
+        };
+      }
+
+      interface SeaStateDetail {
+        index: number;
+        chapter: PayloadChapter;
+        localT: number;
+        progress: number;
+        textOpacity: number;
+        subPovIndex: number;
+        portalActive: boolean;
+        portalKind: string;
+        theme: 'dark' | 'light';
+      }
+
+      interface ChapterCopy {
+        code: string;
+        envLabel: string;
+        eyebrow: string;
+        title: string;
+        body: string;
+        side: 'left' | 'right' | 'center';
+        pills: string[];
+        cta: string;
+        secondaryKind?: 'certs' | 'projects' | 'timeline';
+        secondaryLabel?: string;
+        subPovs?: Array<{ label: string; eyebrow?: string; title?: string; body?: string }>;
+      }
+
+      const CHAPTER_COPY: Record<string, ChapterCopy> = {
+        underwater: {
+          code: 'INTRO',
+          envLabel: 'BAWAH LAUT',
+          eyebrow: 'INTRO · JENDELA SNELL',
+          title: 'Dari Dasar Laut Menuju Cakrawala',
+          body: 'Gulir perlahan untuk menembus permukaan air kaca tenang dan menjelajahi ruang kerja, arsip proyek, serta linimasa karier lintas dimensi.',
+          side: 'center',
+          pills: ['ASTRO + THREE.JS', 'PORTAL LIVE', '11 BABAK'],
+          cta: 'Naik ke Permukaan ↓',
+        },
+        'ocean-dock': {
+          code: 'CH 00',
+          envLabel: 'DERMAGA',
+          eyebrow: 'CH 00 · DERMAGA OBSERVATORIUM',
+          title: 'Titik Berangkat di Air Kaca Tenang',
+          body: 'Rangkaian portofolio yang memadukan presisi rekayasa sistem dengan ketelitian visual. Pantulan penuh cermin planar membingkai perjalanan dari laut terbuka menuju ruang dalam.',
+          side: 'left',
+          pills: ['IT & JARINGAN', 'DESAIN & VIDEO', 'REFLEKSI PLANAR'],
+          cta: 'Menuju Watchtower →',
+        },
+        'ocean-watchtower': {
+          code: 'CH 01',
+          envLabel: 'WATCHTOWER',
+          eyebrow: 'CH 01 · MENARA PENGAWAS',
+          title: 'Menjaga Fokus dari Atas Cakrawala',
+          body: 'Dari instalasi sistem operasi hingga produksi visual, setiap langkah dipandu struktur yang terukur. Saat siap, kubus portal merakit tepat di ruang kiri.',
+          side: 'left',
+          pills: ['ARSITEKTUR RAPI', 'KONTROL KUALITAS', 'PORTAL KUBUS'],
+          cta: 'Masuk Dimensi Rumah →',
+        },
+        bedroom: {
+          code: 'CH 02',
+          envLabel: 'RUANG KERJA',
+          eyebrow: 'CH 02 · DIMENSI RUMAH · POV 01',
+          title: 'Meja Setup Hangat & Ruang Eksplorasi',
+          body: 'Ruang kerja malam bernuansa kayu akustik dan lampu amber tempat eksperimen sistem, desain UI/UX, dan penyuntingan dikerjakan sehari-hari.',
+          side: 'left',
+          pills: ['WARM COZY', '2 POV RUANG', '6 SERTIFIKAT'],
+          cta: 'Masuk Monitor PC →',
+          secondaryKind: 'certs',
+          secondaryLabel: 'Lihat 6 Sertifikat',
+          subPovs: [
+            {
+              label: '01 Setup PC',
+              eyebrow: 'CH 02 · DIMENSI RUMAH · POV 01',
+              title: 'Meja Setup Hangat & Ruang Eksplorasi',
+              body: 'Ruang kerja malam bernuansa kayu akustik dan lampu amber tempat eksperimen sistem, desain UI/UX, dan penyuntingan dikerjakan sehari-hari.',
+            },
+            {
+              label: '02 Galeri Sertifikat',
+              eyebrow: 'CH 02 · DINDING GALERI · POV 02',
+              title: 'Kredensial & Sertifikat Terverifikasi',
+              body: 'Enam bingkai asli di dinding galeri merangkum fondasi IT, perancangan antarmuka UI/UX, hingga keamanan siber.',
+            },
+          ],
+        },
+        atelier: {
+          code: 'CH 03',
+          envLabel: 'ATELIER HP',
+          eyebrow: 'CH 03 · CLEANROOM ATELIER',
+          title: 'Studio Produksi & Presisi Perangkat',
+          body: 'Pedestal putar 360° menyiapkan panggung khusus showcase perangkat 9:19.5 dan detail materi produk dengan pencahayaan studio bersih.',
+          side: 'left',
+          pills: ['CLEANROOM 9:19.5', 'PEDESTAL 360°', 'ROMBAK 3 READY'],
+          cta: 'Menuju Kafe Malam →',
+        },
+        cafe: {
+          code: 'CH 04',
+          envLabel: 'KAFE MALAM',
+          eyebrow: 'CH 04 · MEJA KAFE OAK',
+          title: 'Timeline Warna & Ide di Sudut Tenang',
+          body: 'Di meja kayu oak bersama secangkir latte hangat, pratinjau timeline DaVinci Resolve pada layar laptop menjadi portal langsung menuju laboratorium komputer.',
+          side: 'right',
+          pills: ['DAVINCI RESOLVE', 'COLOR GRADING', 'PORTAL LAPTOP'],
+          cta: 'Masuk Laptop DaVinci →',
+        },
+        lab: {
+          code: 'CH 05',
+          envLabel: 'LAB KOMPUTER',
+          eyebrow: 'CH 05 · OS LAB & ISO VAULT',
+          title: 'Otomasi Windows 11 & Rak Server',
+          body: 'Lingkungan uji anti-statis untuk kustomisasi citra Windows menggunakan DISM, NTLite, MSMG Toolkit, dan otomasi autounattend.xml yang rapi.',
+          side: 'left',
+          pills: ['DISM · NTLITE', 'AUTOUNATTEND.XML', 'SERVER 42U'],
+          cta: 'Masuk Galeri Proyek →',
+        },
+        gallery: {
+          code: 'CH 06',
+          envLabel: 'GALERI PROYEK',
+          eyebrow: 'CH 06 · RUANG PAMERAN',
+          title: 'Studi Kasus Pilihan Lintas Disiplin',
+          body: 'Dua karya inti berdiri berdampingan di dinding beton matte: rekayasa custom Windows image dan produksi desain grafis serta video editing.',
+          side: 'left',
+          pills: ['2 STUDI KASUS', 'PORTAL PINTU', 'ARSIP AKTIF'],
+          cta: 'Masuk Darkroom AEST →',
+          secondaryKind: 'projects',
+          secondaryLabel: 'Lihat Studi Kasus',
+        },
+        darkroom: {
+          code: 'CH 07',
+          envLabel: 'DARKROOM',
+          eyebrow: 'CH 07 · STUDIO FOTO & AEST',
+          title: 'Estetika Safelight & Identitas Visual',
+          body: 'Ruang gelap berlampu safelight crimson dengan contact sheet 35mm dan pedestal putar 360° tempat identitas AEST Project berkembang sejak 2021.',
+          side: 'right',
+          pills: ['AEST PROJECT', 'SEJAK 2021', 'SAFELIGHT'],
+          cta: 'Masuk Koridor Waktu →',
+        },
+        skybridge: {
+          code: 'CH 08',
+          envLabel: 'SKYBRIDGE',
+          eyebrow: 'CH 08 · KORIDOR WAKTU · 2021–2026',
+          title: 'Dua Jalur yang Saling Menguatkan',
+          body: 'Jalur cyan merangkum perjalanan IT & Jaringan, sementara jalur amber menandai langkah Kreatif & Freelance hingga bertemu di gerbang cakrawala.',
+          side: 'center',
+          pills: ['IT & JARINGAN', 'KREATIF & FREELANCE', '2021 → 2026'],
+          cta: 'Menuju Cakrawala →',
+          secondaryKind: 'timeline',
+          secondaryLabel: 'Ringkasan Linimasa',
+          subPovs: [
+            { label: '2021 · Awal' },
+            { label: '2023 · Tumbuh' },
+            { label: '2026 · Kini' },
+          ],
+        },
+        'ocean-horizon': {
+          code: 'FINALE',
+          envLabel: 'CAKRAWALA',
+          eyebrow: 'FINALE · OPEN HORIZON',
+          title: 'Arah Baru di Atas Air Kaca',
+          body: 'Seluruh ruang telah dilalui — dari kedalaman laut hingga kompas logam di cakrawala terang. Siap berdiskusi, berkolaborasi, atau memulai kembali dari dasar laut.',
+          side: 'center',
+          pills: ['INK MODE DARK', 'KOMPAS TITANIUM', 'TERBUKA UNTUK PROYEK'],
+          cta: 'Ulangi dari Bawah Laut ↺',
+        },
+      };
+
+      const FALLBACK_COPY: ChapterCopy = {
+        code: 'CHAPTER',
+        envLabel: 'RUANG 3D',
+        eyebrow: 'PORTOFOLIO 3D',
+        title: 'Jelajahi Babak',
+        body: 'Gulir perlahan untuk berpindah ke ruang berikutnya.',
+        side: 'left',
+        pills: [],
+        cta: 'Lanjut →',
+      };
+
+      function initHud(): void {
+        const root = document.getElementById('hud-root');
+        const dataEl = document.getElementById('portfolio-hud-data');
+        if (!root || !dataEl || root.dataset.mounted === '1') return;
+        root.dataset.mounted = '1';
+
+        const payload = JSON.parse(dataEl.textContent || '{}') as HudPayload;
+        const totalChapters = payload.chapters.length;
+
+        const elCode = document.getElementById('hud-chapter-code');
+        const elEnv = document.getElementById('hud-chapter-env');
+        const elProgress = document.getElementById('hud-top-progress');
+        const elCount = document.getElementById('hud-chapter-count');
+        const elCard = document.getElementById('hud-card');
+        const elEyebrow = document.getElementById('hud-eyebrow');
+        const elTitle = document.getElementById('hud-title');
+        const elBody = document.getElementById('hud-body');
+        const elPills = document.getElementById('hud-meta-pills');
+        const elSubPov = document.getElementById('hud-subpov-group');
+        const elPrimaryCta = document.getElementById('btn-primary-cta') as HTMLButtonElement | null;
+        const elSecondaryCta = document.getElementById('btn-secondary-cta') as HTMLButtonElement | null;
+        const elScrollHint = document.getElementById('hud-scroll-hint');
+        const elThemeBtn = document.getElementById('btn-theme-toggle') as HTMLButtonElement | null;
+        const elThemeLabel = document.getElementById('theme-label');
+
+        const elModal = document.getElementById('hud-modal');
+        const elModalBackdrop = document.getElementById('hud-modal-backdrop');
+        const elModalClose = document.getElementById('btn-modal-close') as HTMLButtonElement | null;
+        const elModalSub = document.getElementById('hud-modal-sub');
+        const elModalTitle = document.getElementById('hud-modal-title');
+        const elModalBody = document.getElementById('hud-modal-body');
+
+        const navButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-nav-idx]'));
+
+        let activeIndex = 0;
+        let activeSubPov = 0;
+        let activeSecondaryKind: 'certs' | 'projects' | 'timeline' | undefined;
+        let renderedWorldKey = '';
+        let renderedSubPov = -1;
+        let lastFocusedBeforeModal: HTMLElement | null = null;
+
+        const syncThemeUI = (theme: 'dark' | 'light'): void => {
+          if (elThemeLabel) elThemeLabel.textContent = theme === 'light' ? 'Pagi' : 'Malam';
+          if (elThemeBtn) elThemeBtn.setAttribute('aria-pressed', String(theme === 'light'));
+        };
+
+        const currentTheme = (): 'dark' | 'light' =>
+          document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+
+        syncThemeUI(currentTheme());
+
+        const closeModal = (): void => {
+          if (!elModal || elModal.hidden) return;
+          elModal.hidden = true;
+          if (lastFocusedBeforeModal) {
+            lastFocusedBeforeModal.focus();
+            lastFocusedBeforeModal = null;
+          }
+        };
+
+        const openModal = (kind: 'certs' | 'projects' | 'timeline'): void => {
+          if (!elModal || !elModalSub || !elModalTitle || !elModalBody) return;
+          lastFocusedBeforeModal = document.activeElement as HTMLElement | null;
+          elModalBody.replaceChildren();
+
+          if (kind === 'certs') {
+            elModalSub.textContent = 'CH 02 · GALERI KREDENSIAL';
+            elModalTitle.textContent = '6 Sertifikat Terverifikasi';
+            const grid = document.createElement('div');
+            grid.className = 'modal-grid';
+            payload.certificates.forEach((cert) => {
+              const card = document.createElement('article');
+              card.className = 'modal-card';
+              const img = document.createElement('img');
+              img.src = encodeURI(cert.image);
+              img.alt = cert.title;
+              img.loading = 'lazy';
+              const badge = document.createElement('span');
+              badge.className = 'modal-card-badge';
+              badge.textContent = cert.badge;
+              const title = document.createElement('h3');
+              title.className = 'modal-card-title';
+              title.textContent = cert.title;
+              card.append(img, badge, title);
+              grid.appendChild(card);
+            });
+            elModalBody.appendChild(grid);
+          } else if (kind === 'projects') {
+            elModalSub.textContent = 'CH 06 · PAMERAN ARSITEKTURAL';
+            elModalTitle.textContent = 'Studi Kasus Pilihan';
+            const grid = document.createElement('div');
+            grid.className = 'modal-grid';
+            payload.projects.forEach((proj) => {
+              const card = document.createElement('article');
+              card.className = 'modal-card';
+              const img = document.createElement('img');
+              img.src = encodeURI(proj.image);
+              img.alt = proj.title;
+              img.loading = 'lazy';
+              const badge = document.createElement('span');
+              badge.className = 'modal-card-badge';
+              badge.textContent = proj.badge;
+              const title = document.createElement('h3');
+              title.className = 'modal-card-title';
+              title.textContent = proj.title;
+              const tags = document.createElement('div');
+              tags.className = 'modal-tags';
+              proj.tags.forEach((tagText) => {
+                const chip = document.createElement('span');
+                chip.className = 'modal-tag';
+                chip.textContent = tagText;
+                tags.appendChild(chip);
+              });
+              card.append(img, badge, title, tags);
+              grid.appendChild(card);
+            });
+            elModalBody.appendChild(grid);
+          } else {
+            elModalSub.textContent = 'CH 08 · GLASS SKYBRIDGE';
+            elModalTitle.textContent = 'Linimasa Karier 2021–2026';
+            const cols = document.createElement('div');
+            cols.className = 'timeline-cols';
+
+            const makeCol = (
+              heading: string,
+              cls: string,
+              entries: PayloadTimelineEntry[]
+            ): HTMLElement => {
+              const box = document.createElement('div');
+              const h = document.createElement('h3');
+              h.className = `timeline-col-title ${cls}`;
+              h.textContent = heading;
+              const list = document.createElement('ul');
+              list.className = 'timeline-list';
+              entries.forEach((entry) => {
+                const li = document.createElement('li');
+                li.className = 'timeline-item';
+                const yr = document.createElement('span');
+                yr.className = 'timeline-year';
+                yr.textContent = entry.year;
+                const role = document.createElement('span');
+                role.className = 'timeline-role';
+                role.textContent = entry.role;
+                li.append(yr, role);
+                list.appendChild(li);
+              });
+              box.append(h, list);
+              return box;
+            };
+
+            cols.append(
+              makeCol('IT & Jaringan', 'is-tech', payload.timeline.tech),
+              makeCol('Kreatif & Freelance', 'is-creative', payload.timeline.creative)
+            );
+            elModalBody.appendChild(cols);
+          }
+
+          elModal.hidden = false;
+          elModalClose?.focus();
+        };
+
+        const renderChapterCard = (worldKey: string, idx: number, subPovIdx: number): void => {
+          const copy = CHAPTER_COPY[worldKey] ?? FALLBACK_COPY;
+          const activeSub = copy.subPovs?.[subPovIdx];
+
+          if (elCode) elCode.textContent = copy.code;
+          if (elEnv) elEnv.textContent = copy.envLabel;
+          if (elCount) {
+            elCount.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(totalChapters).padStart(2, '0')}`;
+          }
+
+          if (elCard) {
+            elCard.dataset.side = copy.side;
+            elCard.dataset.world = worldKey;
+           if (elCard) {
+            elCard.dataset.side = copy.side;
+            elCard.dataset.world = worldKey;
+            elCard.dataset.subpov = String(subPovIdx);
+          }
+
+          }
+          if (elEyebrow) elEyebrow.textContent = activeSub?.eyebrow ?? copy.eyebrow;
+          if (elTitle) elTitle.textContent = activeSub?.title ?? copy.title;
+          if (elBody) elBody.textContent = activeSub?.body ?? copy.body;
+          if (elPrimaryCta) elPrimaryCta.textContent = copy.cta;
+
+          activeSecondaryKind = copy.secondaryKind;
+          if (elSecondaryCta) {
+            if (copy.secondaryKind && copy.secondaryLabel) {
+              elSecondaryCta.hidden = false;
+              elSecondaryCta.textContent = copy.secondaryLabel;
+            } else {
+              elSecondaryCta.hidden = true;
+            }
+          }
+
+          if (elPills && renderedWorldKey !== worldKey) {
+            elPills.replaceChildren();
+            if (worldKey === 'darkroom' && payload.studioLogo) {
+              const chip = document.createElement('span');
+              chip.className = 'hud-studio-chip';
+              const logoImg = document.createElement('img');
+              logoImg.src = encodeURI(payload.studioLogo);
+              logoImg.alt = 'Logo AEST Project';
+              logoImg.addEventListener('error', () => {
+                logoImg.remove();
+              });
+              const logoText = document.createElement('span');
+              logoText.textContent = 'AEST Studio';
+              chip.append(logoImg, logoText);
+              elPills.appendChild(chip);
+            }
+            copy.pills.forEach((pillText) => {
+              const span = document.createElement('span');
+              span.className = 'hud-pill';
+              span.textContent = pillText;
+              elPills.appendChild(span);
+            });
+          }
+
+          if (elSubPov) {
+            if (copy.subPovs && copy.subPovs.length > 0) {
+              elSubPov.hidden = false;
+              elSubPov.replaceChildren();
+              copy.subPovs.forEach((pov, pIdx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `hud-subpov-btn${pIdx === subPovIdx ? ' is-active' : ''}`;
+                btn.textContent = pov.label;
+                btn.addEventListener('click', () => {
+                  window.dispatchEvent(
+                    new CustomEvent('sea:scroll-to', {
+                      detail: { index: idx, subPov: pIdx, instant: false },
+                    })
+                  );
+                });
+                elSubPov.appendChild(btn);
+              });
+            } else {
+              elSubPov.hidden = true;
+              elSubPov.replaceChildren();
+            }
+          }
+
+          navButtons.forEach((btn, bIdx) => {
+            if (bIdx === idx) {
+              btn.setAttribute('aria-current', 'step');
+              btn.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'center' });
+            } else {
+              btn.removeAttribute('aria-current');
+            }
+          });
+
+          renderedWorldKey = worldKey;
+          renderedSubPov = subPovIdx;
+        };
+
+                const onSeaState = (ev: Event): void => {
+          const detail = (ev as CustomEvent<SeaStateDetail>).detail;
+          if (!detail || !detail.chapter) return;
+
+          activeIndex = detail.index;
+
+          if (elProgress) {
+            elProgress.style.width = `${(Math.max(0, Math.min(1, detail.progress)) * 100).toFixed(2)}%`;
+          }
+
+          if (
+            detail.chapter.worldKey !== renderedWorldKey ||
+            detail.subPovIndex !== renderedSubPov
+          ) {
+            renderChapterCard(detail.chapter.worldKey, detail.index, detail.subPovIndex);
+          }
+
+          if (elCard) {
+            const copy = CHAPTER_COPY[detail.chapter.worldKey] ?? FALLBACK_COPY;
+            elCard.dataset.side = copy.side;
+            elCard.dataset.world = detail.chapter.worldKey;
+            elCard.dataset.subpov = String(detail.subPovIndex);
+
+            const clampedOpacity = Math.max(0, Math.min(1, detail.textOpacity));
+            elCard.style.opacity = clampedOpacity.toFixed(3);
+            elCard.classList.toggle('is-hidden', clampedOpacity < 0.08);
+          }
+
+          if (elScrollHint) {
+            elScrollHint.style.opacity =
+              detail.index === 0 ? Math.max(0, Math.min(1, detail.textOpacity)).toFixed(3) : '0';
+          }
+
+          syncThemeUI(detail.theme);
+        };
+
+
+        const onPrimaryClick = (): void => {
+          const ch = payload.chapters[activeIndex];
+          if (!ch || ch.worldKey === 'ocean-horizon' || activeIndex >= totalChapters - 1) {
+            window.dispatchEvent(
+              new CustomEvent('sea:scroll-to', { detail: { index: 0, subPov: 0 } })
+            );
+            return;
+          }
+          window.dispatchEvent(
+            new CustomEvent('sea:trigger-portal', { detail: { index: activeIndex } })
+          );
+        };
+
+        const onSecondaryClick = (): void => {
+          if (activeSecondaryKind) {
+            openModal(activeSecondaryKind);
+          }
+        };
+
+        const onThemeToggle = (): void => {
+          const next: 'dark' | 'light' = currentTheme() === 'light' ? 'dark' : 'light';
+          document.documentElement.dataset.theme = next;
+          try {
+            localStorage.setItem('portfolio-theme', next);
+          } catch (_err) {
+            // Abaikan bila localStorage diblokir
+          }
+          syncThemeUI(next);
+          window.dispatchEvent(new CustomEvent('sea:theme-change', { detail: { theme: next } }));
+        };
+
+        const navHandlers = navButtons.map((btn) => {
+          const handler = () => {
+            const rawIdx = Number(btn.dataset.navIdx);
+            if (Number.isFinite(rawIdx)) {
+              window.dispatchEvent(
+                new CustomEvent('sea:scroll-to', { detail: { index: rawIdx, subPov: 0 } })
+              );
+            }
+          };
+          btn.addEventListener('click', handler);
+          return { btn, handler };
+        });
+
+        const onKeyDown = (e: KeyboardEvent): void => {
+          if (e.key === 'Escape') closeModal();
+        };
+
+        window.addEventListener('sea:state', onSeaState);
+        window.addEventListener('keydown', onKeyDown);
+        elPrimaryCta?.addEventListener('click', onPrimaryClick);
+        elSecondaryCta?.addEventListener('click', onSecondaryClick);
+        elThemeBtn?.addEventListener('click', onThemeToggle);
+        elModalClose?.addEventListener('click', closeModal);
+        elModalBackdrop?.addEventListener('click', closeModal);
+
+        // Render kondisi awal langsung sebelum event sea:state pertama tiba
+        if (payload.chapters[0]) {
+          renderChapterCard(payload.chapters[0].worldKey, 0, 0);
+        }
+
+        const cleanup = (): void => {
+          window.removeEventListener('sea:state', onSeaState);
+          window.removeEventListener('keydown', onKeyDown);
+          elPrimaryCta?.removeEventListener('click', onPrimaryClick);
+          elSecondaryCta?.removeEventListener('click', onSecondaryClick);
+          elThemeBtn?.removeEventListener('click', onThemeToggle);
+          elModalClose?.removeEventListener('click', closeModal);
+          elModalBackdrop?.removeEventListener('click', closeModal);
+          navHandlers.forEach(({ btn, handler }) => btn.removeEventListener('click', handler));
+          window.removeEventListener('pagehide', cleanup);
+          document.removeEventListener('astro:before-swap', cleanup);
+          delete root.dataset.mounted;
+        };
+
+        window.addEventListener('pagehide', cleanup);
+        document.addEventListener('astro:before-swap', cleanup);
+      }
+
+      initHud();
+      document.addEventListener('astro:page-load', initHud);
+    </script>
+  </body>
 </html>

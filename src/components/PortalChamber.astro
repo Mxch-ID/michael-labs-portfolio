@@ -1,0 +1,465 @@
+---
+export type PortalVariant =
+  | 'blueprint'
+  | 'vault'
+  | 'spec'
+  | 'bezel'
+  | 'chamfer'
+  | 'editorial'
+  | 'film'
+  | 'timeline';
+
+interface Props {
+  id: string;
+  code: string;
+  title: string;
+  variant?: PortalVariant;
+  width?: 'md' | 'lg' | 'xl' | 'full';
+  statusTag?: string;
+}
+
+const {
+  id,
+  code,
+  title,
+  variant = 'editorial',
+  width = 'lg',
+  statusTag = 'RUANG INTERAKTIF',
+} = Astro.props;
+
+const widthClass =
+  width === 'md'
+    ? 'max-w-3xl'
+    : width === 'xl'
+      ? 'max-w-6xl'
+      : width === 'full'
+        ? 'max-w-7xl'
+        : 'max-w-5xl';
+---
+
+<div
+  id={`portal-${id}`}
+  data-portal-chamber={id}
+  data-portal-code={code}
+  data-portal-title={title}
+  data-open="false"
+  role="dialog"
+  aria-modal="true"
+  aria-hidden="true"
+  aria-labelledby={`portal-heading-${id}`}
+  class:list={['portal-root fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-6', `portal-variant-${variant}`]}
+>
+  <!-- Lapisan jendela laut (redup + blur ringan, laut tetap terlihat bernapas di belakang) -->
+  <div class="portal-backdrop absolute inset-0" data-portal-close></div>
+
+  <!-- Bingkai luar unik sesuai tema ruangan -->
+  <div class:list={['portal-frame relative z-10 w-full', widthClass]}>
+    <!-- Sudut siku teknis untuk varian blueprint / spec / editorial -->
+    <span class="portal-corner pc-tl" aria-hidden="true"></span>
+    <span class="portal-corner pc-tr" aria-hidden="true"></span>
+    <span class="portal-corner pc-bl" aria-hidden="true"></span>
+    <span class="portal-corner pc-br" aria-hidden="true"></span>
+
+    <div class="portal-shell flex max-h-[90vh] flex-col overflow-hidden">
+      <!-- Bar Atas Ruangan -->
+      <header class="portal-header flex shrink-0 flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
+        <div class="flex min-w-0 items-center gap-3">
+          <button
+            type="button"
+            data-portal-close
+            class="portal-ctrl-btn inline-flex shrink-0 cursor-pointer items-center gap-1.5 px-2.5 py-1.5 font-mono text-[10px] tracking-[0.16em] uppercase transition-opacity hover:opacity-75"
+          >
+            <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span class="hidden sm:inline">Keluar ke Laut</span>
+            <span class="sm:hidden">Laut</span>
+          </button>
+
+          <div class="min-w-0 font-mono">
+            <div class="flex items-center gap-2 text-[9px] tracking-[0.2em] uppercase opacity-65 sm:text-[10px]">
+              <span class="portal-rec-dot size-1.5 shrink-0 rounded-full" aria-hidden="true"></span>
+              <span>{code}</span>
+              <span class="hidden opacity-40 sm:inline">·</span>
+              <span class="hidden truncate sm:inline">{statusTag}</span>
+            </div>
+            <h2 id={`portal-heading-${id}`} class="truncate font-display text-sm font-semibold tracking-tight sm:text-base">
+              {title}
+            </h2>
+          </div>
+        </div>
+
+        <!-- Navigasi antar-ruangan + Toggle Malam ↔ Pagi -->
+        <div class="flex items-center gap-1.5">
+          <button
+            type="button"
+            data-theme-toggle
+            aria-pressed="false"
+            aria-label="Ganti atmosfer laut ke Pagi"
+            class="portal-ctrl-btn inline-flex cursor-pointer items-center gap-1.5 px-2.5 py-1.5 font-mono text-[9px] tracking-[0.18em] uppercase transition-opacity hover:opacity-75 sm:text-[10px]"
+          >
+            <span class="size-1.5 rounded-full bg-current" aria-hidden="true"></span>
+            <span data-theme-label>MALAM</span>
+          </button>
+
+          <button
+            type="button"
+            data-portal-prev
+            aria-label="Ruangan sebelumnya"
+            title="Ruangan sebelumnya"
+            class="portal-ctrl-btn inline-flex size-7 cursor-pointer items-center justify-center transition-opacity hover:opacity-75 disabled:pointer-events-none disabled:opacity-25 sm:size-8"
+          >
+            <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            data-portal-next
+            aria-label="Ruangan berikutnya"
+            title="Ruangan berikutnya"
+            class="portal-ctrl-btn inline-flex size-7 cursor-pointer items-center justify-center transition-opacity hover:opacity-75 disabled:pointer-events-none disabled:opacity-25 sm:size-8"
+          >
+            <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+              <path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Isi Ruangan (scroll independen, tidak menyeret laut di belakang) -->
+      <div class="portal-body flex-1 overflow-y-auto overscroll-contain p-4 sm:p-7" data-lenis-prevent>
+        <slot />
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .portal-root {
+    --p-bg: rgba(7, 13, 24, 0.88);
+    --p-header: rgba(4, 9, 18, 0.72);
+    --p-border: rgba(226, 232, 240, 0.24);
+    --p-scrim: rgba(4, 9, 18, 0.56);
+    --p-accent: #e2e8f0;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 0.36s ease,
+      visibility 0s linear 0.36s;
+  }
+
+  :global(html[data-theme="morning"]) .portal-root {
+    --p-bg: rgba(242, 246, 250, 0.9);
+    --p-header: rgba(226, 235, 244, 0.78);
+    --p-border: rgba(15, 23, 42, 0.22);
+    --p-scrim: rgba(206, 224, 240, 0.48);
+    --p-accent: #0f172a;
+  }
+
+  .portal-root[data-open="true"] {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+      opacity 0.38s ease,
+      visibility 0s linear 0s;
+  }
+
+  .portal-backdrop {
+    background-color: var(--p-scrim);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+  }
+
+  .portal-frame {
+    transform: translate3d(0, 18px, 0) scale(0.92);
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  .portal-root[data-open="true"] .portal-frame {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  .portal-shell {
+    background-color: var(--p-bg);
+    border: 1px solid var(--p-border);
+    box-shadow: 0 28px 80px -24px rgba(0, 0, 0, 0.65);
+  }
+
+  :global(html[data-theme="morning"]) .portal-shell {
+    box-shadow: 0 24px 68px -22px rgba(15, 23, 42, 0.26);
+  }
+
+  .portal-header {
+    background-color: var(--p-header);
+    border-bottom: 1px solid var(--p-border);
+  }
+
+  .portal-ctrl-btn {
+    border: 1px solid var(--p-border);
+    background-color: color-mix(in srgb, var(--sea-ink) 4%, transparent);
+  }
+
+  .portal-rec-dot {
+    background-color: var(--p-accent);
+  }
+
+  /* Sudut siku default tersembunyi */
+  .portal-corner {
+    display: none;
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    pointer-events: none;
+    z-index: 20;
+    border-color: var(--p-accent);
+  }
+  .pc-tl { top: -5px; left: -5px; border-top: 1.5px solid; border-left: 1.5px solid; }
+  .pc-tr { top: -5px; right: -5px; border-top: 1.5px solid; border-right: 1.5px solid; }
+  .pc-bl { bottom: -5px; left: -5px; border-bottom: 1.5px solid; border-left: 1.5px solid; }
+  .pc-br { bottom: -5px; right: -5px; border-bottom: 1.5px solid; border-right: 1.5px solid; }
+
+  /* ── 8 IDENTITAS BORDER UNIK ── */
+
+  /* 1. Blueprint / Watchtower (CH 01 Profil) */
+  .portal-variant-blueprint .portal-corner { display: block; opacity: 0.72; }
+  .portal-variant-blueprint .portal-body {
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--sea-ink) 5%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--sea-ink) 5%, transparent) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  /* 2. Archive Vault (CH 02 Sertifikat) */
+  .portal-variant-vault { --p-border: rgba(203, 213, 225, 0.34); }
+  .portal-variant-vault .portal-shell {
+    border-width: 2px;
+    outline: 1px solid color-mix(in srgb, var(--sea-ink) 16%, transparent);
+    outline-offset: 6px;
+  }
+
+  /* 3. Hardware Spec Sheet (CH 03 Mobile / iPhone) */
+  .portal-variant-spec .portal-corner { display: block; width: 10px; height: 10px; opacity: 0.55; }
+  .portal-variant-spec .portal-shell { border-radius: 26px; }
+  .portal-variant-spec .pc-tl, .portal-variant-spec .pc-tr, .portal-variant-spec .pc-bl, .portal-variant-spec .pc-br {
+    border-radius: 3px;
+  }
+
+  /* 4. Broadcast Monitor Bezel (CH 04 DaVinci Resolve) */
+  .portal-variant-bezel {
+    --p-bg: rgba(14, 11, 20, 0.94);
+    --p-header: rgba(9, 7, 14, 0.92);
+    --p-border: rgba(240, 185, 200, 0.28);
+    --p-accent: #f43f5e;
+  }
+  :global(html[data-theme="morning"]) .portal-variant-bezel {
+    --p-bg: rgba(245, 238, 243, 0.95);
+    --p-header: rgba(232, 221, 229, 0.92);
+    --p-border: rgba(128, 0, 32, 0.28);
+    --p-accent: #9f1239;
+  }
+  .portal-variant-bezel .portal-shell {
+    border-width: 4px;
+    border-radius: 8px;
+  }
+
+  /* 5. Lab Bunker / Chamfer 45° (CH 05 Win 11 & ISO) */
+  .portal-variant-chamfer {
+    --p-border: rgba(242, 159, 138, 0.36);
+    --p-accent: #f29f8a;
+  }
+  :global(html[data-theme="morning"]) .portal-variant-chamfer {
+    --p-border: rgba(140, 62, 50, 0.34);
+    --p-accent: #8c3e32;
+  }
+  .portal-variant-chamfer .portal-frame {
+    padding: 1.5px;
+    background-color: var(--p-border);
+    clip-path: polygon(
+      20px 0,
+      calc(100% - 20px) 0,
+      100% 20px,
+      100% calc(100% - 20px),
+      calc(100% - 20px) 100%,
+      20px 100%,
+      0 calc(100% - 20px),
+      0 20px
+    );
+  }
+  .portal-variant-chamfer .portal-shell {
+    border: none;
+    clip-path: polygon(
+      19px 0,
+      calc(100% - 19px) 0,
+      100% 19px,
+      100% calc(100% - 19px),
+      calc(100% - 19px) 100%,
+      19px 100%,
+      0 calc(100% - 19px),
+      0 19px
+    );
+  }
+
+  /* 6. Editorial Case File (CH 06 Proyek) */
+  .portal-variant-editorial {
+    --p-border: rgba(255, 208, 140, 0.34);
+    --p-accent: #ffd08c;
+  }
+  :global(html[data-theme="morning"]) .portal-variant-editorial {
+    --p-border: rgba(120, 74, 24, 0.32);
+    --p-accent: #784a18;
+  }
+  .portal-variant-editorial .portal-shell {
+    border-top-width: 3px;
+    border-bottom-width: 3px;
+    border-left-width: 1px;
+    border-right-width: 1px;
+  }
+
+  /* 7. Film Contact Sheet (CH 07 AEST Studio) */
+  .portal-variant-film {
+    --p-border: rgba(255, 225, 163, 0.36);
+    --p-accent: #ffe1a3;
+  }
+  :global(html[data-theme="morning"]) .portal-variant-film {
+    --p-border: rgba(125, 92, 28, 0.34);
+    --p-accent: #7d5c1c;
+  }
+  .portal-variant-film .portal-shell {
+    border-style: dashed;
+    border-width: 1.5px;
+    outline: 1px solid var(--p-border);
+    outline-offset: 5px;
+  }
+
+  /* 8. Timeline Scrubber (CH 08 Karier) */
+  .portal-variant-timeline .portal-shell {
+    border-left-width: 3px;
+    border-left-color: var(--p-accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .portal-root,
+    .portal-frame {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const portals = Array.from(document.querySelectorAll<HTMLElement>('[data-portal-chamber]'));
+  const portalIds = portals
+    .map((el) => el.dataset.portalChamber)
+    .filter((v): v is string => Boolean(v));
+
+  let activeId: string | null = null;
+  let lastTrigger: HTMLElement | null = null;
+
+  function syncNavButtons(portal: HTMLElement, id: string) {
+    const idx = portalIds.indexOf(id);
+    const prevBtn = portal.querySelector<HTMLButtonElement>('[data-portal-prev]');
+    const nextBtn = portal.querySelector<HTMLButtonElement>('[data-portal-next]');
+    if (prevBtn) prevBtn.disabled = idx <= 0;
+    if (nextBtn) nextBtn.disabled = idx < 0 || idx >= portalIds.length - 1;
+  }
+
+  function openPortal(id: string, triggerEl?: HTMLElement | null) {
+    const target = portals.find((el) => el.dataset.portalChamber === id);
+    if (!target) return;
+
+    const wasClosed = activeId === null;
+    if (wasClosed && triggerEl) lastTrigger = triggerEl;
+
+    // Tutup ruangan sebelumnya tanpa resume laut agar transisi antar-ruangan mulus
+    portals.forEach((el) => {
+      if (el !== target) {
+        el.setAttribute('data-open', 'false');
+        el.setAttribute('aria-hidden', 'true');
+      }
+    });
+
+    activeId = id;
+    syncNavButtons(target, id);
+    target.setAttribute('data-open', 'true');
+    target.setAttribute('aria-hidden', 'false');
+
+    const body = target.querySelector<HTMLElement>('.portal-body');
+    if (body) body.scrollTop = 0;
+
+    document.documentElement.dataset.portalOpen = 'true';
+
+    if (wasClosed) {
+      window.dispatchEvent(new CustomEvent('sea:soft-pause'));
+    }
+    window.dispatchEvent(new CustomEvent('sea:portal-change', { detail: { id, open: true } }));
+
+    // Fokus ringan ke tombol keluar agar keyboard/aksesibilitas langsung jalan
+    window.setTimeout(() => {
+      target.querySelector<HTMLButtonElement>('[data-portal-close]')?.focus({ preventScroll: true });
+    }, 60);
+  }
+
+  function closePortal() {
+    if (!activeId) return;
+    const syncId = activeId;
+    activeId = null;
+
+    portals.forEach((el) => {
+      el.setAttribute('data-open', 'false');
+      el.setAttribute('aria-hidden', 'true');
+    });
+
+    delete document.documentElement.dataset.portalOpen;
+    window.dispatchEvent(new CustomEvent('sea:soft-resume', { detail: { syncId } }));
+    window.dispatchEvent(new CustomEvent('sea:portal-change', { detail: { id: syncId, open: false } }));
+
+    lastTrigger?.focus({ preventScroll: true });
+    lastTrigger = null;
+  }
+
+  function stepPortal(delta: -1 | 1) {
+    if (!activeId) return;
+    const nextIdx = portalIds.indexOf(activeId) + delta;
+    const nextId = portalIds[nextIdx];
+    if (nextId) openPortal(nextId);
+  }
+
+  // Trigger klik global: elemen mana pun dengan data-open-portal="id"
+  document.addEventListener('click', (e) => {
+    const target = e.target as Element | null;
+    const opener = target?.closest<HTMLElement>('[data-open-portal]');
+    if (opener?.dataset.openPortal) {
+      openPortal(opener.dataset.openPortal, opener);
+    }
+  });
+
+  portals.forEach((portal) => {
+    portal.querySelectorAll<HTMLElement>('[data-portal-close]').forEach((el) => {
+      el.addEventListener('click', closePortal);
+    });
+    portal.querySelector<HTMLButtonElement>('[data-portal-prev]')?.addEventListener('click', () => {
+      stepPortal(-1);
+    });
+    portal.querySelector<HTMLButtonElement>('[data-portal-next]')?.addEventListener('click', () => {
+      stepPortal(1);
+    });
+  });
+
+  // Escape menutup ruangan (kecuali sedang ada lightbox zoom terbuka di atasnya)
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && activeId && document.documentElement.dataset.lightboxOpen !== 'true') {
+      closePortal();
+    }
+  });
+
+  // Kontrol programmatic via event window
+  window.addEventListener('sea:open-portal', (ev: Event) => {
+    const id = (ev as CustomEvent<{ id?: string }>).detail?.id;
+    if (id) openPortal(id);
+  });
+  window.addEventListener('sea:close-portal', closePortal);
+</script>

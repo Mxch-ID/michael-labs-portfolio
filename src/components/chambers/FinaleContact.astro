@@ -1,0 +1,197 @@
+---
+import { portfolioData } from '../../data/portfolio';
+
+const c = portfolioData.contact;
+---
+
+<div
+  class="stage-open-block pointer-events-none mx-auto flex min-h-[70vh] w-full max-w-6xl flex-col justify-between gap-6 md:min-h-[64vh]"
+  data-ink="dark"
+>
+  <div class="hidden h-6 md:block" aria-hidden="true"></div>
+
+  <div class="grid grid-cols-1 items-center gap-6 md:grid-cols-[minmax(0,1fr)_clamp(13rem,28vw,22rem)_minmax(0,1fr)] md:gap-8">
+    <div class="text-left">
+      <p class="font-mono text-[10px] font-medium tracking-[0.34em] uppercase opacity-75">
+        {c.eyebrow}
+      </p>
+      <h2 class="mt-2 font-display text-3xl leading-[1.06] font-light tracking-[0.14em] uppercase sm:text-5xl">
+        {c.title}
+      </h2>
+      <p class="stage-muted mt-3 max-w-xs text-xs leading-relaxed sm:text-sm">
+        Terbuka untuk diskusi proyek IT, jaringan, editing, atau kolaborasi kreatif.
+      </p>
+
+      <div class="stage-interactive mt-5 flex flex-wrap items-center gap-1.5">
+        <a
+          href={`mailto:${c.email}`}
+          class="stage-action inline-flex items-center gap-2 px-3 py-2 font-mono text-[11px] font-medium tracking-[0.04em] opacity-95 hover:opacity-100"
+        >
+          <svg
+            class="size-4 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect width="20" height="16" x="2" y="4" rx="2" />
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+          </svg>
+          <span>{c.email}</span>
+        </a>
+
+        <button
+          type="button"
+          id="finale-copy-btn"
+          data-email={c.email}
+          class="stage-action inline-flex cursor-pointer items-center gap-1.5 px-3 py-2 font-mono text-[10px] font-medium tracking-[0.18em] uppercase opacity-80 hover:opacity-100"
+        >
+          <svg
+            id="finale-copy-icon"
+            class="size-3.5 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+          </svg>
+          <svg
+            id="finale-check-icon"
+            class="hidden size-3.5 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+          <span id="finale-copy-label">Salin</span>
+        </button>
+      </div>
+
+      <p
+        id="finale-copy-feedback"
+        role="status"
+        aria-live="polite"
+        class="stage-muted mt-2 min-h-4 font-mono text-[10px] tracking-[0.08em]"
+      ></p>
+    </div>
+
+    <div class="h-[22vh] shrink-0 md:h-auto" aria-hidden="true"></div>
+
+    <div class="flex flex-col md:items-end md:text-right">
+      <p class="font-mono text-[10px] font-medium tracking-[0.3em] uppercase opacity-70">
+        Kanal Terhubung
+      </p>
+
+      <div class="stage-interactive mt-3 flex flex-wrap items-center gap-1.5 md:flex-col md:items-end">
+        <a
+          href={c.githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="stage-action inline-flex items-center gap-2 px-3 py-2 font-mono text-[11px] font-medium tracking-[0.08em] opacity-90 hover:opacity-100"
+        >
+          <svg
+            class="size-4 shrink-0"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+          </svg>
+          <span>GitHub · {c.githubLabel}</span>
+          <span class="opacity-65" aria-hidden="true">↗</span>
+        </a>
+
+        <a
+          href={c.instagramUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="stage-action inline-flex items-center gap-2 px-3 py-2 font-mono text-[11px] font-medium tracking-[0.08em] opacity-90 hover:opacity-100"
+        >
+          <svg
+            class="size-4 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+            <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+          </svg>
+          <span>Instagram · {c.instagramLabel}</span>
+          <span class="opacity-65" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage-interactive flex flex-wrap items-center justify-between gap-3 pt-2">
+    <p class="stage-muted font-mono text-[10px] tracking-[0.22em] uppercase">
+      {c.copyright}
+    </p>
+    <button
+      type="button"
+      data-finale-top
+      class="stage-action inline-flex cursor-pointer items-center gap-1.5 px-2.5 py-1.5 font-mono text-[10px] tracking-[0.2em] uppercase opacity-75 hover:opacity-100"
+    >
+      <span>Kembali ke Awal</span>
+      <span aria-hidden="true">↑</span>
+    </button>
+  </div>
+</div>
+
+<script>
+  const copyBtn = document.getElementById('finale-copy-btn');
+  const copyLabel = document.getElementById('finale-copy-label');
+  const copyIcon = document.getElementById('finale-copy-icon');
+  const checkIcon = document.getElementById('finale-check-icon');
+  const feedback = document.getElementById('finale-copy-feedback');
+  const topBtn = document.querySelector<HTMLButtonElement>('[data-finale-top]');
+
+  let copyTimer: number | undefined;
+
+  copyBtn?.addEventListener('click', async () => {
+    const email = copyBtn.dataset.email ?? '';
+    if (!email) return;
+
+    try {
+      await navigator.clipboard.writeText(email);
+      if (copyLabel) copyLabel.textContent = 'Tersalin';
+      copyIcon?.classList.add('hidden');
+      checkIcon?.classList.remove('hidden');
+      if (feedback) feedback.textContent = 'Email berhasil disalin ke clipboard.';
+
+      window.clearTimeout(copyTimer);
+      copyTimer = window.setTimeout(() => {
+        if (copyLabel) copyLabel.textContent = 'Salin';
+        copyIcon?.classList.remove('hidden');
+        checkIcon?.classList.add('hidden');
+        if (feedback) feedback.textContent = '';
+      }, 2200);
+    } catch {
+      if (feedback) feedback.textContent = 'Gagal menyalin otomatis; klik alamat email.';
+    }
+  });
+
+  topBtn?.addEventListener('click', () => {
+    window.dispatchEvent(new CustomEvent('sea:jump', { detail: { id: 'opening' } }));
+  });
+
+  window.addEventListener('pagehide', () => window.clearTimeout(copyTimer), { once: true });
+</script>

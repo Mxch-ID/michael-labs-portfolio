@@ -1,0 +1,374 @@
+---
+import PortalChamber from '../PortalChamber.astro';
+import { portfolioData } from '../../data/portfolio';
+
+const projects = portfolioData.projects;
+
+const labLinks: Record<string, { portalId: string; label: string }> = {
+  'custom-windows-image': { portalId: 'windows', label: 'Buka Lab Win 11 & ISO' },
+  'design-video-editing': { portalId: 'resolve', label: 'Buka Studio DaVinci' },
+};
+---
+
+<PortalChamber
+  id="proyek"
+  code="CH 06"
+  title="Arsip Kasus"
+  variant="editorial"
+  width="xl"
+  statusTag={`CASE ARCHIVES · ${projects.items.length} PROYEK`}
+>
+  <div class="space-y-8">
+    <!-- Kepala Arsip -->
+    <div class="border-b border-[var(--sea-line)] pb-5">
+      <p class="font-mono text-[10px] tracking-[0.22em] uppercase opacity-60">
+        {projects.eyebrow}
+      </p>
+      <h3 class="mt-1 font-display text-2xl font-bold tracking-tight sm:text-3xl">
+        {projects.title}
+      </h3>
+      <p class="mt-1 font-mono text-[11px] opacity-65">
+        Dokumentasi teknis &amp; visual · Klik gambar cover atau cuplikan hasil untuk memperbesar
+      </p>
+    </div>
+
+    <!-- 2 Kartu Studi Kasus Editorial -->
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      {projects.items.map((item, idx) => {
+        const caseNum = `CASE ${String(idx + 1).padStart(2, '0')}`;
+        const labLink = labLinks[item.id];
+
+        return (
+          <article class="flex h-full flex-col border border-[var(--sea-line)] bg-[var(--sea-surface)]">
+            <!-- Bar Nomor Kasus -->
+            <div class="flex items-center justify-between border-b border-[var(--sea-line)] px-4 py-2.5 font-mono text-[10px] tracking-[0.18em] uppercase">
+              <span class="font-semibold">{caseNum}</span>
+              <span class="opacity-65">{item.badge}</span>
+            </div>
+
+            <!-- Cover Utama 16:9 (klik untuk zoom) -->
+            <button
+              type="button"
+              data-proj-trigger
+              data-proj-group={item.id}
+              data-proj-title={item.title}
+              data-proj-label="Cover Utama"
+              data-proj-src={item.image}
+              data-proj-alt={item.imageAlt}
+              class="group relative block aspect-video w-full cursor-pointer overflow-hidden border-b border-[var(--sea-line)] bg-black/30 text-left"
+            >
+              <img
+                src={item.image}
+                alt={item.imageAlt}
+                loading="lazy"
+                decoding="async"
+                class="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+              />
+              <span class="pointer-events-none absolute right-3 bottom-3 border border-white/25 bg-black/70 px-2.5 py-1 font-mono text-[9px] tracking-[0.16em] text-white uppercase opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
+                Perbesar ↗
+              </span>
+            </button>
+
+            <!-- Isi Editorial -->
+            <div class="flex flex-1 flex-col gap-5 p-4 sm:p-5">
+              <h4 class="font-display text-xl font-bold leading-snug tracking-tight">
+                {item.title}
+              </h4>
+
+              <dl class="space-y-3 text-sm leading-relaxed">
+                <div class="border-l-2 border-[var(--sea-line)] pl-3">
+                  <dt class="font-mono text-[9px] font-semibold tracking-[0.2em] uppercase opacity-60">
+                    Masalah
+                  </dt>
+                  <dd class="mt-0.5 opacity-90">{item.problem}</dd>
+                </div>
+
+                <div class="border-l-2 border-[var(--sea-line)] pl-3">
+                  <dt class="font-mono text-[9px] font-semibold tracking-[0.2em] uppercase opacity-60">
+                    Proses
+                  </dt>
+                  <dd class="mt-0.5 opacity-90">{item.process}</dd>
+                </div>
+              </dl>
+
+              <!-- Baris Tag tepat DI ATAS Cuplikan Hasil -->
+              <div class="flex flex-wrap gap-1.5 border-t border-[var(--sea-line)] pt-4">
+                {item.tags.map((tag) => (
+                  <span class="border border-[var(--sea-line)] px-2 py-0.5 font-mono text-[10px] tracking-[0.06em] opacity-85">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+
+              <!-- Galeri Cuplikan Hasil -->
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between font-mono text-[10px] tracking-[0.16em] uppercase opacity-65">
+                  <span>Cuplikan Hasil ({item.gallery.length})</span>
+                  <span>Klik untuk zoom</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  {item.gallery.map((g) => (
+                    <button
+                      type="button"
+                      data-proj-trigger
+                      data-proj-group={item.id}
+                      data-proj-title={item.title}
+                      data-proj-label={g.label}
+                      data-proj-src={g.src}
+                      data-proj-alt={g.alt}
+                      class="group overflow-hidden border border-[var(--sea-line)] bg-black/20 text-left transition-colors hover:border-current"
+                    >
+                      <div class="aspect-video w-full overflow-hidden">
+                        <img
+                          src={g.src}
+                          alt={g.alt}
+                          loading="lazy"
+                          decoding="async"
+                          class="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      </div>
+                      <p class="truncate border-t border-[var(--sea-line)] px-2 py-1 font-mono text-[9px] tracking-[0.12em] uppercase opacity-80">
+                        {g.label}
+                      </p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <!-- Pintasan Langsung ke Simulator Lab Terkait -->
+              {labLink && (
+                <div class="mt-auto border-t border-[var(--sea-line)] pt-4">
+                  <button
+                    type="button"
+                    data-open-portal={labLink.portalId}
+                    class="group inline-flex cursor-pointer items-center gap-2 border border-[var(--sea-line)] px-3.5 py-2 font-mono text-[10px] font-medium tracking-[0.16em] uppercase transition-colors hover:bg-current/10"
+                  >
+                    <span>{labLink.label}</span>
+                    <span class="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">→</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+</PortalChamber>
+
+<!-- Lightbox Galeri Proyek (DI LUAR PortalChamber agar aman dari transform) -->
+<div
+  id="project-lightbox"
+  data-open="false"
+  role="dialog"
+  aria-modal="true"
+  aria-hidden="true"
+  aria-labelledby="proj-lb-title"
+  class="proj-lb-overlay fixed inset-0 z-50 flex flex-col bg-[#040810]/94 text-slate-100 backdrop-blur-md"
+>
+  <div class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-white/15 px-4 py-3 sm:px-6">
+    <div class="min-w-0 font-mono">
+      <div class="flex items-center gap-2 text-[10px] tracking-[0.2em] uppercase text-slate-300/75">
+        <span id="proj-lb-label">Preview</span>
+        <span aria-hidden="true">·</span>
+        <span id="proj-lb-counter">1 / 1</span>
+      </div>
+      <h3 id="proj-lb-title" class="truncate font-display text-sm font-semibold sm:text-base">
+        Cuplikan Proyek
+      </h3>
+    </div>
+
+    <div class="flex items-center gap-1.5">
+      <button
+        type="button"
+        id="proj-lb-zoom"
+        aria-pressed="false"
+        class="inline-flex cursor-pointer items-center border border-white/25 bg-white/5 px-3 py-1.5 font-mono text-[10px] tracking-[0.14em] uppercase transition-colors hover:bg-white/15"
+      >
+        <span id="proj-lb-zoom-label">Zoom 1.6×</span>
+      </button>
+
+      <button
+        type="button"
+        id="proj-lb-prev"
+        aria-label="Gambar sebelumnya"
+        class="inline-flex size-8 cursor-pointer items-center justify-center border border-white/25 bg-white/5 transition-colors hover:bg-white/15"
+      >
+        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        id="proj-lb-next"
+        aria-label="Gambar berikutnya"
+        class="inline-flex size-8 cursor-pointer items-center justify-center border border-white/25 bg-white/5 transition-colors hover:bg-white/15"
+      >
+        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        id="proj-lb-close"
+        aria-label="Tutup galeri proyek"
+        class="inline-flex cursor-pointer items-center border border-white/25 bg-white/10 px-3 py-1.5 font-mono text-[10px] tracking-[0.14em] uppercase transition-colors hover:bg-white/20"
+      >
+        Tutup
+      </button>
+    </div>
+  </div>
+
+  <div
+    id="proj-lb-stage"
+    class="flex flex-1 items-center justify-center overflow-auto overscroll-contain p-4 sm:p-8"
+    data-lenis-prevent
+  >
+    <img
+      id="proj-lb-img"
+      src=""
+      alt=""
+      data-zoomed="false"
+      class="proj-lb-img max-h-[78vh] w-auto max-w-full cursor-zoom-in select-none object-contain shadow-2xl"
+    />
+  </div>
+
+  <div class="shrink-0 border-t border-white/10 px-4 py-2 text-center font-mono text-[10px] tracking-[0.16em] text-slate-300/60 uppercase">
+    Klik gambar untuk Zoom 1.6× · Panah ← / → pindah gambar · Esc untuk menutup
+  </div>
+</div>
+
+<style>
+  .proj-lb-overlay {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 0.25s ease,
+      visibility 0s linear 0.25s;
+  }
+
+  .proj-lb-overlay[data-open="true"] {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+      opacity 0.25s ease,
+      visibility 0s linear 0s;
+  }
+
+  .proj-lb-img[data-zoomed="true"] {
+    max-height: none;
+    max-width: none;
+    width: 160%;
+    cursor: zoom-out;
+  }
+
+  @media (min-width: 768px) {
+    .proj-lb-img[data-zoomed="true"] {
+      width: min(160%, 1600px);
+    }
+  }
+</style>
+
+<script>
+  const triggers = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-proj-trigger]'));
+  const lightbox = document.getElementById('project-lightbox');
+  const lbStage = document.getElementById('proj-lb-stage');
+  const lbImg = document.getElementById('proj-lb-img') as HTMLImageElement | null;
+  const lbLabel = document.getElementById('proj-lb-label');
+  const lbCounter = document.getElementById('proj-lb-counter');
+  const lbTitle = document.getElementById('proj-lb-title');
+  const lbZoomBtn = document.getElementById('proj-lb-zoom');
+  const lbZoomLabel = document.getElementById('proj-lb-zoom-label');
+  const lbPrev = document.getElementById('proj-lb-prev');
+  const lbNext = document.getElementById('proj-lb-next');
+  const lbClose = document.getElementById('proj-lb-close');
+
+  let activeGroup: HTMLButtonElement[] = [];
+  let currentIdx = 0;
+  let isOpen = false;
+  let isZoomed = false;
+
+  function setZoom(zoomed: boolean) {
+    isZoomed = zoomed;
+    if (lbImg) lbImg.dataset.zoomed = String(zoomed);
+    lbZoomBtn?.setAttribute('aria-pressed', String(zoomed));
+    if (lbZoomLabel) lbZoomLabel.textContent = zoomed ? 'Pas Layar' : 'Zoom 1.6×';
+    if (lbStage) {
+      lbStage.classList.toggle('items-center', !zoomed);
+      lbStage.classList.toggle('justify-center', !zoomed);
+      lbStage.classList.toggle('items-start', zoomed);
+      lbStage.classList.toggle('justify-start', zoomed);
+      lbStage.scrollTop = 0;
+      lbStage.scrollLeft = 0;
+    }
+  }
+
+  function renderCurrent() {
+    const item = activeGroup[currentIdx];
+    if (!item || !lbImg) return;
+    lbImg.src = item.dataset.projSrc ?? '';
+    lbImg.alt = item.dataset.projAlt ?? '';
+    if (lbLabel) lbLabel.textContent = item.dataset.projLabel ?? '';
+    if (lbTitle) lbTitle.textContent = item.dataset.projTitle ?? '';
+    if (lbCounter) lbCounter.textContent = `${currentIdx + 1} / ${activeGroup.length}`;
+    setZoom(false);
+  }
+
+  function openGallery(clicked: HTMLButtonElement) {
+    const groupId = clicked.dataset.projGroup ?? '';
+    activeGroup = triggers.filter((t) => t.dataset.projGroup === groupId);
+    const idx = activeGroup.indexOf(clicked);
+    currentIdx = idx >= 0 ? idx : 0;
+    isOpen = true;
+    document.documentElement.dataset.lightboxOpen = 'true';
+    lightbox?.setAttribute('data-open', 'true');
+    lightbox?.setAttribute('aria-hidden', 'false');
+    renderCurrent();
+  }
+
+  function closeGallery() {
+    if (!isOpen) return;
+    isOpen = false;
+    setZoom(false);
+    lightbox?.setAttribute('data-open', 'false');
+    lightbox?.setAttribute('aria-hidden', 'true');
+    delete document.documentElement.dataset.lightboxOpen;
+  }
+
+  function step(delta: -1 | 1) {
+    if (activeGroup.length === 0) return;
+    currentIdx = (currentIdx + delta + activeGroup.length) % activeGroup.length;
+    renderCurrent();
+  }
+
+  triggers.forEach((btn) => {
+    btn.addEventListener('click', () => openGallery(btn));
+  });
+
+  lbZoomBtn?.addEventListener('click', () => setZoom(!isZoomed));
+  lbImg?.addEventListener('click', () => setZoom(!isZoomed));
+  lbPrev?.addEventListener('click', () => step(-1));
+  lbNext?.addEventListener('click', () => step(1));
+  lbClose?.addEventListener('click', closeGallery);
+
+  lbStage?.addEventListener('click', (e) => {
+    if (e.target === lbStage) closeGallery();
+  });
+
+  document.addEventListener('keydown', (e: KeyboardEvent) => {
+    if (!isOpen) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeGallery();
+    } else if (e.key === 'ArrowLeft') {
+      step(-1);
+    } else if (e.key === 'ArrowRight') {
+      step(1);
+    }
+  });
+</script>

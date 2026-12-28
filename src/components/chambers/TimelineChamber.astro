@@ -1,0 +1,264 @@
+---
+import PortalChamber from '../PortalChamber.astro';
+import { portfolioData } from '../../data/portfolio';
+
+const tl = portfolioData.timeline;
+const tracks = [
+  { key: 'tech', label: 'IT & Jaringan', items: tl.tech },
+  { key: 'creative', label: 'Kreatif & Freelance', items: tl.creative },
+] as const;
+---
+
+<PortalChamber
+  id="perjalanan"
+  code="CH 08"
+  title="Log Karier 2021–2026"
+  variant="timeline"
+  width="lg"
+  statusTag="TIMELINE SCRUBBER · 2 JALUR"
+>
+  <div class="space-y-6">
+    <!-- Kepala + Switcher Track -->
+    <div class="flex flex-col gap-4 border-b border-[var(--sea-line)] pb-5 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p class="font-mono text-[10px] tracking-[0.22em] uppercase opacity-60">
+          {tl.eyebrow}
+        </p>
+        <h3 class="mt-1 font-display text-2xl font-bold tracking-tight sm:text-3xl">
+          {tl.title}
+        </h3>
+      </div>
+
+      <div
+        role="tablist"
+        aria-label="Jalur perjalanan karier"
+        class="inline-flex w-fit border border-[var(--sea-line)] bg-[var(--sea-surface)] p-1"
+      >
+        {tracks.map((track, tIdx) => (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tIdx === 0 ? 'true' : 'false'}
+            data-tl-tab={track.key}
+            data-active={tIdx === 0 ? 'true' : 'false'}
+            class="tl-tab-btn cursor-pointer px-3 py-1.5 font-mono text-[10px] font-medium tracking-[0.14em] uppercase transition-colors sm:px-3.5"
+          >
+            {track.label}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- Panel Tiap Jalur (Ruler Keyframe + Log Vertikal) -->
+    {tracks.map((track, tIdx) => (
+      <div
+        data-tl-panel={track.key}
+        data-active={tIdx === 0 ? 'true' : 'false'}
+        class="tl-panel space-y-6"
+      >
+        <!-- Penggaris Keyframe Interaktif (ala Timeline Editor) -->
+        <div
+          class="tl-ruler relative overflow-x-auto border border-[var(--sea-line)] bg-[var(--sea-surface)] px-4 pt-5 pb-4"
+          data-tl-ruler={track.key}
+        >
+          <div class="relative flex min-w-[340px] items-start justify-between gap-2">
+            <!-- Garis Rel Dasar + Garis Progres Aktif -->
+            <span class="pointer-events-none absolute inset-x-4 top-[9px] h-px bg-[var(--sea-line)]" aria-hidden="true"></span>
+            <span
+              class="tl-ruler-fill pointer-events-none absolute top-[9px] left-4 h-[2px] w-0 bg-current transition-all duration-300"
+              data-tl-fill={track.key}
+              aria-hidden="true"
+            ></span>
+
+            {track.items.map((item, idx) => (
+              <button
+                type="button"
+                data-tl-node={track.key}
+                data-tl-idx={idx}
+                data-active={idx === track.items.length - 1 ? 'true' : 'false'}
+                class="tl-node group relative z-10 flex flex-1 cursor-pointer flex-col items-center gap-2 text-center"
+              >
+                <span class="tl-diamond size-2.5 rotate-45 border border-current bg-[var(--sea-bg-fallback)] transition-all duration-200" aria-hidden="true"></span>
+                <span class="font-mono text-[9px] tracking-[0.06em] whitespace-nowrap opacity-65 transition-opacity group-hover:opacity-100 sm:text-[10px]">
+                  {item.year}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <!-- Log Vertikal Tonggak Karier -->
+        <ol class="relative ml-2 space-y-3 border-l border-[var(--sea-line)] pl-6">
+          {track.items.map((item, idx) => (
+            <li
+              data-tl-card={track.key}
+              data-tl-idx={idx}
+              data-active={idx === track.items.length - 1 ? 'true' : 'false'}
+              class="tl-card relative cursor-pointer border border-[var(--sea-line)] bg-[var(--sea-surface)] p-4 transition-colors"
+            >
+              <span
+                aria-hidden="true"
+                class="tl-card-diamond absolute top-5 -left-[30px] size-2.5 rotate-45 border border-current bg-[var(--sea-bg-fallback)] transition-colors"
+              ></span>
+              <div class="flex flex-wrap items-center gap-2 font-mono">
+                <span class="text-xs font-semibold tracking-[0.14em]">
+                  {item.year}
+                </span>
+                <span aria-hidden="true" class="opacity-35">·</span>
+                <span class="text-[11px] tracking-[0.06em] uppercase opacity-75">
+                  {item.role}
+                </span>
+              </div>
+              <p class="mt-1.5 text-sm leading-relaxed opacity-88">
+                {item.desc}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    ))}
+  </div>
+</PortalChamber>
+
+<style>
+  .tl-tab-btn[data-active="true"] {
+    background-color: var(--sea-ink);
+    color: var(--sea-bg-fallback);
+    font-weight: 600;
+  }
+
+  .tl-panel {
+    display: none;
+  }
+
+  .tl-panel[data-active="true"] {
+    display: block;
+    animation: tlFade 0.24s ease both;
+  }
+
+  .tl-node[data-active="true"] .tl-diamond,
+  .tl-card[data-active="true"] .tl-card-diamond {
+    background-color: var(--sea-ink);
+    transform: rotate(45deg) scale(1.2);
+  }
+
+  .tl-node[data-active="true"] span:last-child {
+    opacity: 1;
+    font-weight: 600;
+  }
+
+  .tl-card[data-active="true"] {
+    border-color: var(--sea-ink);
+    background-color: color-mix(in srgb, var(--sea-ink) 8%, transparent);
+  }
+
+  @keyframes tlFade {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tl-panel[data-active="true"] {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-tl-tab]'));
+  const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-tl-panel]'));
+
+  let currentTrack = 'tech';
+  const activeIdxByTrack: Record<string, number> = {
+    tech: 5,
+    creative: 4,
+  };
+
+  function updateRulerFill(trackKey: string) {
+    const nodes = Array.from(
+      document.querySelectorAll<HTMLButtonElement>(`[data-tl-node="${trackKey}"]`)
+    );
+    const fill = document.querySelector<HTMLElement>(`[data-tl-fill="${trackKey}"]`);
+    if (!fill || nodes.length === 0) return;
+
+    const targetIdx = Math.max(0, Math.min(nodes.length - 1, activeIdxByTrack[trackKey] ?? 0));
+    const first = nodes[0];
+    const target = nodes[targetIdx];
+    const width = Math.max(0, target.offsetLeft + target.offsetWidth / 2 - (first.offsetLeft + first.offsetWidth / 2));
+    fill.style.width = `${width}px`;
+  }
+
+  function selectStep(trackKey: string, idx: number, shouldScroll = false) {
+    const nodes = Array.from(
+      document.querySelectorAll<HTMLButtonElement>(`[data-tl-node="${trackKey}"]`)
+    );
+    const cards = Array.from(
+      document.querySelectorAll<HTMLElement>(`[data-tl-card="${trackKey}"]`)
+    );
+    if (nodes.length === 0) return;
+
+    const clamped = Math.max(0, Math.min(nodes.length - 1, idx));
+    activeIdxByTrack[trackKey] = clamped;
+
+    nodes.forEach((n) => {
+      n.dataset.active = String(Number(n.dataset.tlIdx) === clamped);
+    });
+    cards.forEach((c) => {
+      const match = Number(c.dataset.tlIdx) === clamped;
+      c.dataset.active = String(match);
+      if (match && shouldScroll) {
+        c.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+
+    updateRulerFill(trackKey);
+  }
+
+  function switchTrack(trackKey: string) {
+    currentTrack = trackKey;
+    tabs.forEach((btn) => {
+      const match = btn.dataset.tlTab === trackKey;
+      btn.setAttribute('aria-selected', String(match));
+      btn.dataset.active = String(match);
+    });
+    panels.forEach((p) => {
+      p.dataset.active = String(p.dataset.tlPanel === trackKey);
+    });
+    requestAnimationFrame(() => updateRulerFill(trackKey));
+  }
+
+  tabs.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.tlTab) switchTrack(btn.dataset.tlTab);
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-tl-node]').forEach((node) => {
+    node.addEventListener('click', () => {
+      const key = node.dataset.tlNode ?? 'tech';
+      selectStep(key, Number(node.dataset.tlIdx ?? 0), true);
+    });
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-tl-card]').forEach((card) => {
+    card.addEventListener('click', () => {
+      const key = card.dataset.tlCard ?? 'tech';
+      selectStep(key, Number(card.dataset.tlIdx ?? 0), false);
+    });
+  });
+
+  window.addEventListener('sea:portal-change', (ev: Event) => {
+    const detail = (ev as CustomEvent<{ id?: string; open?: boolean }>).detail;
+    if (detail?.id === 'perjalanan' && detail.open) {
+      requestAnimationFrame(() => updateRulerFill(currentTrack));
+    }
+  });
+
+  window.addEventListener('resize', () => updateRulerFill(currentTrack), { passive: true });
+</script>

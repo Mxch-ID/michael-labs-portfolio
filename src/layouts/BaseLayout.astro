@@ -1,0 +1,90 @@
+---
+import '../styles/global.css';
+import { portfolioData } from '../data/portfolio';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = portfolioData.site.title,
+  description = portfolioData.site.description,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="id" data-theme="night">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Mr+Dafoe&family=Outfit:wght@200;300;400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Anti-flash tema Malam ↔ Pagi -->
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('sea-theme');
+          const theme = saved === 'morning' ? 'morning' : 'night';
+          document.documentElement.dataset.theme = theme;
+        } catch {
+          document.documentElement.dataset.theme = 'night';
+        }
+      })();
+    </script>
+  </head>
+
+  <body>
+    <slot />
+
+    <script>
+      type SeaTheme = 'night' | 'morning';
+
+      function getCurrentTheme(): SeaTheme {
+        return document.documentElement.dataset.theme === 'morning' ? 'morning' : 'night';
+      }
+
+      function syncThemeButtons(theme: SeaTheme) {
+        const isMorning = theme === 'morning';
+        document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(isMorning));
+          btn.setAttribute(
+            'aria-label',
+            isMorning ? 'Ganti atmosfer laut ke Malam' : 'Ganti atmosfer laut ke Pagi'
+          );
+          const label = btn.querySelector<HTMLElement>('[data-theme-label]');
+          if (label) {
+            label.textContent = isMorning ? 'PAGI' : 'MALAM';
+          }
+        });
+      }
+
+      function setTheme(theme: SeaTheme) {
+        document.documentElement.dataset.theme = theme;
+        try {
+          localStorage.setItem('sea-theme', theme);
+        } catch {
+          // Abaikan jika storage diblokir browser
+        }
+        syncThemeButtons(theme);
+        window.dispatchEvent(new CustomEvent('sea:theme-change', { detail: { theme } }));
+      }
+
+      syncThemeButtons(getCurrentTheme());
+
+      document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setTheme(getCurrentTheme() === 'night' ? 'morning' : 'night');
+        });
+      });
+    </script>
+  </body>
+</html>
