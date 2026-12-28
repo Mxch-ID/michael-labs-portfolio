@@ -539,6 +539,7 @@
     const tmpDestFwd = new THREE.Vector3();
     const visibleSet = new Set<string>();
     const emptySet = new Set<string>();
+    const portalDestSet = new Set<string>();
 
     const renderToPortalRT = (
       destKey: WorldKey,
@@ -589,10 +590,10 @@
         if (destIndoor) {
           underwaterWorld.group.visible = false;
           oceanWorld.group.visible = false;
-          visibleSet.clear();
-          visibleSet.add(destIndoor.key);
-          warmCozy.setVisibility(visibleSet);
-          tech.setVisibility(visibleSet);
+          portalDestSet.clear();
+          portalDestSet.add(destIndoor.key);
+          warmCozy.setVisibility(portalDestSet);
+          tech.setVisibility(portalDestSet);
           warmCozy.update(elapsed, themeMix);
           tech.update(elapsed, themeMix);
 
@@ -636,6 +637,8 @@
         renderer.render(scene, portalCam);
       } finally {
         portalCubeGroup.visible = prevCubeVis;
+        warmCozy.setVisibility(visibleSet);
+        tech.setVisibility(visibleSet);
         underwaterWorld.group.visible = savedState.uwVis;
         oceanWorld.group.visible = savedState.oceanVis;
         oceanWorld.skyMesh.visible = savedState.skyVis;
@@ -838,28 +841,41 @@
           portalActive = localT >= 0.72;
           parallaxScale = 1 - Math.max(toScreenT, portalDiveT);
 
-          // Posisi perpendicular persis di depan layar monitor PC 16:9
+                    // Posisi perpendicular di depan layar monitor PC 16:9 (selalu di sisi kamera)
           portal.screenMesh.getWorldPosition(tmpCenter);
           portal.screenMesh.getWorldQuaternion(tmpQuat);
           tmpNormal.set(0, 0, 1).applyQuaternion(tmpQuat).normalize();
-          const approachDist =
+
+          // Guard: samakan perilaku jalur kubus agar tidak pernah melompat ke balik monitor/dinding
+          tmpPos.copy(pov1.pos).add(room.offset);
+          tmpFwd.copy(tmpPos).sub(tmpCenter);
+          if (tmpNormal.dot(tmpFwd) < 0) tmpNormal.negate();
+
+          const stopDist = 0.14;
+          const rawApproach =
             (portal.height * 0.5) /
               Math.tan(THREE.MathUtils.degToRad((pov0.fov ?? 48) * 0.5)) *
             1.28;
+          const approachDist = Math.min(
+            rawApproach,
+            Math.max(stopDist + 0.12, tmpNormal.dot(tmpFwd))
+          );
           tmpPosB.copy(tmpCenter).addScaledVector(tmpNormal, approachDist);
           tmpLookB.copy(tmpCenter);
 
           if (localT < 0.83) {
-            tmpPos.copy(pov1.pos).add(room.offset).lerp(tmpPosB, toScreenT);
+            tmpPos.lerp(tmpPosB, toScreenT);
             tmpLook.copy(pov1.lookAt).add(room.offset).lerp(tmpLookB, toScreenT);
             camera.fov = lerp(pov1.fov ?? 50, 48, toScreenT);
           } else {
-            // Selam lurus ke tengah monitor PC!
-            tmpPos.copy(tmpPosB).lerp(tmpCenter.clone().addScaledVector(tmpNormal, 0.14), portalDiveT);
+            // Selam lurus ke tengah monitor PC tanpa alokasi .clone() per frame
+            tmpPos.copy(tmpCenter).addScaledVector(tmpNormal, stopDist);
+            tmpPos.lerp(tmpPosB, 1 - portalDiveT);
             tmpLook.copy(tmpCenter);
             camera.fov = 48;
             portalFlash = smoothstep(0.92, 1.0, portalDiveT) * 0.35;
           }
+
 
           if (portalActive) {
             renderPortalDest = nextCh.worldKey;
@@ -883,36 +899,47 @@
         const portal = room.portal!;
         visibleSet.add(room.key);
 
-        textOpacity = 1 - smoothstep(0.42, 0.54, localT);
-        const toPortalT = easeInOutCubic(smoothstep(0.52, 0.72, localT));
+                textOpacity = 1 - smoothstep(0.42, 0.54, localT);
+        const toPortalT = easeInOutCubic(smoothstep(0.54, 0.72, localT));
         portalDiveT = easeInOutCubic(smoothstep(0.72, 1.0, localT));
         portalActive = localT >= 0.54;
         parallaxScale = 1 - Math.max(toPortalT, portalDiveT);
 
-        // Hitung posisi tepat tegak lurus terhadap normal layar laptop / ambang pintu
+        // Hitung posisi tepat tegak lurus di sisi kamera terhadap layar laptop / ambang pintu
         portal.screenMesh.getWorldPosition(tmpCenter);
         portal.screenMesh.getWorldQuaternion(tmpQuat);
         tmpNormal.set(0, 0, 1).applyQuaternion(tmpQuat).normalize();
+
+        tmpPos.copy(pov0.pos).add(room.offset);
+        tmpFwd.copy(tmpPos).sub(tmpCenter);
+        if (tmpNormal.dot(tmpFwd) < 0) tmpNormal.negate();
+
         const fovTarget = ch.portalOut === 'laptop' ? 46 : 48;
-        const approachDist =
+        const stopDist = ch.portalOut === 'laptop' ? 0.1 : 0.22;
+        const rawApproach =
           (portal.height * 0.5) /
             Math.tan(THREE.MathUtils.degToRad(fovTarget * 0.5)) *
           (ch.portalOut === 'laptop' ? 1.24 : 1.32);
+        const approachDist = Math.min(
+          rawApproach,
+          Math.max(stopDist + 0.12, tmpNormal.dot(tmpFwd))
+        );
 
         tmpPosB.copy(tmpCenter).addScaledVector(tmpNormal, approachDist);
         tmpLookB.copy(tmpCenter);
 
         if (localT < 0.72) {
-          tmpPos.copy(pov0.pos).add(room.offset).lerp(tmpPosB, toPortalT);
+          tmpPos.lerp(tmpPosB, toPortalT);
           tmpLook.copy(pov0.lookAt).add(room.offset).lerp(tmpLookB, toPortalT);
           camera.fov = lerp(pov0.fov ?? 46, fovTarget, toPortalT);
         } else {
-          const stopDist = ch.portalOut === 'laptop' ? 0.1 : 0.22;
-          tmpPos.copy(tmpPosB).lerp(tmpCenter.clone().addScaledVector(tmpNormal, stopDist), portalDiveT);
+          tmpPos.copy(tmpCenter).addScaledVector(tmpNormal, stopDist);
+          tmpPos.lerp(tmpPosB, 1 - portalDiveT);
           tmpLook.copy(tmpCenter);
           camera.fov = fovTarget;
           portalFlash = smoothstep(0.92, 1.0, portalDiveT) * 0.35;
         }
+
 
         if (portalActive) {
           renderPortalDest = nextCh.worldKey;
