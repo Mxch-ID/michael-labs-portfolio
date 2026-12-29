@@ -68,6 +68,201 @@ html[data-theme="morning"] {
   }
 }
 
+@media (pointer: fine) {
+  html:not([data-custom-cursor-disabled]),
+  body,
+  a,
+  button,
+  select,
+  [role="button"] {
+    cursor: none;
+  }
+
+  input,
+  textarea,
+  [contenteditable="true"] {
+    cursor: text;
+  }
+
+  .custom-cursor {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 180ms ease;
+  }
+
+  .custom-cursor[data-visible="true"] {
+    opacity: 1;
+  }
+
+  .custom-cursor__dot,
+  .custom-cursor__ring {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 9999px;
+    will-change: transform;
+  }
+
+  .custom-cursor__dot {
+    width: 5px;
+    height: 5px;
+    margin: -2.5px 0 0 -2.5px;
+    background: var(--sea-ink);
+    box-shadow: 0 0 12px rgba(186, 230, 253, 0.46);
+  }
+
+  .custom-cursor__ring {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin: -16px 0 0 -16px;
+    border: 1px solid color-mix(in srgb, var(--sea-ink) 72%, transparent);
+    background: color-mix(in srgb, var(--sea-accent) 8%, transparent);
+    box-shadow:
+      inset 0 0 12px rgba(186, 230, 253, 0.06),
+      0 0 18px rgba(186, 230, 253, 0.05);
+    transition:
+      width 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      height 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      margin 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 180ms ease,
+      border-color 180ms ease,
+      border-radius 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 180ms ease;
+  }
+
+  .custom-cursor[data-mode="interactive"] .custom-cursor__ring,
+  .custom-cursor[data-mode="zoom"] .custom-cursor__ring {
+    width: 48px;
+    height: 48px;
+    margin: -24px 0 0 -24px;
+    border-color: var(--sea-accent);
+    background: color-mix(in srgb, var(--sea-accent) 9%, transparent);
+  }
+
+  .custom-cursor[data-mode="interactive"] .custom-cursor__dot,
+  .custom-cursor[data-mode="zoom"] .custom-cursor__dot {
+    opacity: 0.38;
+  }
+
+  .custom-cursor[data-mode="text"] .custom-cursor__ring {
+    width: 18px;
+    height: 30px;
+    margin: -15px 0 0 -9px;
+    border-width: 0 1px;
+    border-radius: 2px;
+    background: transparent;
+  }
+
+  .custom-cursor[data-mode="text"] .custom-cursor__dot {
+    width: 3px;
+    height: 3px;
+    margin: -1.5px 0 0 -1.5px;
+  }
+
+  .custom-cursor[data-mode="grab"] .custom-cursor__ring,
+  .custom-cursor[data-mode="grabbing"] .custom-cursor__ring {
+    width: 44px;
+    height: 44px;
+    margin: -22px 0 0 -22px;
+  }
+
+  .custom-cursor[data-mode="grab"] .custom-cursor__ring {
+    border-style: dashed;
+  }
+
+  .custom-cursor[data-mode="grabbing"] .custom-cursor__ring {
+    width: 28px;
+    height: 28px;
+    margin: -14px 0 0 -14px;
+    background: color-mix(in srgb, var(--sea-accent) 20%, transparent);
+  }
+
+  .custom-cursor[data-mode="resize"] .custom-cursor__ring {
+    width: 38px;
+    height: 38px;
+    margin: -19px 0 0 -19px;
+    border-radius: 4px;
+    border-style: dashed;
+  }
+
+  .custom-cursor[data-mode="disabled"] .custom-cursor__ring {
+    width: 38px;
+    height: 38px;
+    margin: -19px 0 0 -19px;
+    border-color: color-mix(in srgb, var(--sea-ink) 38%, transparent);
+    background:
+      linear-gradient(
+        45deg,
+        transparent 47%,
+        color-mix(in srgb, var(--sea-ink) 65%, transparent) 48%,
+        color-mix(in srgb, var(--sea-ink) 65%, transparent) 52%,
+        transparent 53%
+      );
+  }
+
+  .custom-cursor[data-pressed="true"] .custom-cursor__ring {
+    width: 26px;
+    height: 26px;
+    margin: -13px 0 0 -13px;
+  }
+
+  .custom-cursor[data-pressed="true"] .custom-cursor__dot {
+    transform-origin: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .custom-cursor {
+    display: none;
+  }
+
+  html,
+  body,
+  a,
+  button,
+  input,
+  textarea,
+  select,
+  [role="button"],
+  [contenteditable="true"] {
+    cursor: auto !important;
+  }
+}
+
+body[data-opening-active="true"] #hud-root > :not(.hud-dock-wrap),
+body[data-opening-active="true"] #sea-hud-root,
+body[data-opening-active="true"] #scroll-track {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+body[data-opening-active="true"] #hud-root {
+  visibility: visible;
+  pointer-events: none;
+  z-index: 49;
+}
+
+body[data-opening-active="true"] #hud-root .hud-dock-wrap {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+body[data-opening-active="true"]:not([data-opening-started="true"]) #hud-root .hud-dock-wrap {
+  visibility: hidden;
+}
+
+@media (min-width: 721px) {
+  body[data-opening-started="true"] .space-opening__credits {
+    bottom: 4.5rem;
+  }
+}
+
 /* Aturan resmi agar Lenis tidak bentrok dengan scroll-behavior bawaan */
 html.lenis,
 html.lenis body {

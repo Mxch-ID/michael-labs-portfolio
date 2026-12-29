@@ -1,0 +1,687 @@
+---
+---
+
+<section id="space-opening" class="space-opening" aria-label="Opening perjalanan luar angkasa">
+  <canvas id="space-opening-fallback" aria-hidden="true"></canvas>
+  <div class="space-opening__fallback-earth" aria-hidden="true"></div>
+  <div class="space-opening__fallback-moon" aria-hidden="true"></div>
+  <div class="space-opening__fallback-satellite" aria-hidden="true">
+    <span></span><i></i><b></b>
+  </div>
+
+  <div class="space-opening__grain" aria-hidden="true"></div>
+  <div class="space-opening__cloudveil" aria-hidden="true"></div>
+  <div class="space-opening__vignette" aria-hidden="true"></div>
+
+  <header class="space-opening__brand">
+    <span class="space-opening__mark" aria-hidden="true"></span>
+    <span>MICHAEL LABS / ORBITAL ENTRY</span>
+  </header>
+
+  <div class="space-opening__status" aria-live="polite">
+    <span id="opening-stage-index">01</span>
+    <span class="space-opening__status-line"></span>
+    <span id="opening-stage-name">PERSPEKTIF SATELIT</span>
+  </div>
+
+  <div class="space-opening__copy">
+    <p id="opening-kicker">ORBITAL DESCENT · 408 KM</p>
+    <h1 id="opening-title">Dari orbit,<br />melintasi atmosfer.</h1>
+    <p id="opening-body">
+      Satelit memandu perjalanan dari ketinggian hingga menembus awan, permukaan laut, dan dasar laut.
+    </p>
+  </div>
+
+  <button id="opening-start" type="button" class="space-opening__start">
+    <span id="opening-start-label">Lanjutkan perjalanan</span>
+    <span class="space-opening__start-arrow" aria-hidden="true">↓</span>
+  </button>
+
+  <div class="space-opening__progress" aria-hidden="true">
+    <span id="opening-progress-fill"></span>
+  </div>
+
+  <p class="space-opening__credits">
+    Peta Bumi, awan &amp; Bulan:&nbsp;
+    <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noreferrer">Solar System Scope</a>
+    &nbsp;·&nbsp;<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
+  </p>
+</section>
+
+<style>
+  .space-opening {
+    --opening-accent: #bfe8ff;
+    position: fixed;
+    inset: 0;
+    z-index: 48;
+    display: grid;
+    grid-template-columns: minmax(1.5rem, 5vw) 1fr minmax(1.5rem, 5vw);
+    grid-template-rows: auto 1fr auto;
+    overflow: hidden;
+    color: #f8fbff;
+    background: transparent;
+    transition: opacity 900ms ease, visibility 900ms ease;
+  }
+
+  .space-opening.is-complete {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .space-opening.is-complete.is-hidden {
+    visibility: hidden;
+  }
+
+  #space-opening-fallback {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .space-opening__fallback-earth,
+  .space-opening__fallback-moon,
+  .space-opening__fallback-satellite {
+    display: none;
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .space-opening[data-fallback="true"] {
+    background:
+      radial-gradient(ellipse at 68% 47%, rgba(22, 86, 126, 0.18), transparent 38%),
+      radial-gradient(ellipse at 50% 100%, #08293c 0%, #04101f 48%, #020711 100%);
+  }
+
+  .space-opening[data-fallback="true"] .space-opening__fallback-earth {
+    display: block;
+    top: 10%;
+    right: -9%;
+    width: min(74vw, 78vh);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+      radial-gradient(ellipse at 29% 26%, rgba(236, 250, 255, 0.95), transparent 1.4%),
+      radial-gradient(ellipse at 40% 43%, #8ba77c 0 3%, transparent 3.5%),
+      radial-gradient(ellipse at 56% 61%, #829476 0 5%, transparent 5.5%),
+      radial-gradient(ellipse at 43% 55%, #2e7ca0, #105071 53%, #061a33 75%);
+    box-shadow:
+      inset -4rem -1.5rem 5rem rgba(0, 0, 0, 0.78),
+      0 0 0 0.45rem rgba(126, 202, 255, 0.2),
+      0 0 5rem 1.1rem rgba(65, 156, 226, 0.32);
+    animation: fallback-earth-drift 18s ease-in-out infinite alternate;
+    transition: width 2.8s cubic-bezier(0.22, 1, 0.36, 1), right 2.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .space-opening[data-fallback="true"][data-stage="1"] .space-opening__fallback-earth,
+  .space-opening[data-fallback="true"][data-stage="2"] .space-opening__fallback-earth {
+    right: -24%;
+    width: min(112vw, 116vh);
+  }
+
+  .space-opening[data-fallback="true"][data-stage="2"] .space-opening__fallback-satellite {
+    opacity: 0;
+    transition: opacity 1s ease;
+  }
+
+  .space-opening[data-fallback="true"] .space-opening__fallback-moon {
+    display: block;
+    top: 18%;
+    right: 12%;
+    width: clamp(1.7rem, 4vw, 3.4rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, #e3e7e8, #929ca4 72%, #59636d);
+    box-shadow: inset -0.5rem -0.35rem 0.8rem rgba(0, 0, 0, 0.6), 0 0 1.4rem rgba(216, 236, 255, 0.12);
+  }
+
+  .space-opening[data-fallback="true"] .space-opening__fallback-satellite {
+    display: flex;
+    top: 34%;
+    right: 39%;
+    align-items: center;
+    animation: fallback-satellite-float 5s ease-in-out infinite;
+  }
+
+  .space-opening__fallback-satellite span {
+    width: 1.15rem;
+    height: 0.9rem;
+    border: 1px solid rgba(239, 248, 255, 0.75);
+    background: linear-gradient(135deg, #dce5eb, #677c8e);
+    box-shadow: 0 0 1rem rgba(155, 213, 255, 0.55);
+  }
+
+  .space-opening__fallback-satellite i,
+  .space-opening__fallback-satellite b {
+    width: 2rem;
+    height: 0.7rem;
+    border: 1px solid rgba(148, 193, 230, 0.72);
+    background: repeating-linear-gradient(90deg, #102747 0 0.34rem, #285184 0.36rem 0.39rem);
+  }
+
+  @keyframes fallback-earth-drift {
+    to { transform: translate3d(-1.5vw, 1vh, 0) rotate(7deg); }
+  }
+
+  @keyframes fallback-satellite-float {
+    50% { transform: translate3d(0.7rem, -0.6rem, 0) rotate(-4deg); }
+  }
+
+  .space-opening__grain,
+  .space-opening__cloudveil,
+  .space-opening__vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .space-opening__cloudveil {
+    z-index: 1;
+    opacity: var(--opening-cloud-veil, 0);
+    background:
+      radial-gradient(ellipse at 58% 52%, rgba(245, 252, 255, 0.86) 0%, rgba(202, 231, 247, 0.72) 28%, rgba(128, 178, 209, 0.38) 60%, transparent 100%),
+      linear-gradient(180deg, rgba(167, 218, 242, 0.88), rgba(71, 136, 174, 0.92));
+  }
+
+  .space-opening__cloudveil::after {
+    position: absolute;
+    inset: -8%;
+    background: url('/images/earth-clouds.jpg') center / cover no-repeat;
+    content: "";
+    filter: blur(3px) brightness(1.2);
+    mix-blend-mode: screen;
+    opacity: 0.42;
+    transform: scale(1.08);
+  }
+
+  .space-opening.is-running:not(.is-complete) .space-opening__cloudveil::after {
+    animation: opening-cloud-pass 7s ease-in-out infinite alternate;
+  }
+
+  @keyframes opening-cloud-pass {
+    from { transform: translateX(-1.5%) scale(1.08); }
+    to { transform: translateX(1.5%) scale(1.08); }
+  }
+
+  .space-opening__grain {
+    opacity: 0.08;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(255,255,255,.5) 0 0.6px, transparent 0.8px),
+      radial-gradient(circle at 70% 65%, rgba(255,255,255,.35) 0 0.5px, transparent 0.7px);
+    background-size: 5px 5px, 7px 7px;
+  }
+
+  .space-opening__vignette {
+    background:
+      linear-gradient(90deg, rgba(2, 8, 18, 0.48), transparent 38%, transparent 72%, rgba(2, 8, 18, 0.28)),
+      radial-gradient(circle at 64% 42%, transparent 38%, rgba(1, 7, 16, 0.64) 118%);
+  }
+
+  .space-opening__brand {
+    position: relative;
+    z-index: 2;
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-top: clamp(1.2rem, 3vh, 2.2rem);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.64rem;
+    letter-spacing: 0.18em;
+  }
+
+  .space-opening__mark {
+    width: 7px;
+    height: 7px;
+    border: 1px solid var(--opening-accent);
+    border-radius: 50%;
+    box-shadow: 0 0 16px rgba(191, 232, 255, 0.7);
+  }
+
+  .space-opening__status {
+    position: absolute;
+    z-index: 2;
+    right: clamp(1.5rem, 5vw, 4.5rem);
+    top: clamp(1.2rem, 3vh, 2.2rem);
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.14em;
+  }
+
+  .space-opening__status-line {
+    width: clamp(2.5rem, 6vw, 5.5rem);
+    height: 1px;
+    background: linear-gradient(90deg, var(--opening-accent), transparent);
+  }
+
+  .space-opening__copy {
+    position: relative;
+    z-index: 2;
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+    max-width: min(38rem, 78vw);
+    margin: 0 0 clamp(7.5rem, 18vh, 11rem);
+    text-shadow: 0 3px 32px rgba(1, 8, 18, 0.82);
+    transition: opacity 500ms ease, transform 500ms ease;
+  }
+
+  .space-opening[data-stage="3"] .space-opening__copy {
+    opacity: 0;
+    transform: translateY(0.7rem);
+  }
+
+  .space-opening[data-stage="1"] .space-opening__status,
+  .space-opening[data-stage="1"] .space-opening__copy,
+  .space-opening[data-stage="2"] .space-opening__status,
+  .space-opening[data-stage="2"] .space-opening__copy {
+    display: none;
+  }
+
+  .space-opening__copy p {
+    max-width: 31rem;
+  }
+
+  #opening-kicker {
+    margin: 0 0 0.9rem;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.66rem;
+    letter-spacing: 0.16em;
+    color: #bfe8ff;
+  }
+
+  #opening-title {
+    margin: 0;
+    max-width: 12ch;
+    font-family: "Outfit", sans-serif;
+    font-size: clamp(2.8rem, 6.2vw, 6.2rem);
+    font-weight: 500;
+    line-height: 0.92;
+    letter-spacing: -0.055em;
+    color: #f8fbff;
+  }
+
+  #opening-body {
+    margin: 1.15rem 0 0;
+    color: rgba(235, 245, 255, 0.86);
+    font-size: clamp(0.82rem, 1.2vw, 1rem);
+    line-height: 1.65;
+  }
+
+  .space-opening__start {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    bottom: clamp(1.3rem, 4vh, 2.8rem);
+    width: min(18rem, calc(100vw - 3rem));
+    height: 3.5rem;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 0.55rem 0 1.35rem;
+    border: 1px solid rgba(220, 242, 255, 0.24);
+    border-radius: 999px;
+    color: #f8fbff;
+    background: rgba(5, 18, 32, 0.42);
+    backdrop-filter: blur(14px);
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .space-opening__start[hidden] {
+    display: none;
+  }
+
+  .space-opening__start-arrow {
+    display: grid;
+    width: 2.45rem;
+    height: 2.45rem;
+    place-items: center;
+    border-radius: 50%;
+    color: #071423;
+    background: var(--opening-accent);
+  }
+
+  .space-opening__progress {
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .space-opening__progress span {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: linear-gradient(90deg, #79bfe8, #eaf8ff);
+    box-shadow: 0 0 16px rgba(191, 232, 255, 0.8);
+  }
+
+  .space-opening__credits {
+    position: absolute;
+    z-index: 2;
+    left: clamp(1.5rem, 5vw, 4.5rem);
+    bottom: 1.05rem;
+    max-width: min(20rem, calc(50vw - 2rem));
+    margin: 0;
+    color: rgba(235, 245, 255, 0.62);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.52rem;
+    line-height: 1.5;
+  }
+
+  .space-opening__credits a {
+    color: inherit;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (max-width: 720px) {
+    .space-opening__status {
+      top: auto;
+      right: 1.5rem;
+      bottom: 6.2rem;
+    }
+
+    .space-opening__copy {
+      max-width: calc(100vw - 3rem);
+      margin-bottom: 9.2rem;
+    }
+
+    #opening-title {
+      font-size: clamp(2.1rem, 8.5vw, 3.6rem);
+    }
+
+    .space-opening__credits {
+      left: 1rem;
+      top: 3.4rem;
+      bottom: auto;
+      max-width: calc(100vw - 2rem);
+      font-size: 0.46rem;
+    }
+
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .space-opening,
+    .space-opening__start {
+      transition: none;
+    }
+
+    .space-opening__cloudveil::after {
+      animation: none !important;
+    }
+  }
+</style>
+
+<script>
+  const root = document.getElementById('space-opening');
+  const start = document.getElementById('opening-start') as HTMLButtonElement | null;
+  const stageIndex = document.getElementById('opening-stage-index');
+  const stageName = document.getElementById('opening-stage-name');
+  const kicker = document.getElementById('opening-kicker');
+  const title = document.getElementById('opening-title');
+  const body = document.getElementById('opening-body');
+  const progress = document.getElementById('opening-progress-fill');
+
+  if (root) {
+    root.dataset.progress = '0';
+    document.body.dataset.openingActive = 'true';
+  }
+  window.addEventListener('sea:webgl-unavailable', () => {
+    root?.setAttribute('data-fallback', 'true');
+  }, { once: true });
+
+  const stages = [
+    {
+      index: '01',
+      name: 'PERSPEKTIF SATELIT',
+      kicker: 'ORBITAL DESCENT · 408 KM',
+      title: 'Dari orbit,<br />melintasi atmosfer.',
+      body: 'Satelit memandu perjalanan dari ketinggian hingga menembus awan, permukaan laut, dan dasar laut.',
+    },
+    {
+      index: '02',
+      name: 'ATMOSFER BUMI',
+      kicker: 'ATMOSFER · DESCENT 412 MS',
+      title: 'Menyentuh<br />lapisan biru.',
+      body: 'Posisi kamera turun melewati awan tipis dan cahaya matahari yang menyebar di tepian planet.',
+    },
+    {
+      index: '03',
+      name: 'MENEMBUS AWAN',
+      kicker: 'CLOUD LAYER · 12 KM',
+      title: 'Cahaya hilang<br />di balik awan.',
+      body: 'Satelit menghilang, dan perjalanan menyatu dengan atmosfer menuju garis laut.',
+    },
+    {
+      index: '04',
+      name: 'PERMUKAAN LAUT',
+      kicker: 'OCEAN INTERFACE · 0 M',
+      title: 'Menembus<br />permukaan air.',
+      body: 'Kamera melewati garis ombak dan turun perlahan ke dunia bawah laut.',
+    },
+    {
+      index: '05',
+      name: 'DEEP SEA',
+      kicker: 'DEEP SEA · DEPTH -12 M',
+      title: 'Selamat datang<br />di kedalaman.',
+      body: 'Dari orbit, perjalanan kini tiba di opening portofolio yang sudah kamu kenal.',
+    },
+  ];
+
+  let started = false;
+  let entered = false;
+  let autoPlaying = false;
+  let seeking = false;
+  let elapsed = 0;
+  let lastTick = 0;
+  let rafId = 0;
+  let seekFrom = 0;
+  let seekTo = 0;
+  let seekElapsed = 0;
+  let seekDuration = 0;
+  let lastDockIndex = -1;
+  let lastWheelAt = 0;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const duration = reduced ? 2000 : 10000;
+  const checkpoints = [
+    { progress: 0, label: 'OPENING' },
+    { progress: 0.7, label: 'SKY' },
+    { progress: 1, label: 'INTRO' },
+  ];
+
+  const updateProgress = (t: number): void => {
+    if (!root) return;
+    const clamped = Math.max(0, Math.min(1, t));
+    root.dataset.progress = clamped.toFixed(4);
+    if (progress) progress.style.width = `${(clamped * 100).toFixed(2)}%`;
+
+    const stage = clamped < 0.25 ? 0 : clamped < 0.42 ? 1 : clamped < 0.62 ? 2 : clamped < 0.97 ? 3 : 4;
+    root.dataset.stage = String(stage);
+    const copy = stages[stage];
+    if (stageIndex) stageIndex.textContent = copy.index;
+    if (stageName) stageName.textContent = copy.name;
+    if (kicker) kicker.textContent = copy.kicker;
+    if (title) title.innerHTML = copy.title;
+    if (body) body.textContent = copy.body;
+
+    let activeIndex = 0;
+    for (let i = 1; i < checkpoints.length; i++) {
+      if (clamped + 0.001 >= checkpoints[i].progress) activeIndex = i;
+    }
+    const dockIndex = clamped >= 0.97 ? checkpoints.length - 1 : activeIndex;
+    if (dockIndex !== lastDockIndex) {
+      lastDockIndex = dockIndex;
+      window.dispatchEvent(new CustomEvent('opening:progress', { detail: { progress: clamped } }));
+    }
+  };
+
+  const requestTick = (): void => {
+    if (!rafId) rafId = requestAnimationFrame(tick);
+  };
+
+  const tick = (now: number): void => {
+    rafId = 0;
+    const previousProgress = elapsed / duration;
+    const maxFrameStep = previousProgress >= 0.56 && previousProgress <= 0.82 ? 150 : 250;
+    const rawDt = lastTick > 0 ? Math.max(0, now - lastTick) : 0;
+    const dt = Math.min(rawDt, maxFrameStep);
+    lastTick = now;
+
+    if (seeking) {
+      seekElapsed = Math.min(seekDuration, seekElapsed + rawDt);
+      const seekT = seekDuration > 0 ? seekElapsed / seekDuration : 1;
+      const eased = seekT * seekT * (3 - 2 * seekT);
+      elapsed = seekFrom + (seekTo - seekFrom) * eased;
+      if (seekT >= 1) {
+        elapsed = seekTo;
+        seeking = false;
+      }
+    } else if (autoPlaying) {
+      elapsed = Math.min(duration, elapsed + dt);
+    }
+
+    const t = Math.min(1, elapsed / duration);
+    if (t >= 1) {
+      elapsed = duration;
+      autoPlaying = false;
+    }
+    updateProgress(t);
+
+    if (start && started && !entered) {
+      start.hidden = autoPlaying || seeking || elapsed > 0.001;
+      if (!autoPlaying && !seeking && elapsed <= 0.001) {
+        delete document.body.dataset.openingStarted;
+      }
+    }
+
+    if (autoPlaying || seeking) requestTick();
+  };
+
+  const moveCheckpoint = (direction: -1 | 1): void => {
+    if (!started || entered || seeking) return;
+    const t = elapsed / duration;
+    const checkpointIndex = checkpoints.findIndex((checkpoint, index) => {
+      const nextCheckpoint = checkpoints[index + 1];
+      return t >= checkpoint.progress && (!nextCheckpoint || t < nextCheckpoint.progress);
+    });
+    const targetIndex = Math.max(0, Math.min(checkpoints.length - 1, checkpointIndex + direction));
+    if (targetIndex === checkpointIndex) {
+      if (direction > 0 && t >= 0.999) enterPortfolio();
+      return;
+    }
+
+    autoPlaying = false;
+    seeking = true;
+    seekFrom = elapsed;
+    seekTo = checkpoints[targetIndex].progress * duration;
+    seekElapsed = 0;
+    if (start) start.hidden = true;
+    seekDuration = Math.max(450, Math.min(1400, Math.abs(seekTo - seekFrom) * 0.14));
+    lastTick = 0;
+    requestTick();
+  };
+
+  const seekToProgress = (target: number): void => {
+    if (!started || entered) return;
+    const targetElapsed = Math.max(0, Math.min(1, target)) * duration;
+    autoPlaying = false;
+    seeking = true;
+    seekFrom = elapsed;
+    seekTo = targetElapsed;
+    seekElapsed = 0;
+    if (start) start.hidden = true;
+    seekDuration = Math.max(450, Math.min(1400, Math.abs(seekTo - seekFrom) * 0.14));
+    lastTick = 0;
+    requestTick();
+  };
+
+  const enterPortfolio = (): void => {
+    if (!root || !started || entered) return;
+    autoPlaying = false;
+    seeking = false;
+    elapsed = duration;
+    updateProgress(1);
+    entered = true;
+    delete document.body.dataset.openingStarted;
+    root.classList.add('is-complete');
+    window.dispatchEvent(new CustomEvent('opening:complete'));
+    window.setTimeout(() => {
+      root.classList.add('is-hidden');
+      delete document.body.dataset.openingActive;
+    }, reduced ? 0 : 900);
+  };
+
+  const replay = (target: number): void => {
+    if (!root) return;
+    started = true;
+    entered = false;
+    autoPlaying = false;
+    seeking = false;
+    elapsed = Math.max(0, Math.min(1, target)) * duration;
+    lastTick = 0;
+    lastDockIndex = -1;
+    root.classList.remove('is-complete', 'is-hidden');
+    root.classList.add('is-running');
+    document.body.dataset.openingActive = 'true';
+    if (elapsed <= 0.001) {
+      delete document.body.dataset.openingStarted;
+      if (start) start.hidden = false;
+    } else {
+      document.body.dataset.openingStarted = 'true';
+      if (start) start.hidden = true;
+    }
+    updateProgress(elapsed / duration);
+    window.dispatchEvent(new CustomEvent('opening:start'));
+  };
+
+  start?.addEventListener('click', () => {
+    if (!root || entered || autoPlaying || seeking) return;
+    started = true;
+    autoPlaying = true;
+    root.classList.add('is-running');
+    document.body.dataset.openingStarted = 'true';
+    start.hidden = true;
+    window.dispatchEvent(new CustomEvent('opening:start'));
+    lastTick = 0;
+    requestTick();
+  });
+
+  window.addEventListener('opening:step', (event) => {
+    const direction = (event as CustomEvent<{ direction: -1 | 1 }>).detail?.direction;
+    if (direction === -1 || direction === 1) moveCheckpoint(direction);
+  });
+  window.addEventListener('opening:seek', (event) => {
+    const target = (event as CustomEvent<{ progress: number }>).detail?.progress;
+    if (typeof target === 'number' && Number.isFinite(target)) seekToProgress(target);
+  });
+  window.addEventListener('opening:enter', enterPortfolio);
+  window.addEventListener('opening:replay', (event) => {
+    const target = (event as CustomEvent<{ progress: number }>).detail?.progress ?? 1;
+    replay(target);
+  });
+
+  root?.addEventListener(
+    'wheel',
+    (event: WheelEvent) => {
+      if (!started || entered) return;
+      event.preventDefault();
+      const now = performance.now();
+      if (seeking || now - lastWheelAt < 360 || event.deltaY === 0) return;
+      lastWheelAt = now;
+      moveCheckpoint(event.deltaY > 0 ? 1 : -1);
+    },
+    { passive: false }
+  );
+</script>

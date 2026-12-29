@@ -165,6 +165,10 @@
 
   const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
   const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+  const seeded = (seed: number): number => {
+    const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
+    return x - Math.floor(x);
+  };
   const smoothstep = (e0: number, e1: number, x: number): number => {
     const t = clamp01((x - e0) / (e1 - e0));
     return t * t * (3 - 2 * t);
@@ -255,6 +259,12 @@
         size: 2.25,
       };
     }
+    if (key === 'ocean-dock') {
+      return {
+        center: new THREE.Vector3(-1.85, 2.55, -5.2),
+        size: 2.25,
+      };
+    }
     if (key === 'atelier') {
       return {
         center: indoorMap.atelier.offset.clone().add(new THREE.Vector3(-1.25, 1.88, -1.85)),
@@ -309,6 +319,8 @@
         alpha: false,
       });
     } catch {
+      document.getElementById('space-opening')?.setAttribute('data-fallback', 'true');
+      window.dispatchEvent(new Event('sea:webgl-unavailable'));
       return;
     }
 
@@ -343,6 +355,309 @@
     scene.add(warmCozy.bedroom.group, warmCozy.atelier.group, warmCozy.cafe.group);
     scene.add(tech.lab.group, tech.gallery.group, tech.darkroom.group, tech.skybridge.group);
 
+    // ========== Pembuka Orbit: Bumi, Bulan, Atmosfer, dan Satelit ==========
+    const openingGroup = new THREE.Group();
+    openingGroup.name = 'orbital-opening';
+    scene.add(openingGroup);
+
+    const openingStarsGeometry = new THREE.BufferGeometry();
+    const openingStarPositions = new Float32Array(1800 * 3);
+    for (let i = 0; i < 1800; i++) {
+      const radius = 48 + seeded(i * 1.7) * 70;
+      const theta = seeded(i * 2.13) * Math.PI * 2;
+      const phi = Math.acos(2 * seeded(i * 3.41) - 1);
+      openingStarPositions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+      openingStarPositions[i * 3 + 1] = radius * Math.cos(phi);
+      openingStarPositions[i * 3 + 2] = radius * Math.sin(phi) * Math.sin(theta);
+    }
+    openingStarsGeometry.setAttribute(
+      'position',
+      new THREE.BufferAttribute(openingStarPositions, 3)
+    );
+    const openingStars = new THREE.Points(
+      openingStarsGeometry,
+      new THREE.PointsMaterial({
+        color: 0xdcefff,
+        size: 0.055,
+        sizeAttenuation: true,
+        transparent: true,
+        opacity: 0.86,
+        depthWrite: false,
+      })
+    );
+    openingGroup.add(openingStars);
+
+    const earthRadius = 9.2;
+    const textureLoader = new THREE.TextureLoader();
+    const earthMap = textureLoader.load(
+      '/images/earth-daymap.jpg',
+      undefined,
+      undefined,
+      (error) => console.error('Gagal memuat peta permukaan Bumi.', error)
+    );
+    earthMap.colorSpace = THREE.SRGBColorSpace;
+    earthMap.anisotropy = maxAniso;
+    const cloudTexture = textureLoader.load(
+      '/images/earth-clouds.jpg',
+      undefined,
+      undefined,
+      (error) => console.error('Gagal memuat tekstur awan Bumi.', error)
+    );
+    cloudTexture.colorSpace = THREE.NoColorSpace;
+    cloudTexture.anisotropy = maxAniso;
+    const moonTexture = textureLoader.load(
+      '/images/moon-surface.jpg',
+      undefined,
+      undefined,
+      (error) => console.error('Gagal memuat peta permukaan Bulan.', error)
+    );
+    moonTexture.colorSpace = THREE.SRGBColorSpace;
+    moonTexture.anisotropy = maxAniso;
+
+    const earth = new THREE.Mesh(
+      new THREE.SphereGeometry(earthRadius, 160, 128),
+      new THREE.MeshStandardMaterial({
+        map: earthMap,
+        bumpMap: earthMap,
+        bumpScale: 0.035,
+        roughness: 0.92,
+        metalness: 0.005,
+      })
+    );
+    earth.position.set(16.8, -1.2, -20);
+    earth.rotation.z = -0.18;
+    earth.rotation.y = -0.55;
+    openingGroup.add(earth);
+
+    const cloudShell = new THREE.Mesh(
+      new THREE.SphereGeometry(earthRadius * 1.014, 160, 128),
+      new THREE.MeshPhysicalMaterial({
+        color: 0xf6fbff,
+        alphaMap: cloudTexture,
+        transparent: true,
+        opacity: 0.64,
+        roughness: 1,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      })
+    );
+    cloudShell.position.copy(earth.position);
+    openingGroup.add(cloudShell);
+
+    const atmosphere = new THREE.Mesh(
+      new THREE.SphereGeometry(earthRadius * 1.055, 64, 40),
+      new THREE.MeshBasicMaterial({
+        color: 0x70b9ff,
+        transparent: true,
+        opacity: 0.2,
+        side: THREE.BackSide,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      })
+    );
+    atmosphere.position.copy(earth.position);
+    openingGroup.add(atmosphere);
+
+    const moon = new THREE.Mesh(
+      new THREE.SphereGeometry(1.65, 64, 48),
+      new THREE.MeshStandardMaterial({
+        map: moonTexture,
+        bumpMap: moonTexture,
+        bumpScale: 0.05,
+        roughness: 0.98,
+      })
+    );
+    moon.position.set(1.2, 11.5, -29);
+    openingGroup.add(moon);
+
+    const satellite = new THREE.Group();
+    const satelliteMobileOffset = window.innerWidth <= 720 ? 4 : 0;
+    satellite.position.set(13.8 - satelliteMobileOffset, 10.1, 4.8);
+    satellite.scale.setScalar(satelliteMobileOffset ? 1 : 1.18);
+    satellite.rotation.set(-0.24, 0.48, 0.16);
+    const satelliteBody = new THREE.Mesh(
+      new THREE.BoxGeometry(1.28, 0.88, 1.12),
+      new THREE.MeshStandardMaterial({
+        color: 0xb9c1c6,
+        roughness: 0.4,
+        metalness: 0.72,
+      })
+    );
+    satellite.add(satelliteBody);
+    const foilMaterial = new THREE.MeshStandardMaterial({
+      color: 0x8e7a54,
+      metalness: 0.78,
+      roughness: 0.34,
+    });
+    const blanketMat = new THREE.MeshStandardMaterial({
+      color: 0xa8895d,
+      roughness: 0.58,
+      metalness: 0.48,
+    });
+    const panelMaterial = new THREE.MeshStandardMaterial({
+      color: 0x1b4e83,
+      emissive: 0x07172c,
+      emissiveIntensity: 0.3,
+      roughness: 0.24,
+      metalness: 0.56,
+    });
+    const cellMaterial = new THREE.MeshBasicMaterial({
+      color: 0xb8d9f4,
+      transparent: true,
+      opacity: 0.72,
+    });
+    const frameMaterial = new THREE.MeshStandardMaterial({
+      color: 0xc2cbd1,
+      roughness: 0.36,
+      metalness: 0.78,
+    });
+    for (const side of [-1, 1]) {
+      const wing = new THREE.Group();
+      wing.position.x = side * 2.55;
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(2.55, 1.38, 0.06), panelMaterial);
+      wing.add(panel);
+      for (const edge of [-1, 1]) {
+        const rail = new THREE.Mesh(
+          new THREE.BoxGeometry(0.045, 1.42, 0.045),
+          frameMaterial
+        );
+        rail.position.set(edge * 1.27, 0, 0.045);
+        wing.add(rail);
+      }
+      for (const edge of [-1, 1]) {
+        const rail = new THREE.Mesh(
+          new THREE.BoxGeometry(2.58, 0.045, 0.045),
+          frameMaterial
+        );
+        rail.position.set(0, edge * 0.69, 0.045);
+        wing.add(rail);
+      }
+      for (let i = 1; i < 6; i++) {
+        const line = new THREE.Mesh(
+          new THREE.BoxGeometry(0.018, 1.35, 0.012),
+          cellMaterial
+        );
+        line.position.x = -1.275 + i * (2.55 / 6);
+        line.position.z = 0.038;
+        wing.add(line);
+      }
+      for (let i = 1; i < 4; i++) {
+        const line = new THREE.Mesh(
+          new THREE.BoxGeometry(2.52, 0.018, 0.012),
+          cellMaterial
+        );
+        line.position.y = -0.69 + i * 0.345;
+        line.position.z = 0.038;
+        wing.add(line);
+      }
+      const boom = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.8, 8), foilMaterial);
+      boom.rotation.z = Math.PI / 2;
+      boom.position.x = -side * 1.15;
+      wing.add(boom);
+      satellite.add(wing);
+    }
+    const busTop = new THREE.Mesh(
+      new THREE.BoxGeometry(1.16, 0.07, 1.02),
+      foilMaterial
+    );
+    busTop.position.y = 0.47;
+    satellite.add(busTop);
+    for (const side of [-1, 1]) {
+      const thermalBlanket = new THREE.Mesh(
+        new THREE.BoxGeometry(0.028, 0.68, 0.82),
+        blanketMat
+      );
+      thermalBlanket.position.x = side * 0.65;
+      satellite.add(thermalBlanket);
+    }
+    const imager = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.17, 0.2, 0.28, 24),
+      new THREE.MeshStandardMaterial({
+        color: 0x343b43,
+        roughness: 0.22,
+        metalness: 0.72,
+      })
+    );
+    imager.rotation.x = Math.PI / 2;
+    imager.position.set(0.2, 0.12, 0.66);
+    satellite.add(imager);
+    const imagerLens = new THREE.Mesh(
+      new THREE.SphereGeometry(0.115, 20, 16),
+      new THREE.MeshPhysicalMaterial({
+        color: 0x3975a8,
+        metalness: 0.58,
+        roughness: 0.14,
+        clearcoat: 1,
+      })
+    );
+    imagerLens.position.set(0.2, 0.12, 0.82);
+    satellite.add(imagerLens);
+    const dish = new THREE.Mesh(
+      new THREE.LatheGeometry(
+        Array.from({ length: 10 }, (_, index) => {
+          const radius = (index / 9) * 0.46;
+          return new THREE.Vector2(radius, (radius * radius) / 0.72);
+        }),
+        32
+      ),
+      new THREE.MeshStandardMaterial({
+        color: 0xe0e7eb,
+        roughness: 0.3,
+        metalness: 0.66,
+        side: THREE.DoubleSide,
+      })
+    );
+    dish.position.set(-0.4, 0.42, 0.56);
+    dish.rotation.x = Math.PI / 2;
+    satellite.add(dish);
+    const dishFeed = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.025, 0.025, 0.4, 8),
+      foilMaterial
+    );
+    dishFeed.rotation.x = Math.PI / 2;
+    dishFeed.position.set(-0.4, 0.42, 0.34);
+    satellite.add(dishFeed);
+    const antenna = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.018, 0.018, 0.92, 6),
+      foilMaterial
+    );
+    antenna.position.set(0.62, 0.65, -0.42);
+    antenna.rotation.z = -0.55;
+    satellite.add(antenna);
+    openingGroup.add(satellite);
+
+    const openingLight = new THREE.DirectionalLight(0xd7efff, 2.4);
+    openingLight.position.set(-12, 12, 18);
+    openingGroup.add(openingLight);
+    const openingFill = new THREE.HemisphereLight(0x91bfff, 0x07111d, 0.72);
+    openingGroup.add(openingFill);
+    const openingMaterialSet = new Set<THREE.Material>();
+    const satelliteMaterialSet = new Set<THREE.Material>();
+    openingGroup.traverse((object) => {
+      if (!(object instanceof THREE.Mesh || object instanceof THREE.Points)) return;
+      if (Array.isArray(object.material)) {
+        object.material.forEach((material) => openingMaterialSet.add(material));
+      } else {
+        openingMaterialSet.add(object.material);
+      }
+    });
+    satellite.traverse((object) => {
+      if (!(object instanceof THREE.Mesh || object instanceof THREE.Points)) return;
+      if (Array.isArray(object.material)) {
+        object.material.forEach((material) => satelliteMaterialSet.add(material));
+      } else {
+        satelliteMaterialSet.add(object.material);
+      }
+    });
+    const openingMaterialStates = [...openingMaterialSet].map((material) => ({
+      material,
+      opacity: material.opacity,
+      transparent: material.transparent,
+      depthWrite: material.depthWrite,
+      satellite: satelliteMaterialSet.has(material),
+    }));
+    openingGroup.visible = false;
+
     const indoorMap: Record<UnifiedIndoorKey, UnifiedIndoorWorld> = {
       bedroom: warmCozy.bedroom,
       atelier: warmCozy.atelier,
@@ -359,9 +674,38 @@
       'ocean-watchtower': getOceanCameraHint('ocean-watchtower'),
       'ocean-horizon': getOceanCameraHint('ocean-horizon'),
     };
+    const surfaceApproachHint: WorldCameraHint = {
+      pos: new THREE.Vector3(-0.7, 13.5, 28),
+      lookAt: new THREE.Vector3(2.9, 0.15, -15.5),
+      fov: 62,
+    };
+    const surfaceDropHint: WorldCameraHint = {
+      pos: new THREE.Vector3(-0.2, 6.8, 16),
+      lookAt: new THREE.Vector3(2.9, 2.15, 0),
+      fov: 66,
+    };
+    const orbitalCameraPosition = new THREE.Vector3(0, 18, 42);
+    const orbitalCameraLook = new THREE.Vector3(
+      earth.position.x - 9,
+      earth.position.y,
+      earth.position.z
+    );
+    const earthApproachDirection = orbitalCameraPosition
+      .clone()
+      .sub(earth.position)
+      .normalize();
+    const earthOrbitPosition = earth.position
+      .clone()
+      .addScaledVector(earthApproachDirection, earthRadius * 2.7);
+    const earthCloudPosition = earth.position
+      .clone()
+      .addScaledVector(earthApproachDirection, earthRadius - 0.55);
+    const earthApproachLook = earth.position
+      .clone()
+      .addScaledVector(earthApproachDirection, earthRadius * 0.45);
 
     const cubeSpecs = new Map<WorldKey, { center: THREE.Vector3; size: number }>();
-    (['ocean-watchtower', 'atelier', 'lab', 'darkroom', 'skybridge'] as WorldKey[]).forEach((wk) => {
+    (['ocean-dock', 'ocean-watchtower', 'atelier', 'lab', 'darkroom', 'skybridge'] as WorldKey[]).forEach((wk) => {
       cubeSpecs.set(wk, getCubePortalSpec(wk, indoorMap));
     });
 
@@ -788,6 +1132,9 @@
     let lastTime = performance.now();
     let elapsed = 0;
     let waveTime = 0;
+    let openingPending = true;
+    let openingActive = false;
+    let openingT = 0;
 
     const renderFrame = (now: number): void => {
       if (destroyed) return;
@@ -846,6 +1193,11 @@
       let activeOceanKey: OceanSceneKey | null = null;
       let horizonGlowMix = 0;
       let submergedFactor = 0;
+      openingT = openingPending
+        ? 0
+        : openingActive
+          ? clamp01(Number(document.getElementById('space-opening')?.dataset.progress ?? 0))
+          : 0;
 
       visibleSet.clear();
 
@@ -1053,6 +1405,7 @@
           oceanVis = true;
           skyVis = true;
           waterVis = true;
+          dockVis = ch.worldKey === 'ocean-dock';
           towerVis = ch.worldKey === 'ocean-watchtower';
           activeOceanKey = ch.worldKey;
         } else if (isIndoorKey(ch.worldKey)) {
@@ -1141,6 +1494,93 @@
         textOpacity = 1.0;
       }
 
+      // Jalur pembuka orbital: satelit -> atmosfer -> awan -> permukaan laut -> kedalaman
+      if (openingPending || openingActive) {
+        const openingVisible = openingT < 0.76;
+        openingGroup.visible = openingVisible;
+        const orbitT = easeInOutCubic(smoothstep(0.02, 0.44, openingT));
+        const cloudT = easeInOutCubic(smoothstep(0.44, 0.6, openingT));
+        const bridgeT = easeInOutCubic(smoothstep(0.6, 0.7, openingT));
+        const fallT = easeInOutCubic(smoothstep(0.7, 0.82, openingT));
+        const surfaceSwitchT = easeInOutCubic(smoothstep(0.82, 0.91, openingT));
+        const diveT = easeInOutCubic(smoothstep(0.94, 1.0, openingT));
+        const openingFade = 1 - smoothstep(0.54, 0.72, openingT);
+        const satelliteFade = 1 - smoothstep(0.36, 0.5, openingT);
+        const cloudVeil =
+          smoothstep(0.48, 0.55, openingT) * (1 - smoothstep(0.61, 0.69, openingT));
+        document
+          .getElementById('space-opening')
+          ?.style.setProperty('--opening-cloud-veil', String(cloudVeil));
+
+        for (const state of openingMaterialStates) {
+          const materialFade = openingFade * (state.satellite ? satelliteFade : 1);
+          state.material.opacity = state.opacity * materialFade;
+          state.material.transparent = state.transparent || materialFade < 0.999;
+          state.material.depthWrite = materialFade < 0.999 ? false : state.depthWrite;
+        }
+        openingLight.intensity = 2.4 * openingFade;
+        openingFill.intensity = 0.72 * openingFade;
+
+        earth.rotation.y = -0.55 + openingT * 0.82;
+        cloudShell.rotation.y = earth.rotation.y + elapsed * 0.012;
+        atmosphere.rotation.y = earth.rotation.y - 0.04;
+        moon.rotation.y = elapsed * 0.035;
+        satellite.position.set(
+          lerp(13.8, 22.4, orbitT) - satelliteMobileOffset,
+          lerp(10.1, 5.2, orbitT),
+          lerp(4.8, -5.5, orbitT)
+        );
+        satellite.rotation.y = 0.48 + elapsed * 0.16;
+        satellite.rotation.z = lerp(0.16, -0.2, orbitT);
+        if (cloudShell.material instanceof THREE.MeshStandardMaterial) {
+          cloudShell.material.opacity = lerp(0.42, 0.58, orbitT) * openingFade;
+        }
+
+        const dockHint = oceanHints['ocean-dock'];
+        const underwaterHint = oceanHints.underwater;
+
+        if (openingT < 0.44) {
+          tmpPos.lerpVectors(orbitalCameraPosition, earthOrbitPosition, orbitT);
+          tmpLook.lerpVectors(orbitalCameraLook, earthApproachLook, orbitT);
+          camera.fov = lerp(42, 50, orbitT);
+        } else if (openingT < 0.6) {
+          tmpPos.lerpVectors(earthOrbitPosition, earthCloudPosition, cloudT);
+          tmpLook.copy(earthApproachLook);
+          camera.fov = lerp(50, 58, cloudT);
+        } else if (openingT < 0.7) {
+          tmpPos.lerpVectors(earthCloudPosition, surfaceApproachHint.pos, bridgeT);
+          tmpLook.lerpVectors(earthApproachLook, surfaceApproachHint.lookAt, bridgeT);
+          camera.fov = lerp(58, surfaceApproachHint.fov ?? 62, bridgeT);
+        } else if (openingT < 0.82) {
+          tmpPos.lerpVectors(surfaceApproachHint.pos, surfaceDropHint.pos, fallT);
+          tmpLook.lerpVectors(surfaceApproachHint.lookAt, surfaceDropHint.lookAt, fallT);
+          camera.fov = lerp(surfaceApproachHint.fov ?? 62, surfaceDropHint.fov ?? 66, fallT);
+        } else if (openingT < 0.91) {
+          tmpPos.lerpVectors(surfaceDropHint.pos, dockHint.pos, surfaceSwitchT);
+          tmpLook.lerpVectors(surfaceDropHint.lookAt, dockHint.lookAt, surfaceSwitchT);
+          camera.fov = lerp(surfaceDropHint.fov ?? 66, dockHint.fov ?? 46, surfaceSwitchT);
+        } else if (openingT < 0.94) {
+          tmpPos.copy(dockHint.pos);
+          tmpLook.copy(dockHint.lookAt);
+          camera.fov = dockHint.fov ?? 46;
+        } else {
+          tmpPos.lerpVectors(dockHint.pos, underwaterHint.pos, diveT);
+          tmpLook.lerpVectors(dockHint.lookAt, underwaterHint.lookAt, diveT);
+          camera.fov = lerp(dockHint.fov ?? 46, underwaterHint.fov ?? 50, diveT);
+        }
+
+        submergedFactor = 1 - smoothstep(-0.35, 0.35, tmpPos.y);
+        breachVeil = Math.max(0, 1 - Math.abs(tmpPos.y) / 0.95) * 0.72;
+        oceanVis = openingT > 0.6;
+        skyVis = oceanVis;
+        waterVis = oceanVis;
+        dockVis = oceanVis && submergedFactor < 0.72;
+        uwVis = oceanVis && submergedFactor > 0.015;
+        activeOceanKey = 'ocean-dock';
+        textOpacity = 1 - smoothstep(0.5, 0.66, openingT);
+        parallaxScale = 1 - smoothstep(0.58, 0.86, openingT);
+      }
+
       // Terapkan subtle mouse parallax & micro camera breath
       const breath = reducedMotion ? 0 : Math.sin(elapsed * 0.55) * 0.035;
       tmpFwd.copy(tmpLook).sub(tmpPos).normalize();
@@ -1157,6 +1597,12 @@
       camera.updateMatrixWorld(true);
 
       // Update seluruh visibilitas & dunia aktif
+      openingGroup.visible = (openingPending || openingActive) && openingT < 0.76;
+      if (openingPending || openingActive) {
+        oceanVis = openingT > 0.62;
+        skyVis = oceanVis;
+        waterVis = oceanVis;
+      }
       underwaterWorld.group.visible = uwVis;
       oceanWorld.group.visible = oceanVis;
       oceanWorld.skyMesh.visible = skyVis;
@@ -1212,7 +1658,11 @@
       setAtelierInteractive(ch.worldKey === 'atelier' && !portalActive);
 
       // Atur Background & Fog untuk pass utama
-      if (ch.env === 'indoor' && isIndoorKey(ch.worldKey)) {
+      if ((openingPending || openingActive) && openingT < 0.6) {
+        tmpBg.set('#020711');
+        scene.background = tmpBg;
+        scene.fog = null;
+      } else if (ch.env === 'indoor' && isIndoorKey(ch.worldKey)) {
         const room = indoorMap[ch.worldKey];
         tmpBg.set(room.backgroundHex);
         tmpFog.set(room.fogHex);
@@ -1247,7 +1697,14 @@
       }
 
       // Pass Refleksi Cermin Air Kaca (hanya saat berada di atas permukaan laut)
-      if (oceanVis && waterVis && submergedFactor < 0.72 && camera.position.y > 0.08) {
+      if (
+        !openingPending &&
+        !openingActive &&
+        oceanVis &&
+        waterVis &&
+        submergedFactor < 0.72 &&
+        camera.position.y > 0.08
+      ) {
         oceanWorld.renderReflection(renderer, scene, camera, [portalCubeGroup]);
       }
 
@@ -1332,7 +1789,8 @@
     const scrollToChapter = (targetIdx: number, subPov = 0, instant = false): void => {
       const clampedIdx = Math.max(0, Math.min(chapters.length - 1, targetIdx));
       const r = ranges[clampedIdx];
-      let targetLocal = clampedIdx === chapters.length - 1 ? 0.5 : 0.08;
+      let targetLocal =
+        clampedIdx === 0 ? 0 : clampedIdx === chapters.length - 1 ? 0.5 : 0.08;
       if (chapters[clampedIdx].id === 'sertifikat' && subPov === 1) {
         targetLocal = 0.52;
       } else if (chapters[clampedIdx].id === 'perjalanan' && subPov > 0) {
@@ -1361,6 +1819,25 @@
           ? detail.index
           : findChapterIndex(smoothProgress, ranges);
       scrollToChapter(baseIdx + 1, 0, false);
+    };
+
+    const onOpeningStart = (): void => {
+      openingPending = false;
+      openingActive = true;
+      scrollToChapter(0, 0, true);
+      openingGroup.visible = true;
+      visibleSet.clear();
+      underwaterWorld.group.visible = false;
+      oceanWorld.group.visible = false;
+      warmCozy.setVisibility(visibleSet);
+      tech.setVisibility(visibleSet);
+    };
+
+    const onOpeningComplete = (): void => {
+      openingPending = false;
+      openingActive = false;
+      openingGroup.visible = false;
+      scrollToChapter(0, 0, true);
     };
 
     const onThemeEvent = (ev: Event): void => {
@@ -1436,6 +1913,8 @@
       atelierDragZone?.removeEventListener('lostpointercapture', resetPhoneDrag);
       window.removeEventListener('sea:scroll-to', onScrollToEvent);
       window.removeEventListener('sea:trigger-portal', onTriggerPortalEvent);
+      window.removeEventListener('opening:start', onOpeningStart);
+      window.removeEventListener('opening:complete', onOpeningComplete);
       window.removeEventListener('sea:theme-change', onThemeEvent);
       window.removeEventListener('sea:soft-pause', onSoftPause);
       window.removeEventListener('sea:soft-resume', onSoftResume);
@@ -1457,6 +1936,20 @@
       cubeHairGlowMat.dispose();
       portalRT.dispose();
 
+      earthMap.dispose();
+      cloudTexture.dispose();
+      moonTexture.dispose();
+      openingGroup.traverse((object) => {
+        if (object instanceof THREE.Mesh || object instanceof THREE.Points) {
+          object.geometry?.dispose();
+          if (Array.isArray(object.material)) {
+            object.material.forEach((material) => material.dispose());
+          } else {
+            object.material?.dispose();
+          }
+        }
+      });
+
       underwaterWorld.dispose();
       oceanWorld.dispose();
       warmCozy.dispose();
@@ -1477,6 +1970,8 @@
     atelierDragZone?.addEventListener('lostpointercapture', resetPhoneDrag);
     window.addEventListener('sea:scroll-to', onScrollToEvent);
     window.addEventListener('sea:trigger-portal', onTriggerPortalEvent);
+    window.addEventListener('opening:start', onOpeningStart);
+    window.addEventListener('opening:complete', onOpeningComplete);
     window.addEventListener('sea:theme-change', onThemeEvent);
     window.addEventListener('sea:soft-pause', onSoftPause);
     window.addEventListener('sea:soft-resume', onSoftResume);

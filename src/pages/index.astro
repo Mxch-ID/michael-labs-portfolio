@@ -1,7 +1,10 @@
 ---
+import '../styles/global.css';
+import SpaceOpening from '../components/SpaceOpening.astro';
 import SeaCanvas from '../components/SeaCanvas.astro';
 import LaptopResolvePreview from '../components/LaptopResolvePreview.astro';
 import StudioShowcase3D from '../components/StudioShowcase3D.astro';
+import ProfileChamber from '../components/chambers/ProfileChamber.astro';
 import { chapters, portfolioData, type WorldKey } from '../data/portfolio';
 
 const totalRawWeight = Math.max(
@@ -45,10 +48,9 @@ const serializedPayload = JSON.stringify({
   },
 }).replace(/</g, '\\u003c');
 
-const SHORT_LABELS: Record<WorldKey, string> = {
+const SHORT_LABELS: Partial<Record<WorldKey, string>> = {
   underwater: 'INTRO',
-  'ocean-dock': '00',
-  'ocean-watchtower': '01',
+  'ocean-dock': '01',
   bedroom: '02',
   atelier: '03',
   cafe: '04',
@@ -56,8 +58,14 @@ const SHORT_LABELS: Record<WorldKey, string> = {
   gallery: '06',
   darkroom: '07',
   skybridge: '08',
-  'ocean-horizon': 'FINALE',
+  'ocean-horizon': '09',
 };
+
+const OPENING_DOCK_STOPS = [
+  { progress: 0, label: 'OPENING', hidden: false },
+  { progress: 0.7, label: 'SKY', hidden: false },
+];
+const TIMELINE_STEPS = OPENING_DOCK_STOPS.length + chapters.length;
 ---
 
 <!doctype html>
@@ -70,6 +78,9 @@ const SHORT_LABELS: Record<WorldKey, string> = {
       name="description"
       content="Portofolio interaktif 3D berbasis Astro dan Three.js: perjalanan dari dasar laut kaca, kamar setup warm cozy, atelier, kafe malam, lab Windows 11, galeri proyek, darkroom AEST, hingga koridor waktu 2021–2026."
     />
+    <link rel="preload" as="image" href="/images/earth-daymap.jpg" crossorigin="anonymous" fetchpriority="high" />
+    <link rel="preload" as="image" href="/images/earth-clouds.jpg" crossorigin="anonymous" />
+    <link rel="preload" as="image" href="/images/moon-surface.jpg" crossorigin="anonymous" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -89,7 +100,14 @@ const SHORT_LABELS: Record<WorldKey, string> = {
   </head>
 
   <body>
+    <SpaceOpening />
+    <div class="custom-cursor" aria-hidden="true">
+      <span class="custom-cursor__dot"></span>
+      <span class="custom-cursor__ring"></span>
+    </div>
+
     <SeaCanvas />
+    <ProfileChamber />
 
     <!-- Lintasan scroll virtual (proporsional dengan scrollWeight di portfolio.ts) -->
     <main
@@ -103,7 +121,13 @@ const SHORT_LABELS: Record<WorldKey, string> = {
     </main>
 
     <!-- Lapisan HUD Mengambang -->
-    <div id="hud-root" class="hud-root">
+    <div
+      id="hud-root"
+      class="hud-root"
+      data-world="underwater"
+      data-opening-stop-count={OPENING_DOCK_STOPS.length}
+      data-timeline-step-count={TIMELINE_STEPS}
+    >
       <!-- Garis progres ultra-tipis di tepi atas -->
       <div class="hud-top-rail" aria-hidden="true">
         <div id="hud-top-progress" class="hud-top-progress"></div>
@@ -113,7 +137,7 @@ const SHORT_LABELS: Record<WorldKey, string> = {
       <header class="hud-topbar">
         <div class="hud-brand-group">
           <span id="hud-chapter-code" class="hud-code-pill">INTRO</span>
-          <span id="hud-chapter-env" class="hud-env-label">BAWAH LAUT</span>
+          <span id="hud-chapter-env" class="hud-env-label">DEEP SEA</span>
         </div>
 
         <button
@@ -137,7 +161,7 @@ const SHORT_LABELS: Record<WorldKey, string> = {
         aria-live="polite"
       >
         <p id="hud-eyebrow" class="hud-eyebrow">INTRO · PERMUKAAN</p>
-        <h1 id="hud-title" class="hud-title">Dari Dasar Laut Menuju Cakrawala</h1>
+        <h1 id="hud-title" class="hud-title">Berawal Dari Dasar Laut Menuju Permukaan</h1>
         <p id="hud-body" class="hud-body">
           Gulir perlahan untuk naik menembus permukaan air kaca dan masuk ke setiap ruang kerja, proyek, dan perjalanan kreatif.
         </p>
@@ -161,23 +185,53 @@ const SHORT_LABELS: Record<WorldKey, string> = {
         <span>SCROLL</span>
       </div>
 
-      <!-- Skip Dock Bawah -->
+      <!-- Unified footer: orbital opening and portfolio chapters -->
       <nav class="hud-dock-wrap" aria-label="Navigasi cepat antarbabak">
         <div class="hud-dock">
+          <button
+            type="button"
+            id="hud-timeline-prev"
+            class="hud-dock-arrow"
+            aria-label="Kembali ke tahap atau bab sebelumnya"
+          >
+            <span aria-hidden="true">↑</span><span class="hud-dock-arrow-label">Kembali</span>
+          </button>
           <div class="hud-dock-items">
+            {OPENING_DOCK_STOPS.map((stop, idx) => (
+              <button
+                type="button"
+                class="hud-dock-btn"
+                data-opening-progress={stop.progress}
+                data-timeline-step={idx}
+                hidden={stop.hidden}
+                aria-label={`Ke tahap ${stop.label.toLowerCase()}`}
+                aria-current={idx === 0 ? 'step' : undefined}
+              >
+                {stop.label}
+              </button>
+            ))}
             {chapters.map((ch, idx) => (
               <button
                 type="button"
                 class="hud-dock-btn"
                 data-nav-idx={idx}
-                aria-current={idx === 0 ? 'step' : undefined}
+                data-timeline-step={OPENING_DOCK_STOPS.length + idx}
+                aria-current={undefined}
               >
                 {SHORT_LABELS[ch.worldKey] ?? String(idx).padStart(2, '0')}
               </button>
             ))}
           </div>
+          <button
+            type="button"
+            id="hud-timeline-next"
+            class="hud-dock-arrow"
+            aria-label="Lanjut ke tahap atau bab berikutnya"
+          >
+            <span class="hud-dock-arrow-label">Lanjut</span><span aria-hidden="true">↓</span>
+          </button>
           <span id="hud-chapter-count" class="hud-dock-count">
-            01 / {String(chapters.length).padStart(2, '0')}
+            01 / {String(TIMELINE_STEPS).padStart(2, '0')}
           </span>
         </div>
       </nav>
@@ -515,6 +569,11 @@ const SHORT_LABELS: Record<WorldKey, string> = {
         gap: 0.65rem;
       }
 
+      .hud-root[data-world='underwater'] .hud-brand-group,
+      .hud-root[data-world='underwater'] .hud-card {
+        display: none;
+      }
+
       .hud-code-pill {
         font-family: var(--font-mono);
         font-size: 0.72rem;
@@ -813,9 +872,9 @@ const SHORT_LABELS: Record<WorldKey, string> = {
         pointer-events: auto;
         display: flex;
         align-items: center;
-        gap: 0.65rem;
+        gap: 0.42rem;
         max-width: 100%;
-        padding: 0.34rem 0.5rem 0.34rem 0.4rem;
+        padding: 0.34rem 0.5rem;
         border-radius: 999px;
         background: var(--hud-surface);
         border: 1px solid var(--hud-border);
@@ -828,6 +887,7 @@ const SHORT_LABELS: Record<WorldKey, string> = {
         display: flex;
         align-items: center;
         gap: 0.18rem;
+        max-width: calc(100vw - 15rem);
         overflow-x: auto;
         scrollbar-width: none;
       }
@@ -858,6 +918,33 @@ const SHORT_LABELS: Record<WorldKey, string> = {
       .hud-dock-btn[aria-current='step'] {
         background: var(--hud-accent);
         color: var(--hud-accent-ink);
+      }
+
+      .hud-dock-arrow {
+        cursor: pointer;
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.42rem 0.55rem;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--ink-primary);
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        letter-spacing: 0.05em;
+        transition: background-color 0.2s ease, opacity 0.2s ease;
+      }
+
+      .hud-dock-arrow:hover:not(:disabled) {
+        background: var(--hud-accent);
+        color: var(--hud-accent-ink);
+      }
+
+      .hud-dock-arrow:disabled {
+        cursor: default;
+        opacity: 0.35;
       }
 
       .hud-dock-count {
@@ -1178,6 +1265,29 @@ const SHORT_LABELS: Record<WorldKey, string> = {
         .hud-dock-count {
           display: none;
         }
+
+        .hud-dock {
+          gap: 0.15rem;
+          max-width: 100%;
+        }
+
+        .hud-dock-items {
+          max-width: calc(100vw - 7.5rem);
+          gap: 0.08rem;
+        }
+
+        .hud-dock-btn {
+          padding: 0.36rem 0.48rem;
+          font-size: 0.58rem;
+        }
+
+        .hud-dock-arrow {
+          padding: 0.44rem;
+        }
+
+        .hud-dock-arrow-label {
+          display: none;
+        }
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -1251,7 +1361,7 @@ const SHORT_LABELS: Record<WorldKey, string> = {
         side: 'left' | 'right' | 'center';
         pills: string[];
         cta: string;
-        secondaryKind?: 'certs' | 'projects' | 'timeline' | 'studio' | 'laptop';
+        secondaryKind?: 'certs' | 'projects' | 'timeline' | 'studio' | 'laptop' | 'profile';
         secondaryLabel?: string;
         subPovs?: Array<{ label: string; eyebrow?: string; title?: string; body?: string }>;
       }
@@ -1259,33 +1369,25 @@ const SHORT_LABELS: Record<WorldKey, string> = {
       const CHAPTER_COPY: Record<string, ChapterCopy> = {
         underwater: {
           code: 'INTRO',
-          envLabel: 'BAWAH LAUT',
-          eyebrow: 'INTRO · JENDELA SNELL',
-          title: 'Dari Dasar Laut Menuju Cakrawala',
-          body: 'Gulir perlahan untuk menembus permukaan air kaca tenang dan menjelajahi ruang kerja, arsip proyek, serta linimasa karier lintas dimensi.',
+          envLabel: 'DEEP SEA',
+          eyebrow: 'INTRO · OPENING',
+          title: 'Berawal Dari Dasar Laut Menuju Permukaan',
+          body: 'Gulir perlahan untuk naik ke permukaan air dan menjelajahi ruang kerja, arsip proyek, serta linimasa karier lintas dimensi.',
           side: 'center',
-          pills: ['ASTRO + THREE.JS', 'PORTAL LIVE', '11 BABAK'],
-          cta: 'Naik ke Permukaan ↓',
+          pills: ['3D SHOWCASE', 'PORTAL LIVE', '10 CHAPTER'],
+          cta: 'Naik ke Permukaan ↑',
         },
         'ocean-dock': {
-          code: 'CH 00',
-          envLabel: 'DERMAGA',
-          eyebrow: 'CH 00 · DERMAGA OBSERVATORIUM',
-          title: 'Titik Berangkat di Air Kaca Tenang',
-          body: 'Rangkaian portofolio yang memadukan presisi rekayasa sistem dengan ketelitian visual. Pantulan penuh cermin planar membingkai perjalanan dari laut terbuka menuju ruang dalam.',
-          side: 'left',
-          pills: ['IT & JARINGAN', 'DESAIN & VIDEO', 'REFLEKSI PLANAR'],
-          cta: 'Menuju Watchtower →',
-        },
-        'ocean-watchtower': {
           code: 'CH 01',
-          envLabel: 'WATCHTOWER',
-          eyebrow: 'CH 01 · MENARA PENGAWAS',
-          title: 'Menjaga Fokus dari Atas Cakrawala',
-          body: 'Dari instalasi sistem operasi hingga produksi visual, setiap langkah dipandu struktur yang terukur. Saat siap, kubus portal merakit tepat di ruang kiri.',
+          envLabel: 'DERMAGA & DOSSIER',
+          eyebrow: 'CH 01 · RUANG EKSPLORASI DIGITAL',
+          title: 'Titik Berangkat di Air Kaca Tenang',
+          body: 'Dermaga observatorium membuka lintasan portofolio lintas dimensi. Dossier Operator Sistem, akses CV, dan portal menuju Dimensi Rumah tetap tersedia di sini.',
           side: 'left',
-          pills: ['ARSITEKTUR RAPI', 'KONTROL KUALITAS', 'PORTAL KUBUS'],
+          pills: ['IT & JARINGAN', 'DESAIN & VIDEO', 'DOSSIER OPERATOR'],
           cta: 'Masuk Dimensi Rumah →',
+          secondaryKind: 'profile',
+          secondaryLabel: 'Buka Dossier Operator',
         },
         bedroom: {
           code: 'CH 02',
@@ -1387,14 +1489,14 @@ const SHORT_LABELS: Record<WorldKey, string> = {
           ],
         },
         'ocean-horizon': {
-          code: 'FINALE',
+          code: 'CH 09',
           envLabel: 'CAKRAWALA',
-          eyebrow: 'FINALE · OPEN HORIZON',
+          eyebrow: 'CH 09 · FINALE · OPEN HORIZON',
           title: 'Arah Baru di Atas Air Kaca',
           body: 'Seluruh ruang telah dilalui — dari kedalaman laut hingga kompas logam di cakrawala terang. Siap berdiskusi, berkolaborasi, atau memulai kembali dari dasar laut.',
           side: 'center',
           pills: ['INK MODE DARK', 'KOMPAS TITANIUM', 'TERBUKA UNTUK PROYEK'],
-          cta: 'Ulangi dari Bawah Laut ↺',
+          cta: 'Ulangi dari Laut Dalam ↺',
         },
       };
 
@@ -1417,6 +1519,8 @@ const SHORT_LABELS: Record<WorldKey, string> = {
 
         const payload = JSON.parse(dataEl.textContent || '{}') as HudPayload;
         const totalChapters = payload.chapters.length;
+        const openingStopCount = Number(root.dataset.openingStopCount) || 2;
+        const timelineStepCount = Number(root.dataset.timelineStepCount) || openingStopCount + totalChapters;
 
         const elCode = document.getElementById('hud-chapter-code');
         const elEnv = document.getElementById('hud-chapter-env');
@@ -1450,10 +1554,18 @@ const SHORT_LABELS: Record<WorldKey, string> = {
         const elStudioModalClose = document.getElementById('btn-studio-modal-close') as HTMLButtonElement | null;
 
         const navButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-nav-idx]'));
+        const timelineButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-timeline-step]'));
+        const openingButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-opening-progress]'));
+        const finalOpeningStop = Number(openingButtons[openingButtons.length - 1]?.dataset.openingProgress);
+        const prevTimelineButton = document.getElementById('hud-timeline-prev') as HTMLButtonElement | null;
+        const nextTimelineButton = document.getElementById('hud-timeline-next') as HTMLButtonElement | null;
 
         let activeIndex = 0;
-        let activeSubPov = 0;
-        let activeSecondaryKind: 'certs' | 'projects' | 'timeline' | 'studio' | 'laptop' | undefined;
+        let activeTimelineIndex = -1;
+        let openingProgress = 0;
+        let queuedChapterIndex: number | null = null;
+        let chapterNavigationTimer = 0;
+        let activeSecondaryKind: 'certs' | 'projects' | 'timeline' | 'studio' | 'laptop' | 'profile' | undefined;
         let renderedWorldKey = '';
         let renderedSubPov = -1;
         let lastFocusedBeforeModal: HTMLElement | null = null;
@@ -1461,6 +1573,33 @@ const SHORT_LABELS: Record<WorldKey, string> = {
         let laptopPausedWebGL = false;
         let savedHtmlOverflow = '';
         let scrollLockedByModal = false;
+
+        const setTimelinePosition = (index: number): void => {
+          const clampedIndex = Math.max(0, Math.min(timelineStepCount - 1, index));
+          if (activeTimelineIndex === clampedIndex) return;
+          activeTimelineIndex = clampedIndex;
+          timelineButtons.forEach((btn) => {
+            if (Number(btn.dataset.timelineStep) === clampedIndex) {
+              btn.setAttribute('aria-current', 'step');
+              btn.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'center' });
+            } else {
+              btn.removeAttribute('aria-current');
+            }
+          });
+          if (elCount) {
+            elCount.textContent = `${String(clampedIndex + 1).padStart(2, '0')} / ${String(timelineStepCount).padStart(2, '0')}`;
+          }
+        };
+
+        const updateTimelineButtons = (progress?: number): void => {
+          if (progress !== undefined) {
+            prevTimelineButton && (prevTimelineButton.disabled = progress <= 0.001);
+            if (nextTimelineButton) nextTimelineButton.disabled = false;
+          } else {
+            if (prevTimelineButton) prevTimelineButton.disabled = false;
+            if (nextTimelineButton) nextTimelineButton.disabled = activeIndex >= totalChapters - 1;
+          }
+        };
 
         const lockPageScroll = (): void => {
           if (scrollLockedByModal) return;
@@ -1668,22 +1807,16 @@ const SHORT_LABELS: Record<WorldKey, string> = {
           const copy = CHAPTER_COPY[worldKey] ?? FALLBACK_COPY;
           const activeSub = copy.subPovs?.[subPovIdx];
 
+          root.dataset.world = worldKey;
           if (elCode) elCode.textContent = copy.code;
           if (elEnv) elEnv.textContent = copy.envLabel;
-          if (elCount) {
-            elCount.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(totalChapters).padStart(2, '0')}`;
-          }
 
           if (elCard) {
-            elCard.dataset.side = copy.side;
-            elCard.dataset.world = worldKey;
-           if (elCard) {
             elCard.dataset.side = copy.side;
             elCard.dataset.world = worldKey;
             elCard.dataset.subpov = String(subPovIdx);
           }
 
-          }
           if (elEyebrow) elEyebrow.textContent = activeSub?.eyebrow ?? copy.eyebrow;
           if (elTitle) elTitle.textContent = activeSub?.title ?? copy.title;
           if (elBody) elBody.textContent = activeSub?.body ?? copy.body;
@@ -1694,8 +1827,14 @@ const SHORT_LABELS: Record<WorldKey, string> = {
             if (copy.secondaryKind && copy.secondaryLabel) {
               elSecondaryCta.hidden = false;
               elSecondaryCta.textContent = copy.secondaryLabel;
+              if (copy.secondaryKind === 'profile') {
+                elSecondaryCta.dataset.openPortal = 'profil';
+              } else {
+                delete elSecondaryCta.dataset.openPortal;
+              }
             } else {
               elSecondaryCta.hidden = true;
+              delete elSecondaryCta.dataset.openPortal;
             }
           }
 
@@ -1747,24 +1886,37 @@ const SHORT_LABELS: Record<WorldKey, string> = {
             }
           }
 
-          navButtons.forEach((btn, bIdx) => {
-            if (bIdx === idx) {
-              btn.setAttribute('aria-current', 'step');
-              btn.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'center' });
-            } else {
-              btn.removeAttribute('aria-current');
-            }
-          });
-
           renderedWorldKey = worldKey;
           renderedSubPov = subPovIdx;
         };
 
-                const onSeaState = (ev: Event): void => {
+        const onOpeningProgress = (ev: Event): void => {
+          const progress = (ev as CustomEvent<{ progress: number }>).detail?.progress;
+          if (typeof progress !== 'number' || !Number.isFinite(progress)) return;
+          openingProgress = Math.max(0, Math.min(1, progress));
+          let openingIndex = openingStopCount;
+          if (openingProgress < 0.97) {
+            openingIndex = 0;
+            openingButtons.forEach((btn, index) => {
+              const checkpoint = Number(btn.dataset.openingProgress);
+              if (Number.isFinite(checkpoint) && openingProgress + 0.001 >= checkpoint) {
+                openingIndex = index;
+              }
+            });
+          }
+          setTimelinePosition(openingIndex);
+          updateTimelineButtons(openingProgress);
+        };
+
+        const onSeaState = (ev: Event): void => {
           const detail = (ev as CustomEvent<SeaStateDetail>).detail;
           if (!detail || !detail.chapter) return;
 
           activeIndex = detail.index;
+          if (document.body.dataset.openingActive !== 'true') {
+            setTimelinePosition(openingStopCount + detail.index);
+            updateTimelineButtons();
+          }
 
           if (elProgress) {
             elProgress.style.width = `${(Math.max(0, Math.min(1, detail.progress)) * 100).toFixed(2)}%`;
@@ -1817,7 +1969,9 @@ const SHORT_LABELS: Record<WorldKey, string> = {
         };
 
         const onSecondaryClick = (): void => {
-          if (activeSecondaryKind === 'laptop') {
+          if (activeSecondaryKind === 'profile') {
+            return;
+          } else if (activeSecondaryKind === 'laptop') {
             openLaptopModal();
           } else if (activeSecondaryKind === 'studio') {
             openStudioModal();
@@ -1842,14 +1996,100 @@ const SHORT_LABELS: Record<WorldKey, string> = {
           const handler = () => {
             const rawIdx = Number(btn.dataset.navIdx);
             if (Number.isFinite(rawIdx)) {
-              window.dispatchEvent(
-                new CustomEvent('sea:scroll-to', { detail: { index: rawIdx, subPov: 0 } })
-              );
+              if (document.body.dataset.openingActive === 'true') {
+                if (rawIdx === 0) {
+                  window.dispatchEvent(new CustomEvent('opening:seek', { detail: { progress: 1 } }));
+                } else {
+                  queuedChapterIndex = rawIdx;
+                  window.dispatchEvent(new CustomEvent('opening:enter'));
+                }
+              } else {
+                window.dispatchEvent(
+                  new CustomEvent('sea:scroll-to', { detail: { index: rawIdx, subPov: 0 } })
+                );
+              }
             }
           };
           btn.addEventListener('click', handler);
           return { btn, handler };
         });
+
+        const openingButtonHandlers = openingButtons.map((btn) => {
+          const handler = (): void => {
+            const target = Number(btn.dataset.openingProgress);
+            if (!Number.isFinite(target)) return;
+            if (document.body.dataset.openingActive === 'true') {
+              window.dispatchEvent(new CustomEvent('opening:seek', { detail: { progress: target } }));
+            } else {
+              window.dispatchEvent(new CustomEvent('opening:replay', { detail: { progress: target } }));
+            }
+          };
+          btn.addEventListener('click', handler);
+          return { btn, handler };
+        });
+
+        const onTimelinePrevious = (): void => {
+          if (document.body.dataset.openingActive === 'true') {
+            if (openingProgress >= 0.999 && Number.isFinite(finalOpeningStop)) {
+              window.dispatchEvent(new CustomEvent('opening:seek', { detail: { progress: finalOpeningStop } }));
+            } else {
+              window.dispatchEvent(new CustomEvent('opening:step', { detail: { direction: -1 } }));
+            }
+          } else if (activeIndex === 0) {
+            window.dispatchEvent(new CustomEvent('opening:replay', { detail: { progress: 1 } }));
+            window.dispatchEvent(new CustomEvent('opening:step', { detail: { direction: -1 } }));
+          } else {
+            window.dispatchEvent(
+              new CustomEvent('sea:scroll-to', {
+                detail: { index: activeIndex - 1, subPov: 0 },
+              })
+            );
+          }
+        };
+
+        const onTimelineNext = (): void => {
+          if (document.body.dataset.openingActive === 'true') {
+            if (openingProgress >= 0.999) {
+              window.dispatchEvent(new CustomEvent('opening:enter'));
+            } else {
+              window.dispatchEvent(new CustomEvent('opening:step', { detail: { direction: 1 } }));
+            }
+          } else if (activeIndex < totalChapters - 1) {
+            window.dispatchEvent(
+              new CustomEvent('sea:scroll-to', {
+                detail: { index: activeIndex + 1, subPov: 0 },
+              })
+            );
+          }
+        };
+
+        const onOpeningComplete = (): void => {
+          activeIndex = 0;
+          setTimelinePosition(openingStopCount);
+          updateTimelineButtons();
+          if (queuedChapterIndex !== null) {
+            const targetIndex = queuedChapterIndex;
+            queuedChapterIndex = null;
+            window.clearTimeout(chapterNavigationTimer);
+            chapterNavigationTimer = window.setTimeout(() => {
+              window.dispatchEvent(
+                new CustomEvent('sea:scroll-to', { detail: { index: targetIndex, subPov: 0 } })
+              );
+            }, 950);
+          }
+        };
+
+        const onWheelReverse = (event: WheelEvent): void => {
+          if (
+            event.deltaY >= 0 ||
+            document.body.dataset.openingActive === 'true' ||
+            activeIndex !== 0 ||
+            window.scrollY > 1
+          ) return;
+          event.preventDefault();
+          window.dispatchEvent(new CustomEvent('opening:replay', { detail: { progress: 1 } }));
+          window.dispatchEvent(new CustomEvent('opening:step', { detail: { direction: -1 } }));
+        };
 
         const onKeyDown = (e: KeyboardEvent): void => {
           if (e.key === 'Escape') {
@@ -1868,6 +2108,11 @@ const SHORT_LABELS: Record<WorldKey, string> = {
         };
 
         window.addEventListener('sea:state', onSeaState);
+        window.addEventListener('opening:progress', onOpeningProgress);
+        window.addEventListener('opening:complete', onOpeningComplete);
+        window.addEventListener('wheel', onWheelReverse, { passive: false });
+        prevTimelineButton?.addEventListener('click', onTimelinePrevious);
+        nextTimelineButton?.addEventListener('click', onTimelineNext);
         window.addEventListener('keydown', onKeyDown);
         elPrimaryCta?.addEventListener('click', onPrimaryClick);
         elSecondaryCta?.addEventListener('click', onSecondaryClick);
@@ -1883,11 +2128,18 @@ const SHORT_LABELS: Record<WorldKey, string> = {
         if (payload.chapters[0]) {
           renderChapterCard(payload.chapters[0].worldKey, 0, 0);
         }
+        setTimelinePosition(0);
+        updateTimelineButtons(0);
 
         const cleanup = (): void => {
           closeLaptopModal(false);
           closeStudioModal(false);
           window.removeEventListener('sea:state', onSeaState);
+          window.removeEventListener('opening:progress', onOpeningProgress);
+          window.removeEventListener('opening:complete', onOpeningComplete);
+          window.removeEventListener('wheel', onWheelReverse);
+          prevTimelineButton?.removeEventListener('click', onTimelinePrevious);
+          nextTimelineButton?.removeEventListener('click', onTimelineNext);
           window.removeEventListener('keydown', onKeyDown);
           elPrimaryCta?.removeEventListener('click', onPrimaryClick);
           elSecondaryCta?.removeEventListener('click', onSecondaryClick);
@@ -1899,6 +2151,8 @@ const SHORT_LABELS: Record<WorldKey, string> = {
           elStudioModalClose?.removeEventListener('click', onStudioCloseClick);
           elStudioModalBackdrop?.removeEventListener('click', onStudioCloseClick);
           navHandlers.forEach(({ btn, handler }) => btn.removeEventListener('click', handler));
+          openingButtonHandlers.forEach(({ btn, handler }) => btn.removeEventListener('click', handler));
+          window.clearTimeout(chapterNavigationTimer);
           window.removeEventListener('pagehide', cleanup);
           document.removeEventListener('astro:before-swap', cleanup);
           delete root.dataset.mounted;
@@ -1910,6 +2164,100 @@ const SHORT_LABELS: Record<WorldKey, string> = {
 
       initHud();
       document.addEventListener('astro:page-load', initHud);
+    </script>
+    <script>
+      const cursor = document.querySelector<HTMLElement>('.custom-cursor');
+      const cursorDot = document.querySelector<HTMLElement>('.custom-cursor__dot');
+      const cursorRing = document.querySelector<HTMLElement>('.custom-cursor__ring');
+
+      if (
+        cursor &&
+        cursorDot &&
+        cursorRing &&
+        window.matchMedia('(pointer: fine)').matches &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        let targetX = -100;
+        let targetY = -100;
+        let dotX = -100;
+        let dotY = -100;
+        let ringX = -100;
+        let ringY = -100;
+
+        const animateCursor = () => {
+          dotX += (targetX - dotX) * 0.42;
+          dotY += (targetY - dotY) * 0.42;
+          ringX += (targetX - ringX) * 0.16;
+          ringY += (targetY - ringY) * 0.16;
+
+          cursorDot.style.transform = `translate3d(${dotX}px, ${dotY}px, 0)`;
+          cursorRing.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
+          window.requestAnimationFrame(animateCursor);
+        };
+
+        window.addEventListener('pointermove', (event) => {
+          targetX = event.clientX;
+          targetY = event.clientY;
+          cursor.dataset.visible = 'true';
+        }, { passive: true });
+
+        document.addEventListener('pointerleave', () => {
+          cursor.dataset.visible = 'false';
+        });
+
+        document.addEventListener('pointerdown', () => {
+          cursor.dataset.pressed = 'true';
+        });
+
+        document.addEventListener('pointerup', () => {
+          cursor.dataset.pressed = 'false';
+        });
+
+        document.addEventListener('mouseover', (event) => {
+          if (!(event.target instanceof Element)) {
+            cursor.dataset.mode = 'default';
+            return;
+          }
+
+          const element = event.target as HTMLElement;
+          const interactive = element.closest(
+            'a, button, [role="button"], input, textarea, select, [data-cursor], [data-cursor-zoom]'
+          );
+          const computedCursor = window.getComputedStyle(element).cursor;
+          const textTarget = element.closest(
+            'p, h1, h2, h3, h4, h5, h6, span, li, label, strong, em, small'
+          );
+
+          if (element.closest(':disabled, [aria-disabled="true"]')) {
+            cursor.dataset.mode = 'disabled';
+          } else if (computedCursor === 'grab' || element.closest('[data-cursor="grab"]')) {
+            cursor.dataset.mode = 'grab';
+          } else if (computedCursor === 'grabbing' || element.closest('[data-cursor="grabbing"]')) {
+            cursor.dataset.mode = 'grabbing';
+          } else if (
+            computedCursor.includes('resize') ||
+            ['ew-resize', 'ns-resize', 'nesw-resize', 'nwse-resize'].includes(computedCursor)
+          ) {
+            cursor.dataset.mode = 'resize';
+          } else if (interactive?.hasAttribute('data-cursor-zoom')) {
+            cursor.dataset.mode = 'zoom';
+          } else if (interactive) {
+            cursor.dataset.mode = 'interactive';
+          } else if (
+            computedCursor === 'text' ||
+            element instanceof HTMLInputElement ||
+            element instanceof HTMLTextAreaElement ||
+            element.hasAttribute('contenteditable') ||
+            textTarget
+          ) {
+            cursor.dataset.mode = 'text';
+          } else {
+            cursor.dataset.mode = 'default';
+          }
+        });
+
+        window.requestAnimationFrame(animateCursor);
+      }
     </script>
   </body>
 </html>

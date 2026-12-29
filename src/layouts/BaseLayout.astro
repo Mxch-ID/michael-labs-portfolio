@@ -45,6 +45,11 @@ const {
   <body>
     <slot />
 
+    <div class="custom-cursor" aria-hidden="true">
+      <span class="custom-cursor__dot"></span>
+      <span class="custom-cursor__ring"></span>
+    </div>
+
     <script>
       type SeaTheme = 'night' | 'morning';
 
@@ -85,6 +90,72 @@ const {
           setTheme(getCurrentTheme() === 'night' ? 'morning' : 'night');
         });
       });
+
+      const cursor = document.querySelector<HTMLElement>('.custom-cursor');
+      const cursorDot = document.querySelector<HTMLElement>('.custom-cursor__dot');
+      const cursorRing = document.querySelector<HTMLElement>('.custom-cursor__ring');
+
+      if (
+        cursor &&
+        cursorDot &&
+        cursorRing &&
+        window.matchMedia('(pointer: fine)').matches &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        let targetX = -100;
+        let targetY = -100;
+        let dotX = -100;
+        let dotY = -100;
+        let ringX = -100;
+        let ringY = -100;
+        let frame = 0;
+
+        const animateCursor = () => {
+          dotX += (targetX - dotX) * 0.42;
+          dotY += (targetY - dotY) * 0.42;
+          ringX += (targetX - ringX) * 0.16;
+          ringY += (targetY - ringY) * 0.16;
+
+          cursorDot.style.transform = `translate3d(${dotX}px, ${dotY}px, 0)`;
+          cursorRing.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
+          frame = window.requestAnimationFrame(animateCursor);
+        };
+
+        window.addEventListener('pointermove', (event) => {
+          targetX = event.clientX;
+          targetY = event.clientY;
+          cursor.dataset.visible = 'true';
+        }, { passive: true });
+
+        document.addEventListener('pointerleave', () => {
+          cursor.dataset.visible = 'false';
+        });
+
+        document.addEventListener('pointerenter', () => {
+          cursor.dataset.visible = 'true';
+        });
+
+        document.addEventListener('pointerdown', () => {
+          cursor.dataset.pressed = 'true';
+        });
+
+        document.addEventListener('pointerup', () => {
+          cursor.dataset.pressed = 'false';
+        });
+
+        document.addEventListener('mouseover', (event) => {
+          const target = event.target instanceof Element
+            ? event.target.closest('a, button, [role="button"], input, textarea, select, [data-cursor]')
+            : null;
+          cursor.dataset.interactive = target ? 'true' : 'false';
+        });
+
+        frame = window.requestAnimationFrame(animateCursor);
+
+        window.addEventListener('pagehide', () => {
+          window.cancelAnimationFrame(frame);
+        }, { once: true });
+      }
     </script>
   </body>
 </html>
