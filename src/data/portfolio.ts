@@ -100,7 +100,7 @@ export const chapters: ChapterItem[] = [
     seaZoneLabel: 'Laut Kaca · Dermaga',
     statusTag: 'OBSERVATORY · DOSSIER LIVE',
     summary:
-      'Dermaga observatorium menjadi gerbang eksplorasi portofolio, dengan dossier Operator Sistem, tanda tangan digital, jam WIB, akses CV, dan portal menuju Dimensi Rumah.',
+      'Dermaga observatorium menjadi gerbang eksplorasi portofolio, dengan dossier profil, tanda tangan digital, jam WIB, akses CV, dan portal menuju Dimensi Rumah.',
     scrollWeight: 2.8,
     hasChamber: true,
   },

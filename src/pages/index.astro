@@ -2,9 +2,12 @@
 import '../styles/global.css';
 import SpaceOpening from '../components/SpaceOpening.astro';
 import SeaCanvas from '../components/SeaCanvas.astro';
+import OsLabPipeline from '../components/chambers/OsLabPipeline.astro';
+import WindowsSetupPreview from '../components/WindowsSetupPreview.astro';
 import LaptopResolvePreview from '../components/LaptopResolvePreview.astro';
 import StudioShowcase3D from '../components/StudioShowcase3D.astro';
 import ProfileChamber from '../components/chambers/ProfileChamber.astro';
+import ProjectsChamber from '../components/chambers/ProjectsChamber.astro';
 import { chapters, portfolioData, type WorldKey } from '../data/portfolio';
 
 const totalRawWeight = Math.max(
@@ -108,6 +111,7 @@ const TIMELINE_STEPS = OPENING_DOCK_STOPS.length + chapters.length;
 
     <SeaCanvas />
     <ProfileChamber />
+    <ProjectsChamber />
 
     <!-- Lintasan scroll virtual (proporsional dengan scrollWeight di portfolio.ts) -->
     <main
@@ -300,6 +304,77 @@ const TIMELINE_STEPS = OPENING_DOCK_STOPS.length + chapters.length;
         </button>
         <div class="studio-modal-scroll">
           <StudioShowcase3D />
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal CH 05: Windows Setup Simulator & ISO Vault -->
+    <div
+      id="windows-modal"
+      class="hud-modal windows-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Workbench OS Lab dan ISO Vault"
+      hidden
+    >
+      <div id="windows-modal-backdrop" class="hud-modal-backdrop"></div>
+      <div class="windows-modal-shell">
+        <header class="windows-modal-heading">
+          <div>
+            <p>CH 05 · OS LAB & ISO VAULT</p>
+            <h2>Workbench Custom Windows Image</h2>
+          </div>
+          <button
+            id="btn-windows-modal-close"
+            type="button"
+            class="hud-modal-close windows-modal-close"
+            aria-label="Tutup Workbench OS Lab"
+          >
+            ×
+          </button>
+        </header>
+        <div class="windows-modal-tabs" role="tablist" aria-label="Pilih ruang kerja OS Lab" data-windows-tablist>
+          <button
+            id="windows-tab-pipeline"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="windows-panel-pipeline"
+            tabindex="0"
+            data-windows-tab="pipeline"
+          >
+            01 · Build Pipeline
+          </button>
+          <button
+            id="windows-tab-setup"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="windows-panel-setup"
+            tabindex="-1"
+            data-windows-tab="setup"
+          >
+            02 · Win 11 Setup & ISO
+          </button>
+        </div>
+        <div class="windows-modal-scroll" data-lenis-prevent>
+          <section
+            id="windows-panel-pipeline"
+            role="tabpanel"
+            aria-labelledby="windows-tab-pipeline"
+            data-windows-panel="pipeline"
+          >
+            <OsLabPipeline />
+          </section>
+          <section
+            id="windows-panel-setup"
+            role="tabpanel"
+            aria-labelledby="windows-tab-setup"
+            data-windows-panel="setup"
+            hidden
+          >
+            <WindowsSetupPreview />
+          </section>
         </div>
       </div>
     </div>
@@ -1087,6 +1162,109 @@ const TIMELINE_STEPS = OPENING_DOCK_STOPS.length + chapters.length;
         border-radius: 1.5rem;
       }
 
+      .windows-modal-shell {
+        --windows-ink: var(--sea-ink, #f4f7fb);
+        --windows-line: var(--sea-line, rgba(240, 246, 255, 0.24));
+        --windows-surface: var(--sea-surface, rgba(6, 14, 26, 0.44));
+        --windows-accent: var(--sea-accent, #bae6fd);
+        position: relative;
+        z-index: 1;
+        width: min(76rem, 100%);
+        height: min(92vh, 68rem);
+        max-height: calc(100vh - 2.5rem);
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+        min-height: 0;
+      }
+
+      :global(html[data-theme='light']) .windows-modal-shell {
+        --windows-ink: #0f172a;
+        --windows-line: rgba(15, 23, 42, 0.22);
+        --windows-surface: rgba(248, 250, 252, 0.88);
+        --windows-accent: #1e3a5f;
+      }
+
+      .windows-modal-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+        color: var(--windows-ink);
+      }
+
+      .windows-modal-heading p {
+        margin: 0 0 0.2rem;
+        color: var(--windows-accent);
+        font-family: var(--font-mono, ui-monospace, monospace);
+        font-size: 0.62rem;
+        letter-spacing: 0.1em;
+      }
+
+      .windows-modal-heading h2 {
+        margin: 0;
+        font-family: var(--font-display, var(--font-sans, system-ui, sans-serif));
+        font-size: clamp(1rem, 2.5vw, 1.35rem);
+        line-height: 1.2;
+      }
+
+      .windows-modal-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.45rem;
+      }
+
+      .windows-modal-tabs [role='tab'] {
+        min-width: 0;
+        min-height: 44px;
+        padding: 0.55rem 0.7rem;
+        border: 1px solid var(--windows-line);
+        border-radius: 0.6rem;
+        background: var(--windows-surface);
+        color: var(--windows-ink);
+        font-family: var(--font-mono, ui-monospace, monospace);
+        font-size: clamp(0.62rem, 1.4vw, 0.76rem);
+        line-height: 1.35;
+        text-align: center;
+        overflow-wrap: anywhere;
+        cursor: pointer;
+        transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+      }
+
+      .windows-modal-tabs [role='tab'][aria-selected='true'] {
+        border-color: var(--windows-accent);
+        background: color-mix(in srgb, var(--windows-accent) 12%, transparent);
+      }
+
+      .windows-modal-tabs [role='tab']:focus-visible,
+      .windows-modal-close:focus-visible {
+        outline: 2px solid var(--windows-accent);
+        outline-offset: 2px;
+      }
+
+      .windows-modal-scroll {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        touch-action: pan-y;
+        border-radius: 1.5rem;
+      }
+
+      .windows-modal-close {
+        position: relative;
+        top: auto;
+        right: auto;
+        z-index: 1;
+        width: 44px;
+        height: 44px;
+        flex: 0 0 44px;
+      }
+
+      .windows-modal-scroll [role='tabpanel'][hidden] {
+        display: none;
+      }
+
       .laptop-modal-close {
         position: absolute;
         top: 0.9rem;
@@ -1361,7 +1539,7 @@ const TIMELINE_STEPS = OPENING_DOCK_STOPS.length + chapters.length;
         side: 'left' | 'right' | 'center';
         pills: string[];
         cta: string;
-        secondaryKind?: 'certs' | 'projects' | 'timeline' | 'studio' | 'laptop' | 'profile';
+        secondaryKind?: 'certs' | 'projects' | 'timeline' | 'studio' | 'laptop' | 'profile' | 'windows';
         secondaryLabel?: string;
         subPovs?: Array<{ label: string; eyebrow?: string; title?: string; body?: string }>;
       }
@@ -1381,8 +1559,8 @@ const TIMELINE_STEPS = OPENING_DOCK_STOPS.length + chapters.length;
           code: 'CH 01',
           envLabel: 'DERMAGA & DOSSIER',
           eyebrow: 'CH 01 · RUANG EKSPLORASI DIGITAL',
-          title: 'Titik Berangkat di Air Kaca Tenang',
-          body: 'Dermaga observatorium membuka lintasan portofolio lintas dimensi. Dossier Operator Sistem, akses CV, dan portal menuju Dimensi Rumah tetap tersedia di sini.',
+          title: 'Operator Sistem',
+          body: 'Michael Hillan Adam, siswa SMK Dwija Bhakti, berfokus pada optimasi sistem, jaringan, dan karya kreatif digital. Dossier profil, CV, dan portal Dimensi Rumah tersedia di sini.',
           side: 'left',
           pills: ['IT & JARINGAN', 'DESAIN & VIDEO', 'DOSSIER OPERATOR'],
           cta: 'Masuk Dimensi Rumah →',
@@ -1446,6 +1624,8 @@ const TIMELINE_STEPS = OPENING_DOCK_STOPS.length + chapters.length;
           side: 'left',
           pills: ['DISM · NTLITE', 'AUTOUNATTEND.XML', 'SERVER 42U'],
           cta: 'Masuk Galeri Proyek →',
+          secondaryKind: 'windows',
+          secondaryLabel: 'Buka Simulator Windows & ISO',
         },
         gallery: {
           code: 'CH 06',
@@ -1553,6 +1733,14 @@ const TIMELINE_STEPS = OPENING_DOCK_STOPS.length + chapters.length;
         const elStudioModalBackdrop = document.getElementById('studio-modal-backdrop');
         const elStudioModalClose = document.getElementById('btn-studio-modal-close') as HTMLButtonElement | null;
 
+        const elWindowsModal = document.getElementById('windows-modal');
+        const elWindowsModalBackdrop = document.getElementById('windows-modal-backdrop');
+        const elWindowsModalClose = document.getElementById('btn-windows-modal-close') as HTMLButtonElement | null;
+        const elWindowsModalScroll = document.querySelector('.windows-modal-scroll');
+        const elWindowsTabList = document.querySelector<HTMLElement>('[data-windows-tablist]');
+        const windowsTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-windows-tab]'));
+        const windowsPanels = Array.from(document.querySelectorAll<HTMLElement>('[data-windows-panel]'));
+
         const navButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-nav-idx]'));
         const timelineButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-timeline-step]'));
         const openingButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-opening-progress]'));
@@ -1565,12 +1753,13 @@ const TIMELINE_STEPS = OPENING_DOCK_STOPS.length + chapters.length;
         let openingProgress = 0;
         let queuedChapterIndex: number | null = null;
         let chapterNavigationTimer = 0;
-        let activeSecondaryKind: 'certs' | 'projects' | 'timeline' | 'studio' | 'laptop' | 'profile' | undefined;
+        let activeSecondaryKind: 'certs' | 'projects' | 'timeline' | 'studio' | 'laptop' | 'profile' | 'windows' | undefined;
         let renderedWorldKey = '';
         let renderedSubPov = -1;
         let lastFocusedBeforeModal: HTMLElement | null = null;
         let studioPausedWebGL = false;
         let laptopPausedWebGL = false;
+        let windowsPausedWebGL = false;
         let savedHtmlOverflow = '';
         let scrollLockedByModal = false;
 
@@ -1610,7 +1799,7 @@ const TIMELINE_STEPS = OPENING_DOCK_STOPS.length + chapters.length;
 
         const unlockPageScroll = (): void => {
           if (!scrollLockedByModal) return;
-          if (studioPausedWebGL || laptopPausedWebGL) return;
+          if (studioPausedWebGL || laptopPausedWebGL || windowsPausedWebGL) return;
           document.documentElement.style.overflow = savedHtmlOverflow;
           scrollLockedByModal = false;
         };
@@ -1691,6 +1880,42 @@ const TIMELINE_STEPS = OPENING_DOCK_STOPS.length + chapters.length;
           elStudioModal.hidden = false;
           window.dispatchEvent(new CustomEvent('studio:open'));
           elStudioModalClose?.focus();
+        };
+
+        const closeWindowsModal = (restoreFocus = true): void => {
+          if (!elWindowsModal || elWindowsModal.hidden) return;
+          elWindowsModal.hidden = true;
+          window.dispatchEvent(new CustomEvent('windows:close'));
+          if (windowsPausedWebGL) {
+            windowsPausedWebGL = false;
+            if (!studioPausedWebGL && !laptopPausedWebGL) {
+              window.dispatchEvent(new CustomEvent('sea:soft-resume'));
+            }
+          }
+          unlockPageScroll();
+          if (restoreFocus && lastFocusedBeforeModal) {
+            lastFocusedBeforeModal.focus();
+            lastFocusedBeforeModal = null;
+          } else if (!restoreFocus) {
+            lastFocusedBeforeModal = null;
+          }
+        };
+
+        const openWindowsModal = (): void => {
+          if (!elWindowsModal || !elWindowsModal.hidden) return;
+          closeModal();
+          closeLaptopModal(false);
+          closeStudioModal(false);
+          lastFocusedBeforeModal = document.activeElement as HTMLElement | null;
+          if (!windowsPausedWebGL) {
+            windowsPausedWebGL = true;
+            if (!studioPausedWebGL && !laptopPausedWebGL) {
+              window.dispatchEvent(new CustomEvent('sea:soft-pause'));
+            }
+          }
+          lockPageScroll();
+          elWindowsModal.hidden = false;
+          elWindowsModalClose?.focus();
         };
 
         const closeModal = (): void => {
@@ -1911,6 +2136,9 @@ const TIMELINE_STEPS = OPENING_DOCK_STOPS.length + chapters.length;
         const onSeaState = (ev: Event): void => {
           const detail = (ev as CustomEvent<SeaStateDetail>).detail;
           if (!detail || !detail.chapter) return;
+          if (detail.chapter.worldKey !== 'lab') {
+            closeWindowsModal(false);
+          }
 
           activeIndex = detail.index;
           if (document.body.dataset.openingActive !== 'true') {
@@ -1971,10 +2199,14 @@ const TIMELINE_STEPS = OPENING_DOCK_STOPS.length + chapters.length;
         const onSecondaryClick = (): void => {
           if (activeSecondaryKind === 'profile') {
             return;
+          } else if (activeSecondaryKind === 'projects') {
+            window.dispatchEvent(new CustomEvent('sea:open-portal', { detail: { id: 'proyek' } }));
           } else if (activeSecondaryKind === 'laptop') {
             openLaptopModal();
           } else if (activeSecondaryKind === 'studio') {
             openStudioModal();
+          } else if (activeSecondaryKind === 'windows') {
+            openWindowsModal();
           } else if (activeSecondaryKind) {
             openModal(activeSecondaryKind);
           }
@@ -2093,6 +2325,13 @@ const TIMELINE_STEPS = OPENING_DOCK_STOPS.length + chapters.length;
 
         const onKeyDown = (e: KeyboardEvent): void => {
           if (e.key === 'Escape') {
+            if (elWindowsModal && !elWindowsModal.hidden) {
+              const beforeEscape = new Event('w11:before-escape', { cancelable: true });
+              window.dispatchEvent(beforeEscape);
+              if (beforeEscape.defaultPrevented) return;
+              closeWindowsModal();
+              return;
+            }
             closeLaptopModal();
             closeStudioModal();
             closeModal();
@@ -2105,6 +2344,56 @@ const TIMELINE_STEPS = OPENING_DOCK_STOPS.length + chapters.length;
 
         const onStudioCloseClick = (): void => {
           closeStudioModal();
+        };
+
+        const onWindowsCloseClick = (): void => {
+          closeWindowsModal();
+        };
+
+        const selectWindowsTab = (selectedTab: HTMLButtonElement, moveFocus = false): void => {
+          const selectedName = selectedTab.dataset.windowsTab;
+          if (!selectedName) return;
+          windowsTabs.forEach((tab) => {
+            const isSelected = tab === selectedTab;
+            tab.setAttribute('aria-selected', String(isSelected));
+            tab.tabIndex = isSelected ? 0 : -1;
+          });
+          windowsPanels.forEach((panel) => {
+            panel.hidden = panel.dataset.windowsPanel !== selectedName;
+          });
+          if (moveFocus) selectedTab.focus();
+        };
+
+        const onWindowsTabClick = (event: MouseEvent): void => {
+          if (!(event.target instanceof Element)) return;
+          const tab = event.target.closest<HTMLButtonElement>('[data-windows-tab]');
+          if (tab) selectWindowsTab(tab);
+        };
+
+        const onWindowsTabKeyDown = (event: KeyboardEvent): void => {
+          if (!(event.target instanceof HTMLButtonElement)) return;
+          const currentIndex = windowsTabs.indexOf(event.target);
+          if (currentIndex < 0 || windowsTabs.length === 0) return;
+
+          let nextIndex = currentIndex;
+          if (event.key === 'ArrowRight') {
+            nextIndex = (currentIndex + 1) % windowsTabs.length;
+          } else if (event.key === 'ArrowLeft') {
+            nextIndex = (currentIndex - 1 + windowsTabs.length) % windowsTabs.length;
+          } else if (event.key === 'Home') {
+            nextIndex = 0;
+          } else if (event.key === 'End') {
+            nextIndex = windowsTabs.length - 1;
+          } else {
+            return;
+          }
+
+          event.preventDefault();
+          selectWindowsTab(windowsTabs[nextIndex], true);
+        };
+
+        const stopWindowsScrollPropagation = (event: Event): void => {
+          event.stopPropagation();
         };
 
         window.addEventListener('sea:state', onSeaState);
@@ -2123,6 +2412,12 @@ const TIMELINE_STEPS = OPENING_DOCK_STOPS.length + chapters.length;
         elLaptopModalBackdrop?.addEventListener('click', onLaptopCloseClick);
         elStudioModalClose?.addEventListener('click', onStudioCloseClick);
         elStudioModalBackdrop?.addEventListener('click', onStudioCloseClick);
+        elWindowsModalClose?.addEventListener('click', onWindowsCloseClick);
+        elWindowsModalBackdrop?.addEventListener('click', onWindowsCloseClick);
+        elWindowsModalScroll?.addEventListener('wheel', stopWindowsScrollPropagation, { passive: true });
+        elWindowsModalScroll?.addEventListener('touchmove', stopWindowsScrollPropagation, { passive: true });
+        elWindowsTabList?.addEventListener('click', onWindowsTabClick);
+        elWindowsTabList?.addEventListener('keydown', onWindowsTabKeyDown);
 
         // Render kondisi awal langsung sebelum event sea:state pertama tiba
         if (payload.chapters[0]) {
@@ -2132,6 +2427,7 @@ const TIMELINE_STEPS = OPENING_DOCK_STOPS.length + chapters.length;
         updateTimelineButtons(0);
 
         const cleanup = (): void => {
+          closeWindowsModal(false);
           closeLaptopModal(false);
           closeStudioModal(false);
           window.removeEventListener('sea:state', onSeaState);
@@ -2150,6 +2446,12 @@ const TIMELINE_STEPS = OPENING_DOCK_STOPS.length + chapters.length;
           elLaptopModalBackdrop?.removeEventListener('click', onLaptopCloseClick);
           elStudioModalClose?.removeEventListener('click', onStudioCloseClick);
           elStudioModalBackdrop?.removeEventListener('click', onStudioCloseClick);
+          elWindowsModalClose?.removeEventListener('click', onWindowsCloseClick);
+          elWindowsModalBackdrop?.removeEventListener('click', onWindowsCloseClick);
+          elWindowsModalScroll?.removeEventListener('wheel', stopWindowsScrollPropagation);
+          elWindowsModalScroll?.removeEventListener('touchmove', stopWindowsScrollPropagation);
+          elWindowsTabList?.removeEventListener('click', onWindowsTabClick);
+          elWindowsTabList?.removeEventListener('keydown', onWindowsTabKeyDown);
           navHandlers.forEach(({ btn, handler }) => btn.removeEventListener('click', handler));
           openingButtonHandlers.forEach(({ btn, handler }) => btn.removeEventListener('click', handler));
           window.clearTimeout(chapterNavigationTimer);

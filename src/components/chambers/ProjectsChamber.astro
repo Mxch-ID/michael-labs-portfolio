@@ -1,13 +1,19 @@
 ---
 import PortalChamber from '../PortalChamber.astro';
-import { portfolioData } from '../../data/portfolio';
+import { chapters, portfolioData } from '../../data/portfolio';
 
 const projects = portfolioData.projects;
-
-const labLinks: Record<string, { portalId: string; label: string }> = {
-  'custom-windows-image': { portalId: 'windows', label: 'Buka Lab Win 11 & ISO' },
-  'design-video-editing': { portalId: 'resolve', label: 'Buka Studio DaVinci' },
+const relatedChapterIds: Record<string, string> = {
+  'custom-windows-image': 'windows',
+  'design-video-editing': 'resolve',
 };
+
+const cases = projects.items.map((item, index) => ({
+  item,
+  index,
+  chapterIndex: chapters.findIndex((chapter) => chapter.id === relatedChapterIds[item.id]),
+  isWindows: item.id === 'custom-windows-image',
+}));
 ---
 
 <PortalChamber
@@ -15,360 +21,1318 @@ const labLinks: Record<string, { portalId: string; label: string }> = {
   code="CH 06"
   title="Arsip Kasus"
   variant="editorial"
-  width="xl"
-  statusTag={`CASE ARCHIVES · ${projects.items.length} PROYEK`}
+  width="md"
+  statusTag={`ARSIP KASUS · ${projects.items.length} KARYA`}
 >
-  <div class="space-y-8">
-    <!-- Kepala Arsip -->
-    <div class="border-b border-[var(--sea-line)] pb-5">
-      <p class="font-mono text-[10px] tracking-[0.22em] uppercase opacity-60">
-        {projects.eyebrow}
-      </p>
-      <h3 class="mt-1 font-display text-2xl font-bold tracking-tight sm:text-3xl">
-        {projects.title}
-      </h3>
-      <p class="mt-1 font-mono text-[11px] opacity-65">
-        Dokumentasi teknis &amp; visual · Klik gambar cover atau cuplikan hasil untuk memperbesar
-      </p>
+  <section class="project-inspector" data-project-inspector aria-label="Inspektur arsip kasus proyek">
+    <header class="inspector-heading">
+      <div>
+        <p class="inspector-kicker">{projects.eyebrow} / CH 06</p>
+        <h3>{projects.title}</h3>
+        <p class="inspector-intro">
+          Dua arsip, dua alur kerja. Pilih kasus dan telusuri dari masalah hingga hasil.
+        </p>
+      </div>
+      <span class="archive-mark" aria-hidden="true">06</span>
+    </header>
+
+    <div class="case-tabs" role="tablist" aria-label="Pilih kasus proyek">
+      {cases.map(({ item, index }) => (
+        <button
+          type="button"
+          id={`case-tab-${index}`}
+          role="tab"
+          aria-selected={index === 0 ? 'true' : 'false'}
+          aria-controls={`case-panel-${index}`}
+          tabindex={index === 0 ? 0 : -1}
+          data-case-tab={index}
+          class="case-tab"
+        >
+          <span class="case-tab__number">{String(index + 1).padStart(2, '0')}</span>
+          <span class="case-tab__copy">
+            <span class="case-tab__badge">{item.badge}</span>
+            <span class="case-tab__title">{index === 0 ? 'OS & Automation' : 'Creative & Media'}</span>
+          </span>
+          <span class="case-tab__arrow" aria-hidden="true">↗</span>
+        </button>
+      ))}
     </div>
 
-    <!-- 2 Kartu Studi Kasus Editorial -->
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-      {projects.items.map((item, idx) => {
-        const caseNum = `CASE ${String(idx + 1).padStart(2, '0')}`;
-        const labLink = labLinks[item.id];
+    <nav class="stage-nav" aria-label="Tahapan studi kasus">
+      <div class="stage-nav__steps">
+        {['Masalah', 'Proses', 'Hasil'].map((step, index) => (
+          <button
+            type="button"
+            class:list={['stage-step', index === 0 && 'is-active']}
+            data-stage-step={index}
+            aria-current={index === 0 ? 'step' : undefined}
+          >
+            <span class="stage-step__number">{String(index + 1).padStart(2, '0')}</span>
+            <span>{step}</span>
+          </button>
+        ))}
+      </div>
+      <div class="stage-track" aria-hidden="true">
+        <span class="stage-track__progress" data-stage-progress></span>
+      </div>
+    </nav>
 
-        return (
-          <article class="flex h-full flex-col border border-[var(--sea-line)] bg-[var(--sea-surface)]">
-            <!-- Bar Nomor Kasus -->
-            <div class="flex items-center justify-between border-b border-[var(--sea-line)] px-4 py-2.5 font-mono text-[10px] tracking-[0.18em] uppercase">
-              <span class="font-semibold">{caseNum}</span>
-              <span class="opacity-65">{item.badge}</span>
-            </div>
+    <div class="case-panels">
+      {cases.map(({ item, index, chapterIndex, isWindows }) => (
+        <article
+          id={`case-panel-${index}`}
+          role="tabpanel"
+          aria-labelledby={`case-tab-${index}`}
+          data-case-panel={index}
+          class="case-panel"
+          hidden={index !== 0}
+        >
+          <div class="case-panel__topline">
+            <span class="case-index">DOSSIER / {String(index + 1).padStart(2, '0')}</span>
+            <span class="case-type">{item.badge}</span>
+          </div>
 
-            <!-- Cover Utama 16:9 (klik untuk zoom) -->
-            <button
-              type="button"
-              data-proj-trigger
-              data-proj-group={item.id}
-              data-proj-title={item.title}
-              data-proj-label="Cover Utama"
-              data-proj-src={item.image}
-              data-proj-alt={item.imageAlt}
-              class="group relative block aspect-video w-full cursor-pointer overflow-hidden border-b border-[var(--sea-line)] bg-black/30 text-left"
-            >
-              <img
-                src={item.image}
-                alt={item.imageAlt}
-                loading="lazy"
-                decoding="async"
-                class="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-              />
-              <span class="pointer-events-none absolute right-3 bottom-3 border border-white/25 bg-black/70 px-2.5 py-1 font-mono text-[9px] tracking-[0.16em] text-white uppercase opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
-                Perbesar ↗
-              </span>
-            </button>
-
-            <!-- Isi Editorial -->
-            <div class="flex flex-1 flex-col gap-5 p-4 sm:p-5">
-              <h4 class="font-display text-xl font-bold leading-snug tracking-tight">
-                {item.title}
-              </h4>
-
-              <dl class="space-y-3 text-sm leading-relaxed">
-                <div class="border-l-2 border-[var(--sea-line)] pl-3">
-                  <dt class="font-mono text-[9px] font-semibold tracking-[0.2em] uppercase opacity-60">
-                    Masalah
-                  </dt>
-                  <dd class="mt-0.5 opacity-90">{item.problem}</dd>
-                </div>
-
-                <div class="border-l-2 border-[var(--sea-line)] pl-3">
-                  <dt class="font-mono text-[9px] font-semibold tracking-[0.2em] uppercase opacity-60">
-                    Proses
-                  </dt>
-                  <dd class="mt-0.5 opacity-90">{item.process}</dd>
-                </div>
-              </dl>
-
-              <!-- Baris Tag tepat DI ATAS Cuplikan Hasil -->
-              <div class="flex flex-wrap gap-1.5 border-t border-[var(--sea-line)] pt-4">
-                {item.tags.map((tag) => (
-                  <span class="border border-[var(--sea-line)] px-2 py-0.5 font-mono text-[10px] tracking-[0.06em] opacity-85">
-                    {tag}
-                  </span>
-                ))}
+          <div class="case-layout">
+            <div class="case-story">
+              <h4>{item.title}</h4>
+              <div class="case-cover">
+                <img
+                  src={item.image}
+                  alt={item.imageAlt}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class="case-cover__caption">Sampul arsip / {String(index + 1).padStart(2, '0')}</span>
               </div>
 
-              <!-- Galeri Cuplikan Hasil -->
-              <div class="space-y-2.5">
-                <div class="flex items-center justify-between font-mono text-[10px] tracking-[0.16em] uppercase opacity-65">
-                  <span>Cuplikan Hasil ({item.gallery.length})</span>
-                  <span>Klik untuk zoom</span>
-                </div>
-
-                <div class="grid grid-cols-2 gap-2">
-                  {item.gallery.map((g) => (
-                    <button
-                      type="button"
-                      data-proj-trigger
-                      data-proj-group={item.id}
-                      data-proj-title={item.title}
-                      data-proj-label={g.label}
-                      data-proj-src={g.src}
-                      data-proj-alt={g.alt}
-                      class="group overflow-hidden border border-[var(--sea-line)] bg-black/20 text-left transition-colors hover:border-current"
-                    >
-                      <div class="aspect-video w-full overflow-hidden">
-                        <img
-                          src={g.src}
-                          alt={g.alt}
-                          loading="lazy"
-                          decoding="async"
-                          class="size-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        />
-                      </div>
-                      <p class="truncate border-t border-[var(--sea-line)] px-2 py-1 font-mono text-[9px] tracking-[0.12em] uppercase opacity-80">
-                        {g.label}
-                      </p>
-                    </button>
-                  ))}
-                </div>
+              <div class="stage-copy-list">
+                <section class="stage-copy is-active" data-stage-copy="0">
+                  <p class="stage-copy__label"><span>01</span> Masalah</p>
+                  <p class="stage-copy__body">{item.problem}</p>
+                </section>
+                <section class="stage-copy" data-stage-copy="1">
+                  <p class="stage-copy__label"><span>02</span> Proses</p>
+                  <p class="stage-copy__body">{item.process}</p>
+                </section>
+                <section class="stage-copy" data-stage-copy="2">
+                  <p class="stage-copy__label"><span>03</span> Hasil</p>
+                  <p class="stage-copy__body">{item.result}</p>
+                </section>
               </div>
 
-              <!-- Pintasan Langsung ke Simulator Lab Terkait -->
-              {labLink && (
-                <div class="mt-auto border-t border-[var(--sea-line)] pt-4">
-                  <button
-                    type="button"
-                    data-open-portal={labLink.portalId}
-                    class="group inline-flex cursor-pointer items-center gap-2 border border-[var(--sea-line)] px-3.5 py-2 font-mono text-[10px] font-medium tracking-[0.16em] uppercase transition-colors hover:bg-current/10"
-                  >
-                    <span>{labLink.label}</span>
-                    <span class="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">→</span>
-                  </button>
-                </div>
+              <ul class="case-tags" aria-label="Perangkat dan bidang">
+                {item.tags.map((tag) => <li>{tag}</li>)}
+              </ul>
+
+              {chapterIndex >= 0 && (
+                <button
+                  type="button"
+                  class="chapter-jump"
+                  data-jump-chapter={chapterIndex}
+                >
+                  <span>{isWindows ? 'Buka Lab Windows & ISO' : 'Buka Demo DaVinci Resolve'}</span>
+                  <span aria-hidden="true">→</span>
+                </button>
               )}
             </div>
-          </article>
-        );
-      })}
+
+            <section class:list={['case-preview', isWindows && 'case-preview--filmstrip']} aria-label={`Pratinjau ${item.title}`}>
+              <div class="preview-heading">
+                <div>
+                  <p class="preview-heading__kicker">Bingkai terpilih</p>
+                  <h5>{isWindows ? 'Filmstrip arsip' : 'Perbandingan layar'}</h5>
+                </div>
+                <span class="preview-heading__count">{String(item.gallery.length).padStart(2, '0')} FRAME</span>
+              </div>
+
+              {isWindows ? (
+                <>
+                  <button
+                    type="button"
+                    class="filmstrip-main"
+                    data-open-lightbox={item.id}
+                    data-open-index="0"
+                    aria-label={`Perbesar: ${item.gallery[0].label}`}
+                  >
+                    <img
+                      src={item.gallery[0].src}
+                      alt={item.gallery[0].alt}
+                      data-filmstrip-main
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span class="filmstrip-main__label" data-filmstrip-label>{item.gallery[0].label}</span>
+                    <span class="filmstrip-main__zoom" aria-hidden="true">Perbesar ↗</span>
+                  </button>
+
+                  <div class="filmstrip" role="group" aria-label="Pilih bingkai filmstrip">
+                    {item.gallery.map((frame, frameIndex) => (
+                      <button
+                        type="button"
+                        class:list={['filmstrip-frame', frameIndex === 0 && 'is-active']}
+                        data-filmstrip-frame={frameIndex}
+                        data-lightbox-item
+                        data-lightbox-group={item.id}
+                        data-lightbox-index={frameIndex}
+                        data-lightbox-src={frame.src}
+                        data-lightbox-alt={frame.alt}
+                        data-lightbox-label={frame.label}
+                        aria-label={`Pilih dan perbesar bingkai ${frame.label}`}
+                        aria-pressed={frameIndex === 0 ? 'true' : 'false'}
+                      >
+                        <img src={frame.src} alt="" loading="lazy" decoding="async" />
+                        <span>{frame.label}</span>
+                      </button>
+                    ))}
+                    <span class="filmstrip-indicator" data-filmstrip-indicator aria-hidden="true"></span>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div
+                    class="comparison"
+                    data-comparison
+                    data-comparison-first={item.gallery[0].label}
+                    data-comparison-second={item.gallery[1].label}
+                    role="slider"
+                    tabindex="0"
+                    aria-label={`Perbandingan ${item.gallery[0].label} dan ${item.gallery[1].label}`}
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="50"
+                    aria-valuetext="Pembagian pratinjau 50 persen"
+                  >
+                    <img
+                      class="comparison__base"
+                      src={item.gallery[0].src}
+                      alt={item.gallery[0].alt}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <img
+                      class="comparison__overlay"
+                      src={item.gallery[1].src}
+                      alt={item.gallery[1].alt}
+                      data-comparison-overlay
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span class="comparison__label comparison__label--first">{item.gallery[0].label}</span>
+                    <span class="comparison__label comparison__label--second">{item.gallery[1].label}</span>
+                    <span class="comparison__handle" data-comparison-handle aria-hidden="true">
+                      <span></span>
+                    </span>
+                    <span class="comparison__hint" aria-hidden="true">Geser untuk membandingkan</span>
+                  </div>
+
+                  <div class="comparison-footer">
+                    <span>Geser atau gunakan tombol panah</span>
+                    <button
+                      type="button"
+                      class="preview-open"
+                      data-open-lightbox={item.id}
+                      data-open-index="0"
+                    >
+                      Buka tampilan penuh <span aria-hidden="true">↗</span>
+                    </button>
+                  </div>
+                </>
+              )}
+            </section>
+          </div>
+        </article>
+      ))}
     </div>
-  </div>
+  </section>
 </PortalChamber>
 
-<!-- Lightbox Galeri Proyek (DI LUAR PortalChamber agar aman dari transform) -->
-<div
-  id="project-lightbox"
-  data-open="false"
-  role="dialog"
-  aria-modal="true"
-  aria-hidden="true"
-  aria-labelledby="proj-lb-title"
-  class="proj-lb-overlay fixed inset-0 z-50 flex flex-col bg-[#040810]/94 text-slate-100 backdrop-blur-md"
+<dialog
+  class="project-lightbox hidden open:flex"
+  data-project-lightbox
+  aria-labelledby="project-lightbox-title"
 >
-  <div class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-white/15 px-4 py-3 sm:px-6">
-    <div class="min-w-0 font-mono">
-      <div class="flex items-center gap-2 text-[10px] tracking-[0.2em] uppercase text-slate-300/75">
-        <span id="proj-lb-label">Preview</span>
-        <span aria-hidden="true">·</span>
-        <span id="proj-lb-counter">1 / 1</span>
+  <div class="lightbox-shell">
+    <header class="lightbox-header">
+      <div class="lightbox-heading">
+        <p class="lightbox-kicker"><span data-lightbox-label>Pratinjau</span><span aria-hidden="true"> / </span><span data-lightbox-counter>1 / 1</span></p>
+        <h2 id="project-lightbox-title" data-lightbox-title>Arsip Kasus</h2>
       </div>
-      <h3 id="proj-lb-title" class="truncate font-display text-sm font-semibold sm:text-base">
-        Cuplikan Proyek
-      </h3>
+      <div class="lightbox-controls">
+        <button type="button" class="lightbox-button" data-lightbox-zoom aria-pressed="false">Zoom 1,7×</button>
+        <button type="button" class="lightbox-button lightbox-arrow" data-lightbox-prev aria-label="Bingkai sebelumnya">←</button>
+        <button type="button" class="lightbox-button lightbox-arrow" data-lightbox-next aria-label="Bingkai berikutnya">→</button>
+        <button type="button" class="lightbox-button" data-lightbox-close>Tutup</button>
+      </div>
+    </header>
+    <div class="lightbox-stage" data-lightbox-stage>
+      <img class="lightbox-image" data-lightbox-image src="" alt="" />
     </div>
-
-    <div class="flex items-center gap-1.5">
-      <button
-        type="button"
-        id="proj-lb-zoom"
-        aria-pressed="false"
-        class="inline-flex cursor-pointer items-center border border-white/25 bg-white/5 px-3 py-1.5 font-mono text-[10px] tracking-[0.14em] uppercase transition-colors hover:bg-white/15"
-      >
-        <span id="proj-lb-zoom-label">Zoom 1.6×</span>
-      </button>
-
-      <button
-        type="button"
-        id="proj-lb-prev"
-        aria-label="Gambar sebelumnya"
-        class="inline-flex size-8 cursor-pointer items-center justify-center border border-white/25 bg-white/5 transition-colors hover:bg-white/15"
-      >
-        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </button>
-
-      <button
-        type="button"
-        id="proj-lb-next"
-        aria-label="Gambar berikutnya"
-        class="inline-flex size-8 cursor-pointer items-center justify-center border border-white/25 bg-white/5 transition-colors hover:bg-white/15"
-      >
-        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </button>
-
-      <button
-        type="button"
-        id="proj-lb-close"
-        aria-label="Tutup galeri proyek"
-        class="inline-flex cursor-pointer items-center border border-white/25 bg-white/10 px-3 py-1.5 font-mono text-[10px] tracking-[0.14em] uppercase transition-colors hover:bg-white/20"
-      >
-        Tutup
-      </button>
-    </div>
+    <p class="lightbox-help">Klik gambar untuk zoom · Gunakan ← / → untuk berpindah · Esc menutup pratinjau</p>
   </div>
-
-  <div
-    id="proj-lb-stage"
-    class="flex flex-1 items-center justify-center overflow-auto overscroll-contain p-4 sm:p-8"
-    data-lenis-prevent
-  >
-    <img
-      id="proj-lb-img"
-      src=""
-      alt=""
-      data-zoomed="false"
-      class="proj-lb-img max-h-[78vh] w-auto max-w-full cursor-zoom-in select-none object-contain shadow-2xl"
-    />
-  </div>
-
-  <div class="shrink-0 border-t border-white/10 px-4 py-2 text-center font-mono text-[10px] tracking-[0.16em] text-slate-300/60 uppercase">
-    Klik gambar untuk Zoom 1.6× · Panah ← / → pindah gambar · Esc untuk menutup
-  </div>
-</div>
+</dialog>
 
 <style>
-  .proj-lb-overlay {
+  .project-inspector {
+    --archive-accent: #ffd08c;
+    color: var(--sea-ink);
+  }
+
+  :global(html[data-theme="morning"]) .project-inspector {
+    --archive-accent: #784a18;
+  }
+
+  .inspector-heading {
+    display: flex;
+    width: fit-content;
+    max-width: min(100%, 26rem);
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-right: auto;
+    padding-bottom: 1.15rem;
+    border-bottom: 1px solid var(--sea-line);
+  }
+
+  .inspector-heading > div {
+    min-width: 0;
+  }
+
+  .inspector-kicker,
+  .case-index,
+  .case-type,
+  .preview-heading__kicker,
+  .preview-heading__count,
+  .filmstrip-main__label,
+  .filmstrip-frame span,
+  .lightbox-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  .inspector-kicker {
+    margin: 0;
+    color: var(--sea-ink-soft);
+  }
+
+  .inspector-heading h3 {
+    margin: 0.25rem 0 0;
+    font-size: clamp(1.5rem, 5vw, 2.2rem);
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+  }
+
+  .inspector-intro {
+    max-width: 42rem;
+    margin: 0.65rem 0 0;
+    color: var(--sea-ink-muted);
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+
+  .archive-mark {
+    flex: none;
+    color: color-mix(in srgb, var(--sea-ink) 18%, transparent);
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 10vw, 5rem);
+    font-weight: 700;
+    line-height: 0.9;
+  }
+
+  .case-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .case-tab {
+    display: flex;
+    min-width: 0;
+    min-height: 4.25rem;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.65rem 0.7rem;
+    border: 1px solid var(--sea-line);
+    background: var(--sea-surface);
+    color: var(--sea-ink-muted);
+    text-align: left;
+    transition: color 220ms ease, border-color 220ms ease, background-color 220ms ease;
+  }
+
+  .case-tab[aria-selected="true"] {
+    border-color: var(--archive-accent);
+    background: color-mix(in srgb, var(--archive-accent) 9%, var(--sea-surface));
+    color: var(--sea-ink);
+  }
+
+  .case-tab__number {
+    flex: none;
+    color: var(--archive-accent);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+
+  .case-tab__copy {
+    display: grid;
+    min-width: 0;
+    gap: 0.2rem;
+  }
+
+  .case-tab__badge {
+    overflow: hidden;
+    color: var(--sea-ink-soft);
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.08em;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .case-tab__title {
+    overflow: hidden;
+    font-size: clamp(0.7rem, 2.8vw, 0.85rem);
+    font-weight: 650;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .case-tab__arrow {
+    margin-left: auto;
+    color: var(--archive-accent);
+  }
+
+  .stage-nav {
+    margin-top: 1.1rem;
+  }
+
+  .stage-nav__steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+
+  .stage-step {
+    display: flex;
+    min-height: 2.9rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    border: 1px solid transparent;
+    color: var(--sea-ink-soft);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.045em;
+    transition: color 220ms ease, border-color 220ms ease, background-color 220ms ease;
+  }
+
+  .stage-step.is-active {
+    border-color: var(--sea-line);
+    background: var(--sea-surface);
+    color: var(--sea-ink);
+  }
+
+  .stage-step__number {
+    color: var(--archive-accent);
+    font-size: 0.58rem;
+  }
+
+  .stage-track {
+    height: 2px;
+    margin-top: 0.45rem;
+    overflow: hidden;
+    background: var(--sea-line);
+  }
+
+  .stage-track__progress {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform: scaleX(0.3333);
+    transform-origin: left center;
+    background: var(--archive-accent);
+    transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .case-panels {
+    margin-top: 1rem;
+  }
+
+  .case-panel[hidden] {
+    display: none;
+  }
+
+  .case-panel.is-entering {
     opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition:
-      opacity 0.25s ease,
-      visibility 0s linear 0.25s;
+    transform: translate3d(0, 0.55rem, 0);
   }
 
-  .proj-lb-overlay[data-open="true"] {
+  .case-panel {
     opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transition:
-      opacity 0.25s ease,
-      visibility 0s linear 0s;
+    transform: translate3d(0, 0, 0);
+    transition: opacity 380ms cubic-bezier(0.16, 1, 0.3, 1), transform 380ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .proj-lb-img[data-zoomed="true"] {
-    max-height: none;
+  .case-panel__topline {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.65rem 0;
+    border-top: 1px solid var(--sea-line);
+    border-bottom: 1px solid var(--sea-line);
+  }
+
+  .case-index {
+    color: var(--archive-accent);
+  }
+
+  .case-type {
+    color: var(--sea-ink-soft);
+    text-align: right;
+  }
+
+  .case-layout {
+    display: grid;
+    gap: 1.25rem;
+    padding-top: 1rem;
+  }
+
+  .case-story h4 {
+    margin: 0;
+    font-size: clamp(1.25rem, 4vw, 1.8rem);
+    line-height: 1.16;
+    letter-spacing: -0.03em;
+  }
+
+  .case-cover {
+    position: relative;
+    margin-top: 0.8rem;
+    overflow: hidden;
+    border: 1px solid var(--sea-line);
+    background: var(--sea-surface);
+  }
+
+  .case-cover img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 7;
+    object-fit: cover;
+  }
+
+  .case-cover__caption {
+    display: block;
+    padding: 0.4rem 0.55rem;
+    border-top: 1px solid var(--sea-line);
+    color: var(--sea-ink-soft);
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .stage-copy-list {
+    display: grid;
+    gap: 0.45rem;
+    margin-top: 0.85rem;
+  }
+
+  .stage-copy {
+    padding: 0.55rem 0.65rem 0.6rem;
+    border-left: 2px solid var(--sea-line);
+    opacity: 0.58;
+    transition: border-color 240ms ease, opacity 240ms ease, background-color 240ms ease;
+  }
+
+  .stage-copy.is-active {
+    border-left-color: var(--archive-accent);
+    background: color-mix(in srgb, var(--archive-accent) 6%, transparent);
+    opacity: 1;
+  }
+
+  .stage-copy__label {
+    display: flex;
+    gap: 0.45rem;
+    margin: 0;
+    color: var(--sea-ink-soft);
+    font-family: var(--font-mono);
+    font-size: 0.59rem;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+  }
+
+  .stage-copy__label span {
+    color: var(--archive-accent);
+  }
+
+  .stage-copy__body {
+    margin: 0.3rem 0 0;
+    color: var(--sea-ink-muted);
+    font-size: 0.82rem;
+    line-height: 1.65;
+  }
+
+  .case-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.8rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .case-tags li {
+    padding: 0.32rem 0.5rem;
+    border: 1px solid var(--sea-line);
+    color: var(--sea-ink-muted);
+    font-family: var(--font-mono);
+    font-size: 0.57rem;
+  }
+
+  .chapter-jump {
+    display: flex;
+    min-height: 2.85rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1rem;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid var(--archive-accent);
+    color: var(--sea-ink);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  .chapter-jump:hover {
+    background: color-mix(in srgb, var(--archive-accent) 10%, transparent);
+  }
+
+  .case-preview {
+    min-width: 0;
+    padding: 0.75rem;
+    border: 1px solid var(--sea-line);
+    background: color-mix(in srgb, var(--sea-surface) 75%, transparent);
+  }
+
+  .preview-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--sea-line);
+  }
+
+  .preview-heading__kicker {
+    margin: 0;
+    color: var(--sea-ink-soft);
+    font-size: 0.55rem;
+  }
+
+  .preview-heading h5 {
+    margin: 0.2rem 0 0;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 650;
+  }
+
+  .preview-heading__count {
+    color: var(--archive-accent);
+    font-size: 0.55rem;
+    white-space: nowrap;
+  }
+
+  .filmstrip-main {
+    position: relative;
+    display: block;
+    width: 100%;
+    margin-top: 0.7rem;
+    overflow: hidden;
+    border: 1px solid var(--sea-line);
+    background: #070b10;
+    text-align: left;
+  }
+
+  .filmstrip-main img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+
+  .filmstrip-main__label,
+  .filmstrip-main__zoom {
+    position: absolute;
+    bottom: 0.55rem;
+    padding: 0.35rem 0.5rem;
+    background: rgba(3, 8, 14, 0.8);
+    color: #f8fafc;
+  }
+
+  .filmstrip-main__label {
+    left: 0.55rem;
+  }
+
+  .filmstrip-main__zoom {
+    right: 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+  }
+
+  .filmstrip {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.35rem;
+    margin-top: 0.55rem;
+    padding-bottom: 3px;
+  }
+
+  .filmstrip-frame {
+    display: grid;
+    min-width: 0;
+    min-height: 3.8rem;
+    grid-template-rows: 1fr auto;
+    gap: 0.2rem;
+    overflow: hidden;
+    border: 1px solid var(--sea-line);
+    color: var(--sea-ink-soft);
+    text-align: left;
+    transition: border-color 220ms ease, color 220ms ease, opacity 220ms ease;
+    opacity: 0.68;
+  }
+
+  .filmstrip-frame img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+
+  .filmstrip-frame span {
+    overflow: hidden;
+    padding: 0 0.25rem 0.28rem;
+    font-size: clamp(0.42rem, 1.8vw, 0.55rem);
+    letter-spacing: 0.02em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .filmstrip-frame.is-active {
+    border-color: var(--archive-accent);
+    color: var(--sea-ink);
+    opacity: 1;
+  }
+
+  .filmstrip-indicator {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 25%;
+    height: 2px;
+    transform: translateX(0);
+    background: var(--archive-accent);
+    pointer-events: none;
+    transition: transform 360ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .comparison {
+    --split: 50%;
+    position: relative;
+    min-height: 12rem;
+    margin-top: 0.7rem;
+    overflow: hidden;
+    border: 1px solid var(--sea-line);
+    background: #070b10;
+    cursor: ew-resize;
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  .comparison img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+
+  .comparison__overlay {
+    clip-path: inset(0 0 0 var(--split));
+  }
+
+  .comparison__label {
+    position: absolute;
+    top: 0.55rem;
+    z-index: 1;
+    max-width: 46%;
+    overflow: hidden;
+    padding: 0.35rem 0.45rem;
+    background: rgba(3, 8, 14, 0.82);
+    color: #f8fafc;
+    font-family: var(--font-mono);
+    font-size: 0.53rem;
+    letter-spacing: 0.07em;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .comparison__label--first {
+    left: 0.55rem;
+  }
+
+  .comparison__label--second {
+    right: 0.55rem;
+  }
+
+  .comparison__handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--split);
+    z-index: 2;
+    display: grid;
+    width: 2px;
+    place-items: center;
+    transform: translateX(-50%);
+    background: #fff;
+    pointer-events: none;
+  }
+
+  .comparison__handle span {
+    width: 2.4rem;
+    height: 2.4rem;
+    border: 1px solid #fff;
+    border-radius: 999px;
+    background: rgba(3, 8, 14, 0.78);
+  }
+
+  .comparison__handle span::before,
+  .comparison__handle span::after {
+    position: absolute;
+    top: 50%;
+    width: 0.42rem;
+    height: 0.42rem;
+    border-top: 1px solid white;
+    content: "";
+  }
+
+  .comparison__handle span::before {
+    left: calc(50% - 0.55rem);
+    border-left: 1px solid white;
+    transform: translateY(-50%) rotate(-45deg);
+  }
+
+  .comparison__handle span::after {
+    right: calc(50% - 0.55rem);
+    border-right: 1px solid white;
+    transform: translateY(-50%) rotate(45deg);
+  }
+
+  .comparison__hint {
+    position: absolute;
+    right: 0.55rem;
+    bottom: 0.55rem;
+    left: 0.55rem;
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 0.54rem;
+    text-align: center;
+    text-shadow: 0 1px 5px #000;
+    pointer-events: none;
+  }
+
+  .comparison-footer {
+    display: flex;
+    min-height: 2.8rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    color: var(--sea-ink-soft);
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+  }
+
+  .preview-open {
+    min-height: 2.75rem;
+    padding: 0.45rem 0.55rem;
+    color: var(--sea-ink);
+    text-align: right;
+    text-decoration: underline;
+    text-decoration-color: var(--sea-line);
+    text-underline-offset: 0.2rem;
+  }
+
+  .project-lightbox {
+    position: fixed;
+    inset: 0;
+    width: 100%;
     max-width: none;
-    width: 160%;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0.75rem;
+    border: 0;
+    background: rgba(3, 8, 15, 0.97);
+    color: #f8fafc;
+  }
+
+  .project-lightbox::backdrop {
+    background: rgba(1, 5, 10, 0.88);
+    backdrop-filter: blur(8px);
+  }
+
+  .lightbox-shell {
+    display: flex;
+    width: min(100%, 76rem);
+    max-height: 100%;
+    flex-direction: column;
+    margin: auto;
+    border: 1px solid rgba(248, 250, 252, 0.22);
+    background: #070d16;
+  }
+
+  .lightbox-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    padding: 0.7rem;
+    border-bottom: 1px solid rgba(248, 250, 252, 0.16);
+  }
+
+  .lightbox-heading {
+    min-width: 0;
+  }
+
+  .lightbox-kicker {
+    margin: 0;
+    color: #bac5d2;
+    font-size: 0.56rem;
+  }
+
+  .lightbox-heading h2 {
+    overflow: hidden;
+    margin: 0.2rem 0 0;
+    font-size: 0.95rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .lightbox-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .lightbox-button {
+    display: inline-flex;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45rem 0.55rem;
+    border: 1px solid rgba(248, 250, 252, 0.28);
+    background: rgba(248, 250, 252, 0.06);
+    color: #f8fafc;
+    font-family: var(--font-mono);
+    font-size: 0.59rem;
+    transition: background-color 180ms ease;
+  }
+
+  .lightbox-button:hover {
+    background: rgba(248, 250, 252, 0.16);
+  }
+
+  .lightbox-arrow {
+    font-size: 1rem;
+  }
+
+  .lightbox-stage {
+    display: grid;
+    min-height: 0;
+    flex: 1;
+    place-items: center;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0.7rem;
+  }
+
+  .lightbox-image {
+    display: block;
+    max-width: 100%;
+    max-height: 72vh;
+    object-fit: contain;
+    transform: scale(1);
+    transform-origin: center;
+    transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .lightbox-image[data-zoomed="true"] {
+    transform: scale(1.7);
     cursor: zoom-out;
   }
 
-  @media (min-width: 768px) {
-    .proj-lb-img[data-zoomed="true"] {
-      width: min(160%, 1600px);
+  .lightbox-help {
+    margin: 0;
+    padding: 0.55rem 0.7rem;
+    border-top: 1px solid rgba(248, 250, 252, 0.12);
+    color: #bac5d2;
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    text-align: center;
+  }
+
+  button:focus-visible,
+  [role="slider"]:focus-visible {
+    outline: 2px solid var(--archive-accent);
+    outline-offset: 3px;
+  }
+
+  @media (min-width: 760px) {
+    .inspector-heading {
+      padding-bottom: 1.4rem;
+    }
+
+    .case-tabs {
+      gap: 0.75rem;
+    }
+
+    .case-tab {
+      min-height: 4.6rem;
+      padding-inline: 1rem;
+    }
+
+    .case-layout {
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      align-items: start;
+      gap: 1.5rem;
+      padding-top: 1.25rem;
+    }
+
+    .case-preview {
+      position: sticky;
+      top: 0.5rem;
+      padding: 1rem;
+    }
+
+    .comparison {
+      min-height: 19rem;
+    }
+
+    .filmstrip-frame {
+      min-height: 5rem;
+    }
+
+    .lightbox-header {
+      padding: 0.85rem 1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-inspector *,
+    .project-lightbox *,
+    .project-lightbox {
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
     }
   }
 </style>
 
 <script>
-  const triggers = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-proj-trigger]'));
-  const lightbox = document.getElementById('project-lightbox');
-  const lbStage = document.getElementById('proj-lb-stage');
-  const lbImg = document.getElementById('proj-lb-img') as HTMLImageElement | null;
-  const lbLabel = document.getElementById('proj-lb-label');
-  const lbCounter = document.getElementById('proj-lb-counter');
-  const lbTitle = document.getElementById('proj-lb-title');
-  const lbZoomBtn = document.getElementById('proj-lb-zoom');
-  const lbZoomLabel = document.getElementById('proj-lb-zoom-label');
-  const lbPrev = document.getElementById('proj-lb-prev');
-  const lbNext = document.getElementById('proj-lb-next');
-  const lbClose = document.getElementById('proj-lb-close');
+  const inspector = document.querySelector<HTMLElement>('[data-project-inspector]');
+  const tabs = Array.from(inspector?.querySelectorAll<HTMLButtonElement>('[data-case-tab]') ?? []);
+  const panels = Array.from(inspector?.querySelectorAll<HTMLElement>('[data-case-panel]') ?? []);
+  const stageButtons = Array.from(inspector?.querySelectorAll<HTMLButtonElement>('[data-stage-step]') ?? []);
+  const progress = inspector?.querySelector<HTMLElement>('[data-stage-progress]');
+  const lightbox = document.querySelector<HTMLDialogElement>('[data-project-lightbox]');
+  const lightboxImage = lightbox?.querySelector<HTMLImageElement>('[data-lightbox-image]');
+  const lightboxTitle = lightbox?.querySelector<HTMLElement>('[data-lightbox-title]');
+  const lightboxLabel = lightbox?.querySelector<HTMLElement>('[data-lightbox-label]');
+  const lightboxCounter = lightbox?.querySelector<HTMLElement>('[data-lightbox-counter]');
+  const lightboxStage = lightbox?.querySelector<HTMLElement>('[data-lightbox-stage]');
+  const lightboxZoom = lightbox?.querySelector<HTMLButtonElement>('[data-lightbox-zoom]');
+  const lightboxPrev = lightbox?.querySelector<HTMLButtonElement>('[data-lightbox-prev]');
+  const lightboxNext = lightbox?.querySelector<HTMLButtonElement>('[data-lightbox-next]');
+  const lightboxClose = lightbox?.querySelector<HTMLButtonElement>('[data-lightbox-close]');
 
-  let activeGroup: HTMLButtonElement[] = [];
-  let currentIdx = 0;
-  let isOpen = false;
-  let isZoomed = false;
+  let activeCase = 0;
+  let activeStage = 0;
+  let activeGallery: HTMLElement[] = [];
+  let activeImageIndex = 0;
+  let returnFocus: HTMLElement | null = null;
+  let zoomed = false;
 
-  function setZoom(zoomed: boolean) {
-    isZoomed = zoomed;
-    if (lbImg) lbImg.dataset.zoomed = String(zoomed);
-    lbZoomBtn?.setAttribute('aria-pressed', String(zoomed));
-    if (lbZoomLabel) lbZoomLabel.textContent = zoomed ? 'Pas Layar' : 'Zoom 1.6×';
-    if (lbStage) {
-      lbStage.classList.toggle('items-center', !zoomed);
-      lbStage.classList.toggle('justify-center', !zoomed);
-      lbStage.classList.toggle('items-start', zoomed);
-      lbStage.classList.toggle('justify-start', zoomed);
-      lbStage.scrollTop = 0;
-      lbStage.scrollLeft = 0;
+  function setStage(stageIndex: number): void {
+    activeStage = Math.max(0, Math.min(2, stageIndex));
+    stageButtons.forEach((button, index) => {
+      const active = index === activeStage;
+      button.classList.toggle('is-active', active);
+      if (active) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
+    });
+
+    panels.forEach((panel) => {
+      panel.querySelectorAll<HTMLElement>('[data-stage-copy]').forEach((copy, index) => {
+        copy.classList.toggle('is-active', index === activeStage);
+      });
+    });
+
+    if (progress) progress.style.transform = `scaleX(${(activeStage + 1) / 3})`;
+    syncPreviewToStage();
+  }
+
+  function syncPreviewToStage(): void {
+    const panel = panels[activeCase];
+    if (!panel) return;
+
+    const mainPreview = panel.querySelector<HTMLImageElement>('[data-filmstrip-main]');
+    const frameButtons = Array.from(panel.querySelectorAll<HTMLButtonElement>('[data-filmstrip-frame]'));
+    if (mainPreview && frameButtons.length > 0) {
+      const stageFrames = [0, 1, frameButtons.length - 1];
+      selectFilmstripFrame(panel, stageFrames[activeStage] ?? 0);
+    }
+
+    const comparison = panel.querySelector<HTMLElement>('[data-comparison]');
+    if (comparison) {
+      setComparisonValue(comparison, [34, 50, 68][activeStage] ?? 50);
     }
   }
 
-  function renderCurrent() {
-    const item = activeGroup[currentIdx];
-    if (!item || !lbImg) return;
-    lbImg.src = item.dataset.projSrc ?? '';
-    lbImg.alt = item.dataset.projAlt ?? '';
-    if (lbLabel) lbLabel.textContent = item.dataset.projLabel ?? '';
-    if (lbTitle) lbTitle.textContent = item.dataset.projTitle ?? '';
-    if (lbCounter) lbCounter.textContent = `${currentIdx + 1} / ${activeGroup.length}`;
+  function selectFilmstripFrame(panel: HTMLElement, index: number): void {
+    const frames = Array.from(panel.querySelectorAll<HTMLButtonElement>('[data-filmstrip-frame]'));
+    const selected = frames[index];
+    const preview = panel.querySelector<HTMLImageElement>('[data-filmstrip-main]');
+    const label = panel.querySelector<HTMLElement>('[data-filmstrip-label]');
+    const indicator = panel.querySelector<HTMLElement>('[data-filmstrip-indicator]');
+    if (!selected || !preview) return;
+
+    frames.forEach((frame, frameIndex) => {
+      const active = frameIndex === index;
+      frame.classList.toggle('is-active', active);
+      frame.setAttribute('aria-pressed', String(active));
+    });
+    preview.src = encodeURI(selected.dataset.lightboxSrc ?? '');
+    preview.alt = selected.dataset.lightboxAlt ?? '';
+    if (label) label.textContent = selected.dataset.lightboxLabel ?? '';
+    if (indicator) indicator.style.transform = `translateX(${index * 100}%)`;
+    const openButton = panel.querySelector<HTMLButtonElement>('[data-open-lightbox]');
+    openButton?.setAttribute('data-open-index', String(index));
+    openButton?.setAttribute('aria-label', `Perbesar: ${selected.dataset.lightboxLabel ?? 'bingkai arsip'}`);
+  }
+
+  function setComparisonValue(slider: HTMLElement, value: number): void {
+    const nextValue = Math.max(0, Math.min(100, Math.round(value)));
+    slider.style.setProperty('--split', `${nextValue}%`);
+    slider.setAttribute('aria-valuenow', String(nextValue));
+    slider.setAttribute('aria-valuetext', `Pembagian pratinjau ${nextValue} persen`);
+  }
+
+  function setActiveCase(index: number): void {
+    const nextIndex = Math.max(0, Math.min(panels.length - 1, index));
+    if (nextIndex === activeCase || !panels[nextIndex]) return;
+
+    const previousPanel = panels[activeCase];
+    const nextPanel = panels[nextIndex];
+    previousPanel.hidden = true;
+    nextPanel.hidden = false;
+    nextPanel.classList.add('is-entering');
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => nextPanel.classList.remove('is-entering'));
+    });
+
+    tabs.forEach((tab, tabIndex) => {
+      const active = tabIndex === nextIndex;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+    });
+
+    activeCase = nextIndex;
+    setStage(activeStage);
+  }
+
+  function renderLightboxImage(): void {
+    const imageButton = activeGallery[activeImageIndex];
+    if (!imageButton || !lightboxImage) return;
+    lightboxImage.src = encodeURI(imageButton.dataset.lightboxSrc ?? '');
+    lightboxImage.alt = imageButton.dataset.lightboxAlt ?? '';
+    if (lightboxLabel) lightboxLabel.textContent = imageButton.dataset.lightboxLabel ?? '';
+    if (lightboxTitle) {
+      lightboxTitle.textContent = panels[activeCase]?.querySelector('h4')?.textContent?.trim() ?? 'Arsip Kasus';
+    }
+    if (lightboxCounter) lightboxCounter.textContent = `${activeImageIndex + 1} / ${activeGallery.length}`;
     setZoom(false);
   }
 
-  function openGallery(clicked: HTMLButtonElement) {
-    const groupId = clicked.dataset.projGroup ?? '';
-    activeGroup = triggers.filter((t) => t.dataset.projGroup === groupId);
-    const idx = activeGroup.indexOf(clicked);
-    currentIdx = idx >= 0 ? idx : 0;
-    isOpen = true;
-    document.documentElement.dataset.lightboxOpen = 'true';
-    lightbox?.setAttribute('data-open', 'true');
-    lightbox?.setAttribute('aria-hidden', 'false');
-    renderCurrent();
+  function openLightbox(group: string, index: number, trigger: HTMLElement): void {
+    if (!lightbox) return;
+    const panel = panels[activeCase];
+    activeGallery = Array.from(panel?.querySelectorAll<HTMLElement>('[data-lightbox-item]') ?? [])
+      .filter((item) => item.dataset.lightboxGroup === group);
+    if (activeGallery.length === 0) return;
+
+    activeImageIndex = Math.max(0, Math.min(activeGallery.length - 1, index));
+    returnFocus = trigger;
+    renderLightboxImage();
+    lightbox.showModal();
+    lightboxClose?.focus({ preventScroll: true });
   }
 
-  function closeGallery() {
-    if (!isOpen) return;
-    isOpen = false;
+  function setZoom(nextZoomed: boolean): void {
+    zoomed = nextZoomed;
+    lightboxImage?.setAttribute('data-zoomed', String(zoomed));
+    lightboxZoom?.setAttribute('aria-pressed', String(zoomed));
+    if (lightboxZoom) lightboxZoom.textContent = zoomed ? 'Pas layar' : 'Zoom 1,7×';
+    if (lightboxStage) {
+      lightboxStage.scrollTop = 0;
+      lightboxStage.scrollLeft = 0;
+    }
+  }
+
+  function stepLightbox(delta: -1 | 1): void {
+    if (activeGallery.length === 0) return;
+    activeImageIndex = (activeImageIndex + delta + activeGallery.length) % activeGallery.length;
+    renderLightboxImage();
+  }
+
+  function closeLightbox(): void {
+    if (!lightbox?.open) return;
+    lightbox.close();
+  }
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => setActiveCase(index));
+    tab.addEventListener('keydown', (event: KeyboardEvent) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      const next = (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+      setActiveCase(next);
+      tabs[next]?.focus();
+    });
+  });
+
+  stageButtons.forEach((button, index) => {
+    button.addEventListener('click', () => setStage(index));
+  });
+
+  panels.forEach((panel) => {
+    panel.querySelectorAll<HTMLButtonElement>('[data-filmstrip-frame]').forEach((frame) => {
+      frame.addEventListener('click', () => {
+        const index = Number(frame.dataset.filmstripFrame ?? 0);
+        selectFilmstripFrame(panel, index);
+        openLightbox(frame.dataset.lightboxGroup ?? '', index, frame);
+      });
+    });
+
+    panel.querySelectorAll<HTMLButtonElement>('[data-open-lightbox]').forEach((button) => {
+      button.addEventListener('click', () => {
+        openLightbox(
+          button.dataset.openLightbox ?? '',
+          Number(button.dataset.openIndex ?? 0),
+          button
+        );
+      });
+    });
+
+    const slider = panel.querySelector<HTMLElement>('[data-comparison]');
+    if (slider) {
+      let draggingPointer: number | null = null;
+      const updateFromPointer = (event: PointerEvent): void => {
+        const bounds = slider.getBoundingClientRect();
+        if (bounds.width <= 0) return;
+        setComparisonValue(slider, ((event.clientX - bounds.left) / bounds.width) * 100);
+      };
+      const resetDrag = (): void => {
+        if (draggingPointer !== null && slider.hasPointerCapture(draggingPointer)) {
+          slider.releasePointerCapture(draggingPointer);
+        }
+        draggingPointer = null;
+        slider.removeAttribute('data-dragging');
+      };
+
+      slider.addEventListener('pointerdown', (event: PointerEvent) => {
+        if (event.button !== 0) return;
+        draggingPointer = event.pointerId;
+        slider.setPointerCapture(event.pointerId);
+        slider.setAttribute('data-dragging', 'true');
+        updateFromPointer(event);
+      });
+      slider.addEventListener('pointermove', (event: PointerEvent) => {
+        if (event.pointerId === draggingPointer) updateFromPointer(event);
+      });
+      slider.addEventListener('pointerup', resetDrag);
+      slider.addEventListener('pointercancel', resetDrag);
+      slider.addEventListener('blur', resetDrag);
+      window.addEventListener('blur', resetDrag);
+      slider.addEventListener('keydown', (event: KeyboardEvent) => {
+        const currentValue = Number(slider.getAttribute('aria-valuenow') ?? 50);
+        let nextValue: number | null = null;
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') nextValue = currentValue - 2;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowUp') nextValue = currentValue + 2;
+        if (event.key === 'Home') nextValue = 0;
+        if (event.key === 'End') nextValue = 100;
+        if (nextValue === null) return;
+        event.preventDefault();
+        setComparisonValue(slider, nextValue);
+      });
+    }
+
+    panel.querySelector<HTMLButtonElement>('[data-jump-chapter]')?.addEventListener('click', (event) => {
+      const button = event.currentTarget;
+      if (!(button instanceof HTMLButtonElement)) return;
+      const chapterIndex = Number(button.dataset.jumpChapter);
+      if (!Number.isInteger(chapterIndex) || chapterIndex < 0) return;
+      window.dispatchEvent(new Event('sea:close-portal'));
+      requestAnimationFrame(() => {
+        window.dispatchEvent(
+          new CustomEvent('sea:scroll-to', { detail: { index: chapterIndex, subPov: 0 } })
+        );
+      });
+    });
+  });
+
+  lightboxZoom?.addEventListener('click', () => setZoom(!zoomed));
+  lightboxImage?.addEventListener('click', () => setZoom(!zoomed));
+  lightboxPrev?.addEventListener('click', () => stepLightbox(-1));
+  lightboxNext?.addEventListener('click', () => stepLightbox(1));
+  lightboxClose?.addEventListener('click', closeLightbox);
+  lightbox?.addEventListener('click', (event) => {
+    if (event.target === lightbox) closeLightbox();
+  });
+  lightbox?.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    closeLightbox();
+  });
+  lightbox?.addEventListener('close', () => {
     setZoom(false);
-    lightbox?.setAttribute('data-open', 'false');
-    lightbox?.setAttribute('aria-hidden', 'true');
-    delete document.documentElement.dataset.lightboxOpen;
-  }
-
-  function step(delta: -1 | 1) {
-    if (activeGroup.length === 0) return;
-    currentIdx = (currentIdx + delta + activeGroup.length) % activeGroup.length;
-    renderCurrent();
-  }
-
-  triggers.forEach((btn) => {
-    btn.addEventListener('click', () => openGallery(btn));
+    returnFocus?.focus({ preventScroll: true });
+    returnFocus = null;
   });
-
-  lbZoomBtn?.addEventListener('click', () => setZoom(!isZoomed));
-  lbImg?.addEventListener('click', () => setZoom(!isZoomed));
-  lbPrev?.addEventListener('click', () => step(-1));
-  lbNext?.addEventListener('click', () => step(1));
-  lbClose?.addEventListener('click', closeGallery);
-
-  lbStage?.addEventListener('click', (e) => {
-    if (e.target === lbStage) closeGallery();
-  });
-
-  document.addEventListener('keydown', (e: KeyboardEvent) => {
-    if (!isOpen) return;
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      closeGallery();
-    } else if (e.key === 'ArrowLeft') {
-      step(-1);
-    } else if (e.key === 'ArrowRight') {
-      step(1);
+  lightbox?.addEventListener('keydown', (event: KeyboardEvent) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      closeLightbox();
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      event.stopPropagation();
+      stepLightbox(-1);
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      event.stopPropagation();
+      stepLightbox(1);
     }
   });
+
+  setStage(0);
 </script>

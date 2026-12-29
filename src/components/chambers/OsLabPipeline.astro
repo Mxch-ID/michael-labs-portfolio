@@ -1,0 +1,1339 @@
+<section class="os-lab" data-os-lab aria-labelledby="os-lab-title">
+  <header class="os-lab-heading">
+    <div>
+      <p class="os-lab-eyebrow">CH 05 · OS LAB & ISO VAULT</p>
+      <h2 id="os-lab-title">Rak Server & Workbench Anti-Statik</h2>
+      <p class="os-lab-description">
+        Rangkai konfigurasi custom Windows image secara bertahap. Semua aksi di bawah hanya simulasi dan
+        tidak mengubah berkas atau perangkat.
+      </p>
+    </div>
+    <span class="os-simulation-label">SIMULASI KONFIGURASI</span>
+  </header>
+
+  <div class="os-workbench-bar">
+    <div>
+      <p class="os-section-label">PATCH BAY · 4 UNIT</p>
+      <p class="os-workbench-copy">Pilih konfigurasi, lalu jalankan pipeline.</p>
+    </div>
+    <div class="os-run-actions">
+      <button class="os-button os-button-secondary" type="button" data-reset-pipeline>Reset</button>
+      <button class="os-button os-button-primary" type="button" data-run-pipeline>
+        Jalankan Simulasi Pipeline
+      </button>
+    </div>
+  </div>
+
+  <div class="os-progress-line">
+    <div
+      class="os-progress-track"
+      role="progressbar"
+      aria-label="Kemajuan simulasi pipeline"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+      data-pipeline-progress
+    >
+      <span class="os-progress-fill" data-progress-fill></span>
+    </div>
+    <p class="os-run-status" data-run-status aria-live="polite">SIAP · BELUM DIJALANKAN</p>
+  </div>
+
+  <div class="os-rack" data-rack>
+    <article class="os-unit" aria-labelledby="os-unit-dism">
+      <header class="os-unit-rail">
+        <p class="os-unit-number">UNIT 01</p>
+        <h3 id="os-unit-dism">DISM</h3>
+        <span class="os-unit-state" data-unit-status="dism" data-state="idle">
+          <span class="os-state-led" aria-hidden="true"></span>
+          <span data-state-label>IDLE</span>
+        </span>
+      </header>
+      <div class="os-unit-content">
+        <p class="os-unit-description">Mount dan inspeksi indeks image install.wim.</p>
+        <div class="os-fields">
+          <label class="os-field">
+            <span>Indeks edisi</span>
+            <select data-edition-index>
+              <option value="1">01 · Windows 11 Home</option>
+              <option value="2">02 · Windows 11 Home N</option>
+              <option value="3">03 · Windows 11 Home Single Language</option>
+              <option value="4">04 · Windows 11 Education</option>
+              <option value="5" selected>05 · Windows 11 Pro</option>
+              <option value="6">06 · Windows 11 Pro Education</option>
+              <option value="7">07 · Windows 11 Pro for Workstations</option>
+            </select>
+          </label>
+          <label class="os-field">
+            <span>Nama perangkat untuk konfigurasi</span>
+            <input data-device-name maxlength="32" value="LAB-PC-01" autocomplete="off" />
+          </label>
+        </div>
+        <button class="os-button os-button-secondary os-inspect-button" type="button" data-inspect-image>
+          Simulasikan mount & inspeksi
+        </button>
+        <div class="os-terminal-wrap">
+          <div class="os-terminal-heading">
+            <span>TERMINAL · DISM</span>
+            <span aria-hidden="true">LOCAL SIM</span>
+          </div>
+          <pre class="os-terminal" data-terminal aria-live="polite">Menunggu simulasi DISM...</pre>
+        </div>
+      </div>
+    </article>
+
+    <article class="os-unit" aria-labelledby="os-unit-msmg">
+      <header class="os-unit-rail">
+        <p class="os-unit-number">UNIT 02</p>
+        <h3 id="os-unit-msmg">MSMG Toolkit</h3>
+        <span class="os-unit-state" data-unit-status="msmg" data-state="idle">
+          <span class="os-state-led" aria-hidden="true"></span>
+          <span data-state-label>IDLE</span>
+        </span>
+      </header>
+      <div class="os-unit-content">
+        <p class="os-unit-description">Tandai komponen untuk dipangkas. Pilihan lain akan dipertahankan.</p>
+        <div class="os-component-layout">
+          <fieldset class="os-checklist">
+            <legend>Komponen opsional</legend>
+            <label class="os-check-row">
+              <input type="checkbox" data-component-id="teams" data-component-name="Microsoft Teams personal" checked />
+              <span><strong>Microsoft Teams personal</strong><small data-component-state="teams">Pangkas</small></span>
+            </label>
+            <label class="os-check-row">
+              <input type="checkbox" data-component-id="clipchamp" data-component-name="Clipchamp" />
+              <span><strong>Clipchamp</strong><small data-component-state="clipchamp">Pertahankan</small></span>
+            </label>
+            <label class="os-check-row">
+              <input type="checkbox" data-component-id="widgets" data-component-name="Widgets" />
+              <span><strong>Widgets</strong><small data-component-state="widgets">Pertahankan</small></span>
+            </label>
+            <label class="os-check-row">
+              <input type="checkbox" data-component-id="xbox" data-component-name="Komponen Xbox" />
+              <span><strong>Komponen Xbox</strong><small data-component-state="xbox">Pertahankan</small></span>
+            </label>
+          </fieldset>
+          <aside class="os-action-queue" aria-labelledby="os-action-queue-title">
+            <div class="os-queue-heading">
+              <h4 id="os-action-queue-title">Antrean aksi</h4>
+              <span data-queue-count>0</span>
+            </div>
+            <ol data-action-queue aria-live="polite"></ol>
+          </aside>
+        </div>
+      </div>
+    </article>
+
+    <article class="os-unit" aria-labelledby="os-unit-ntlite">
+      <header class="os-unit-rail">
+        <p class="os-unit-number">UNIT 03</p>
+        <h3 id="os-unit-ntlite">NTLite</h3>
+        <span class="os-unit-state" data-unit-status="ntlite" data-state="idle">
+          <span class="os-state-led" aria-hidden="true"></span>
+          <span data-state-label>IDLE</span>
+        </span>
+      </header>
+      <div class="os-unit-content">
+        <p class="os-unit-description">Atur patch-bay preset dan integrasi untuk build ini.</p>
+        <div class="os-switchboard">
+          <div class="os-switch-row">
+            <label class="os-switch-label" for="os-registry-toggle">
+              <span><strong>Preset registri</strong><small>Pilih profil konfigurasi simulasi</small></span>
+            </label>
+            <input class="os-toggle" id="os-registry-toggle" type="checkbox" data-option="registry" checked />
+            <select class="os-inline-select" aria-label="Preset registri" data-registry-preset>
+              <option value="Laboratorium">Laboratorium</option>
+              <option value="Privasi dasar">Privasi dasar</option>
+              <option value="Default Windows">Default Windows</option>
+            </select>
+          </div>
+          <div class="os-switch-row">
+            <label class="os-switch-label" for="os-services-toggle">
+              <span><strong>Baseline layanan</strong><small>Terapkan pilihan layanan dasar</small></span>
+            </label>
+            <input class="os-toggle" id="os-services-toggle" type="checkbox" data-option="services" />
+            <span class="os-switch-state" data-switch-state="services">Nonaktif</span>
+          </div>
+          <div class="os-switch-row">
+            <label class="os-switch-label" for="os-driver-toggle">
+              <span><strong>Integrasi driver</strong><small>Sertakan paket driver pilihan</small></span>
+            </label>
+            <input class="os-toggle" id="os-driver-toggle" type="checkbox" data-option="drivers" />
+            <select class="os-inline-select" aria-label="Paket driver" data-driver-pack disabled>
+              <option value="Storage & jaringan">Storage & jaringan</option>
+              <option value="Chipset & jaringan">Chipset & jaringan</option>
+              <option value="Paket dasar">Paket dasar</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="os-unit" aria-labelledby="os-unit-xml">
+      <header class="os-unit-rail">
+        <p class="os-unit-number">UNIT 04</p>
+        <h3 id="os-unit-xml">autounattend.xml</h3>
+        <span class="os-unit-state" data-unit-status="xml" data-state="idle">
+          <span class="os-state-led" aria-hidden="true"></span>
+          <span data-state-label>IDLE</span>
+        </span>
+      </header>
+      <div class="os-unit-content">
+        <div class="os-xml-heading">
+          <div>
+            <p class="os-unit-description">Pratinjau ikut berubah dari konfigurasi Unit 01 hingga 03.</p>
+            <span class="os-file-label">PRATINJAU · SIMULASI</span>
+          </div>
+          <button class="os-button os-button-secondary os-copy-button" type="button" data-copy-xml>
+            Salin XML
+          </button>
+        </div>
+        <pre class="os-xml-preview" aria-label="Pratinjau XML konfigurasi"><code data-xml-preview></code></pre>
+        <p class="os-copy-status" data-copy-status aria-live="polite"></p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<style>
+  .os-lab {
+    --os-panel: var(--sea-surface-solid, rgba(6, 14, 26, 0.94));
+    --os-ink: var(--sea-ink, #f4f7fb);
+    --os-muted: color-mix(in srgb, var(--os-ink) 66%, transparent);
+    --os-line: var(--sea-line, rgba(240, 246, 255, 0.24));
+    --os-accent: var(--sea-accent, #bae6fd);
+    --os-soft: color-mix(in srgb, var(--os-ink) 5%, transparent);
+    --os-success: #4d9b78;
+    --os-running: #bb8b46;
+    width: 100%;
+    min-width: 0;
+    padding: clamp(0.85rem, 2.4vw, 1.6rem);
+    border: 1px solid var(--os-line);
+    border-radius: 1.2rem;
+    background: var(--os-panel);
+    color: var(--os-ink);
+    font-family: var(--font-sans, system-ui, sans-serif);
+  }
+
+  :global(html[data-theme='light']) .os-lab,
+  :global(html[data-theme='morning']) .os-lab {
+    --os-panel: rgba(248, 250, 252, 0.96);
+    --os-ink: #0f172a;
+    --os-muted: rgba(15, 23, 42, 0.68);
+    --os-line: rgba(15, 23, 42, 0.2);
+    --os-accent: #1e3a5f;
+    --os-soft: rgba(15, 23, 42, 0.045);
+    --os-success: #357657;
+    --os-running: #9a6824;
+  }
+
+  .os-lab *,
+  .os-lab *::before,
+  .os-lab *::after {
+    box-sizing: border-box;
+  }
+
+  .os-lab-heading,
+  .os-workbench-bar,
+  .os-unit-rail,
+  .os-xml-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .os-lab-heading {
+    align-items: center;
+    padding-bottom: 1.1rem;
+    border-bottom: 1px solid var(--os-line);
+  }
+
+  .os-lab-eyebrow,
+  .os-section-label,
+  .os-unit-number,
+  .os-terminal-heading,
+  .os-file-label {
+    margin: 0;
+    color: var(--os-muted);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .os-lab-heading h2 {
+    margin: 0.28rem 0 0;
+    font-family: var(--font-display, var(--font-sans, system-ui, sans-serif));
+    font-size: clamp(1.25rem, 3vw, 1.85rem);
+    line-height: 1.18;
+    text-wrap: balance;
+  }
+
+  .os-lab-description,
+  .os-workbench-copy,
+  .os-unit-description {
+    color: var(--os-muted);
+    font-size: 0.84rem;
+    line-height: 1.55;
+  }
+
+  .os-lab-description {
+    max-width: 54rem;
+    margin: 0.55rem 0 0;
+  }
+
+  .os-simulation-label,
+  .os-file-label {
+    flex: 0 0 auto;
+    padding: 0.48rem 0.62rem;
+    border: 1px solid var(--os-line);
+    border-radius: 0.45rem;
+    color: var(--os-accent);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+  }
+
+  .os-workbench-bar {
+    align-items: center;
+    padding: 1rem 0 0.8rem;
+  }
+
+  .os-workbench-copy {
+    margin: 0.26rem 0 0;
+  }
+
+  .os-run-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  .os-button {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0.58rem 0.82rem;
+    border: 1px solid var(--os-line);
+    border-radius: 0.58rem;
+    color: var(--os-ink);
+    font: 600 0.76rem/1.2 var(--font-sans, system-ui, sans-serif);
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, opacity 160ms ease, transform 160ms ease;
+  }
+
+  .os-button:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--os-accent) 70%, var(--os-line));
+    background: color-mix(in srgb, var(--os-accent) 9%, transparent);
+  }
+
+  .os-button:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .os-button:focus-visible,
+  .os-lab :focus-visible {
+    outline: 2px solid var(--os-accent);
+    outline-offset: 2px;
+  }
+
+  .os-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.52;
+  }
+
+  .os-button-primary {
+    border-color: color-mix(in srgb, var(--os-accent) 55%, var(--os-line));
+    background: color-mix(in srgb, var(--os-accent) 14%, transparent);
+  }
+
+  .os-progress-line {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .os-progress-track {
+    position: relative;
+    flex: 1;
+    height: 0.45rem;
+    overflow: hidden;
+    border: 1px solid var(--os-line);
+    border-radius: 999px;
+    background: var(--os-soft);
+  }
+
+  .os-progress-fill {
+    position: absolute;
+    inset: 0;
+    transform: scaleX(0);
+    transform-origin: left center;
+    background: var(--os-accent);
+    transition: transform 280ms ease;
+  }
+
+  .os-run-status {
+    flex: 0 0 auto;
+    margin: 0;
+    color: var(--os-muted);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.64rem;
+    text-align: right;
+  }
+
+  .os-rack {
+    display: grid;
+    gap: 0.62rem;
+    padding: 0.62rem;
+    border: 1px solid var(--os-line);
+    border-radius: 0.9rem;
+    background: var(--os-soft);
+  }
+
+  .os-unit {
+    display: grid;
+    grid-template-columns: minmax(8.5rem, 0.24fr) minmax(0, 1fr);
+    min-width: 0;
+    border: 1px solid var(--os-line);
+    border-radius: 0.68rem;
+    background: var(--os-panel);
+  }
+
+  .os-unit-rail {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    padding: 0.9rem;
+    border-right: 1px solid var(--os-line);
+  }
+
+  .os-unit-number {
+    color: var(--os-accent);
+  }
+
+  .os-unit-rail h3 {
+    margin: 0;
+    font-family: var(--font-display, var(--font-sans, system-ui, sans-serif));
+    font-size: 1rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .os-unit-state {
+    display: inline-flex;
+    min-height: 28px;
+    align-items: center;
+    gap: 0.42rem;
+    color: var(--os-muted);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+  }
+
+  .os-state-led {
+    width: 0.58rem;
+    height: 0.58rem;
+    border: 1px solid var(--os-line);
+    border-radius: 50%;
+    background: var(--os-muted);
+    opacity: 0.5;
+    transition: background-color 180ms ease, opacity 180ms ease;
+  }
+
+  .os-unit-state[data-state='running'] {
+    color: var(--os-running);
+  }
+
+  .os-unit-state[data-state='running'] .os-state-led {
+    background: var(--os-running);
+    opacity: 1;
+  }
+
+  .os-unit-state[data-state='done'] {
+    color: var(--os-success);
+  }
+
+  .os-unit-state[data-state='done'] .os-state-led {
+    background: var(--os-success);
+    opacity: 1;
+  }
+
+  .os-unit-content {
+    min-width: 0;
+    padding: 0.9rem;
+  }
+
+  .os-unit-description {
+    margin: 0 0 0.7rem;
+  }
+
+  .os-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+  }
+
+  .os-field {
+    display: grid;
+    min-width: 0;
+    gap: 0.32rem;
+    color: var(--os-muted);
+    font-size: 0.74rem;
+  }
+
+  .os-field input,
+  .os-field select,
+  .os-inline-select {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.52rem 0.62rem;
+    border: 1px solid var(--os-line);
+    border-radius: 0.48rem;
+    background: var(--os-panel);
+    color: var(--os-ink);
+    font: 0.78rem/1.35 var(--font-sans, system-ui, sans-serif);
+  }
+
+  .os-field option,
+  .os-inline-select option {
+    background: var(--os-panel);
+    color: var(--os-ink);
+  }
+
+  .os-inspect-button {
+    margin-top: 0.68rem;
+  }
+
+  .os-terminal-wrap {
+    margin-top: 0.72rem;
+    overflow: hidden;
+    border: 1px solid var(--os-line);
+    border-radius: 0.58rem;
+    background: color-mix(in srgb, var(--os-ink) 3%, var(--os-panel));
+  }
+
+  .os-terminal-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.58rem 0.7rem;
+    border-bottom: 1px solid var(--os-line);
+    font-size: 0.6rem;
+  }
+
+  .os-terminal {
+    max-height: 8.5rem;
+    min-height: 3.2rem;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0.65rem 0.72rem;
+    color: var(--os-ink);
+    font: 0.68rem/1.65 var(--font-mono, ui-monospace, monospace);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    overscroll-behavior: contain;
+  }
+
+  .os-component-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(11rem, 0.8fr);
+    gap: 0.7rem;
+  }
+
+  .os-checklist,
+  .os-action-queue {
+    min-width: 0;
+    margin: 0;
+    padding: 0.68rem;
+    border: 1px solid var(--os-line);
+    border-radius: 0.58rem;
+  }
+
+  .os-checklist legend {
+    padding: 0 0.28rem;
+    color: var(--os-muted);
+    font-size: 0.68rem;
+  }
+
+  .os-check-row {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    gap: 0.58rem;
+    padding: 0.4rem 0.1rem;
+    cursor: pointer;
+  }
+
+  .os-check-row + .os-check-row {
+    border-top: 1px solid var(--os-line);
+  }
+
+  .os-check-row input {
+    width: 1.15rem;
+    height: 1.15rem;
+    flex: 0 0 auto;
+    accent-color: var(--os-accent);
+  }
+
+  .os-check-row span,
+  .os-check-row small,
+  .os-switch-label span,
+  .os-switch-label small {
+    display: block;
+    min-width: 0;
+  }
+
+  .os-check-row strong,
+  .os-switch-label strong {
+    display: block;
+    font-size: 0.74rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .os-check-row small,
+  .os-switch-label small {
+    margin-top: 0.12rem;
+    color: var(--os-muted);
+    font-size: 0.66rem;
+    line-height: 1.4;
+  }
+
+  .os-queue-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid var(--os-line);
+  }
+
+  .os-queue-heading h4 {
+    margin: 0;
+    font-size: 0.74rem;
+  }
+
+  .os-queue-heading span {
+    display: grid;
+    min-width: 1.65rem;
+    min-height: 1.65rem;
+    place-items: center;
+    border: 1px solid var(--os-line);
+    border-radius: 999px;
+    color: var(--os-accent);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.65rem;
+  }
+
+  .os-action-queue ol {
+    display: grid;
+    gap: 0.42rem;
+    margin: 0;
+    padding: 0.58rem 0 0 1.15rem;
+    color: var(--os-ink);
+    font-size: 0.7rem;
+    line-height: 1.45;
+  }
+
+  .os-action-queue li::marker {
+    color: var(--os-accent);
+    font-family: var(--font-mono, ui-monospace, monospace);
+  }
+
+  .os-action-empty {
+    color: var(--os-muted);
+  }
+
+  .os-switchboard {
+    display: grid;
+    border: 1px solid var(--os-line);
+    border-radius: 0.58rem;
+  }
+
+  .os-switch-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px minmax(8.5rem, 0.7fr);
+    min-height: 62px;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.55rem 0.7rem;
+  }
+
+  .os-switch-row + .os-switch-row {
+    border-top: 1px solid var(--os-line);
+  }
+
+  .os-switch-label {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  .os-toggle {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    justify-self: center;
+    appearance: none;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .os-toggle::before {
+    position: absolute;
+    top: 10px;
+    left: 0;
+    display: block;
+    width: 44px;
+    height: 24px;
+    border: 1px solid var(--os-line);
+    border-radius: 999px;
+    background: var(--os-soft);
+    content: '';
+    transition: background-color 160ms ease, border-color 160ms ease;
+  }
+
+  .os-toggle::after {
+    position: absolute;
+    top: 15px;
+    left: 4px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--os-muted);
+    content: '';
+    transition: transform 160ms ease, background-color 160ms ease;
+  }
+
+  .os-toggle:checked::before {
+    border-color: color-mix(in srgb, var(--os-accent) 65%, var(--os-line));
+    background: color-mix(in srgb, var(--os-accent) 16%, transparent);
+  }
+
+  .os-toggle:checked::after {
+    transform: translateX(21px);
+    background: var(--os-accent);
+  }
+
+  .os-switch-state {
+    color: var(--os-muted);
+    font-size: 0.68rem;
+    text-align: center;
+  }
+
+  .os-inline-select:disabled {
+    opacity: 0.5;
+  }
+
+  .os-xml-heading {
+    align-items: center;
+  }
+
+  .os-xml-heading .os-unit-description {
+    margin-bottom: 0.25rem;
+  }
+
+  .os-file-label {
+    display: inline-block;
+    padding: 0;
+    border: 0;
+    font-size: 0.59rem;
+  }
+
+  .os-copy-button {
+    flex: 0 0 auto;
+  }
+
+  .os-xml-preview {
+    max-height: 17rem;
+    overflow: auto;
+    margin: 0.65rem 0 0;
+    padding: 0.78rem;
+    border: 1px solid var(--os-line);
+    border-radius: 0.58rem;
+    background: color-mix(in srgb, var(--os-ink) 3%, var(--os-panel));
+    color: var(--os-ink);
+    font: 0.67rem/1.6 var(--font-mono, ui-monospace, monospace);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    overscroll-behavior: contain;
+  }
+
+  .os-copy-status {
+    min-height: 1.2rem;
+    margin: 0.4rem 0 0;
+    color: var(--os-muted);
+    font-size: 0.7rem;
+  }
+
+  @media (max-width: 700px) {
+    .os-lab-heading,
+    .os-workbench-bar {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .os-workbench-bar {
+      gap: 0.8rem;
+    }
+
+    .os-run-actions {
+      width: 100%;
+      justify-content: stretch;
+    }
+
+    .os-run-actions .os-button {
+      flex: 1 1 9rem;
+    }
+
+    .os-unit {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .os-unit-rail {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.68rem 0.78rem;
+      border-right: 0;
+      border-bottom: 1px solid var(--os-line);
+    }
+
+    .os-unit-rail h3 {
+      font-size: 0.9rem;
+    }
+
+    .os-unit-number {
+      font-size: 0.6rem;
+    }
+
+    .os-unit-state {
+      justify-self: end;
+      font-size: 0.58rem;
+    }
+
+    .os-component-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .os-switch-row {
+      grid-template-columns: minmax(0, 1fr) 44px;
+    }
+
+    .os-switch-row .os-inline-select,
+    .os-switch-state {
+      grid-column: 1 / -1;
+    }
+
+    .os-switch-state {
+      text-align: left;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .os-progress-line {
+      align-items: stretch;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .os-run-status {
+      text-align: left;
+    }
+
+    .os-fields {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .os-unit-content {
+      padding: 0.72rem;
+    }
+
+    .os-xml-heading {
+      align-items: flex-start;
+    }
+
+    .os-copy-button {
+      min-width: 6rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .os-lab *,
+    .os-lab *::before,
+    .os-lab *::after {
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+
+<script>
+  type UnitId = 'dism' | 'msmg' | 'ntlite' | 'xml';
+  type UnitState = 'idle' | 'running' | 'done';
+
+  interface PipelineConfig {
+    computerName: string;
+    editionIndex: number;
+    editionName: string;
+    components: Array<{ name: string; remove: boolean }>;
+    registryEnabled: boolean;
+    registryPreset: string;
+    servicesEnabled: boolean;
+    driversEnabled: boolean;
+    driverPack: string;
+  }
+
+  const EDITION_NAMES: Record<number, string> = {
+    1: 'Windows 11 Home',
+    2: 'Windows 11 Home N',
+    3: 'Windows 11 Home Single Language',
+    4: 'Windows 11 Education',
+    5: 'Windows 11 Pro',
+    6: 'Windows 11 Pro Education',
+    7: 'Windows 11 Pro for Workstations',
+  };
+
+  const escapeXml = (value: string): string =>
+    value.replace(/[<>&"']/g, (character) => {
+      const entities: Record<string, string> = {
+        '<': '&lt;',
+        '>': '&gt;',
+        '&': '&amp;',
+        '"': '&quot;',
+        "'": '&apos;',
+      };
+      return entities[character] ?? character;
+    });
+
+  const generateXml = (config: PipelineConfig): string => {
+    const componentEntries = config.components
+      .map(({ name, remove }) => `      <${remove ? 'Remove' : 'Keep'}>${escapeXml(name)}</${remove ? 'Remove' : 'Keep'}>`)
+      .join('\n');
+    const lines = [
+      '<?xml version="1.0" encoding="utf-8"?>',
+      '<unattend xmlns="urn:schemas-microsoft-com:unattend">',
+      '  <settings pass="specialize">',
+      '    <component name="Microsoft-Windows-Shell-Setup">',
+      `      <ComputerName>${escapeXml(config.computerName)}</ComputerName>`,
+      `      <EditionIndex>${escapeXml(String(config.editionIndex))}</EditionIndex>`,
+      `      <EditionName>${escapeXml(config.editionName)}</EditionName>`,
+      '    </component>',
+      '  </settings>',
+      '  <Configuration>',
+      '    <Components>',
+      ...(componentEntries ? [componentEntries] : []),
+      '    </Components>',
+      `    <RegistryPreset enabled="${config.registryEnabled}">${escapeXml(config.registryPreset)}</RegistryPreset>`,
+      `    <ServiceBaseline enabled="${config.servicesEnabled}">${config.servicesEnabled ? 'Aktif' : 'Nonaktif'}</ServiceBaseline>`,
+      `    <DriverIntegration enabled="${config.driversEnabled}">${config.driversEnabled ? escapeXml(config.driverPack) : 'Nonaktif'}</DriverIntegration>`,
+      '  </Configuration>',
+      '</unattend>',
+    ];
+    return lines.join('\n');
+  };
+
+  const hasBalancedXmlTags = (xml: string): boolean => {
+    const tags = xml.match(/<\/?[A-Za-z][\w:.-]*(?:\s[^<>]*)?>/g) ?? [];
+    const stack: string[] = [];
+
+    for (const tag of tags) {
+      const name = tag.match(/^<\/?([A-Za-z][\w:.-]*)/)?.[1];
+      if (!name) return false;
+      if (tag.startsWith('</')) {
+        if (stack.pop() !== name) return false;
+      } else if (!tag.endsWith('/>')) {
+        stack.push(name);
+      }
+    }
+
+    return stack.length === 0;
+  };
+
+  const runXmlSelfCheck = (): void => {
+    const marker = `LAB<&>"'`;
+    const sample = generateXml({
+      computerName: marker,
+      editionIndex: 5,
+      editionName: EDITION_NAMES[5],
+      components: [{ name: 'Teams & Widgets', remove: true }],
+      registryEnabled: true,
+      registryPreset: 'Laboratorium',
+      servicesEnabled: false,
+      driversEnabled: false,
+      driverPack: '',
+    });
+    const escapedMarker = 'LAB&lt;&amp;&gt;&quot;&apos;';
+    if (!sample.includes(escapedMarker) || sample.includes(marker) || !hasBalancedXmlTags(sample)) {
+      throw new Error('Pemeriksaan keamanan pratinjau XML gagal.');
+    }
+  };
+
+  runXmlSelfCheck();
+
+  function initOsLabPipeline(): void {
+    const root = document.querySelector<HTMLElement>('[data-os-lab]');
+    if (!root || root.dataset.mounted === '1') return;
+    root.dataset.mounted = '1';
+
+    const editionInput = root.querySelector<HTMLSelectElement>('[data-edition-index]');
+    const deviceNameInput = root.querySelector<HTMLInputElement>('[data-device-name]');
+    const componentInputs = Array.from(root.querySelectorAll<HTMLInputElement>('[data-component-id]'));
+    const registryToggle = root.querySelector<HTMLInputElement>('[data-option="registry"]');
+    const servicesToggle = root.querySelector<HTMLInputElement>('[data-option="services"]');
+    const driversToggle = root.querySelector<HTMLInputElement>('[data-option="drivers"]');
+    const registryPreset = root.querySelector<HTMLSelectElement>('[data-registry-preset]');
+    const driverPack = root.querySelector<HTMLSelectElement>('[data-driver-pack]');
+    const terminal = root.querySelector<HTMLElement>('[data-terminal]');
+    const xmlPreview = root.querySelector<HTMLElement>('[data-xml-preview]');
+    const actionQueue = root.querySelector<HTMLOListElement>('[data-action-queue]');
+    const queueCount = root.querySelector<HTMLElement>('[data-queue-count]');
+    const progressTrack = root.querySelector<HTMLElement>('[data-pipeline-progress]');
+    const progressFill = root.querySelector<HTMLElement>('[data-progress-fill]');
+    const runStatus = root.querySelector<HTMLElement>('[data-run-status]');
+    const copyStatus = root.querySelector<HTMLElement>('[data-copy-status]');
+    const runButton = root.querySelector<HTMLButtonElement>('[data-run-pipeline]');
+    const resetButton = root.querySelector<HTMLButtonElement>('[data-reset-pipeline]');
+    const inspectButton = root.querySelector<HTMLButtonElement>('[data-inspect-image]');
+    const copyButton = root.querySelector<HTMLButtonElement>('[data-copy-xml]');
+    const switchStateLabels = Array.from(root.querySelectorAll<HTMLElement>('[data-switch-state]'));
+
+    if (
+      !editionInput ||
+      !deviceNameInput ||
+      !registryToggle ||
+      !servicesToggle ||
+      !driversToggle ||
+      !registryPreset ||
+      !driverPack ||
+      !terminal ||
+      !xmlPreview ||
+      !actionQueue ||
+      !queueCount ||
+      !progressTrack ||
+      !progressFill ||
+      !runStatus ||
+      !copyStatus ||
+      !runButton ||
+      !resetButton ||
+      !inspectButton ||
+      !copyButton
+    ) {
+      throw new Error('Komponen OS Lab tidak memiliki kontrol yang dibutuhkan.');
+    }
+
+    let generation = 0;
+    let busy = false;
+    let pendingTimer = 0;
+    let releasePendingDelay: (() => void) | null = null;
+
+    const configFromControls = (): PipelineConfig => {
+      const editionIndex = Number(editionInput.value);
+      const editionName = EDITION_NAMES[editionIndex] ?? EDITION_NAMES[5];
+      return {
+        computerName: deviceNameInput.value.trim() || 'LAB-PC',
+        editionIndex,
+        editionName,
+        components: componentInputs.map((input) => ({
+          name: input.dataset.componentName ?? '',
+          remove: input.checked,
+        })),
+        registryEnabled: registryToggle.checked,
+        registryPreset: registryPreset.value,
+        servicesEnabled: servicesToggle.checked,
+        driversEnabled: driversToggle.checked,
+        driverPack: driverPack.value,
+      };
+    };
+
+    const setUnitState = (unit: UnitId, state: UnitState): void => {
+      const status = root.querySelector<HTMLElement>(`[data-unit-status="${unit}"]`);
+      if (!status) return;
+      status.dataset.state = state;
+      const label = status.querySelector<HTMLElement>('[data-state-label]');
+      if (label) label.textContent = state.toUpperCase();
+    };
+
+    const appendLog = (line: string): void => {
+      const current = terminal.textContent?.trim();
+      terminal.textContent = `${current ? `${current}\n` : ''}${line}`;
+      terminal.scrollTop = terminal.scrollHeight;
+    };
+
+    const updateXml = (): void => {
+      xmlPreview.textContent = generateXml(configFromControls());
+    };
+
+    const updateActionQueue = (): void => {
+      const config = configFromControls();
+      const actions = [
+        ...config.components.map(({ name, remove }) => `${remove ? 'Pangkas' : 'Pertahankan'} ${name}`),
+        ...(config.registryEnabled ? [`Preset registri: ${config.registryPreset}`] : []),
+        ...(config.servicesEnabled ? ['Terapkan baseline layanan dasar'] : []),
+        ...(config.driversEnabled ? [`Integrasikan driver: ${config.driverPack}`] : []),
+      ];
+      actionQueue.replaceChildren();
+
+      if (actions.length === 0) {
+        const empty = document.createElement('li');
+        empty.className = 'os-action-empty';
+        empty.textContent = 'Belum ada aksi dipilih.';
+        actionQueue.appendChild(empty);
+      } else {
+        actions.forEach((action) => {
+          const item = document.createElement('li');
+          item.textContent = action;
+          actionQueue.appendChild(item);
+        });
+      }
+
+      queueCount.textContent = String(actions.length);
+      componentInputs.forEach((input) => {
+        const state = root.querySelector<HTMLElement>(`[data-component-state="${input.dataset.componentId}"]`);
+        if (state) state.textContent = input.checked ? 'Pangkas' : 'Pertahankan';
+      });
+      registryPreset.disabled = !registryToggle.checked || busy;
+      driverPack.disabled = !driversToggle.checked || busy;
+      switchStateLabels.forEach((label) => {
+        const option = label.dataset.switchState;
+        const input = root.querySelector<HTMLInputElement>(`[data-option="${option}"]`);
+        label.textContent = input?.checked ? 'Aktif' : 'Nonaktif';
+      });
+    };
+
+    const setProgress = (value: number): void => {
+      const clamped = Math.max(0, Math.min(100, value));
+      progressTrack.setAttribute('aria-valuenow', String(clamped));
+      progressFill.style.transform = `scaleX(${clamped / 100})`;
+    };
+
+    const setControlsDisabled = (disabled: boolean): void => {
+      root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select').forEach((control) => {
+        control.disabled = disabled;
+      });
+      runButton.disabled = disabled;
+      inspectButton.disabled = disabled;
+      updateActionQueue();
+    };
+
+    const delay = (duration: number): Promise<void> =>
+      new Promise((resolve) => {
+        releasePendingDelay = resolve;
+        pendingTimer = window.setTimeout(() => {
+          pendingTimer = 0;
+          releasePendingDelay = null;
+          resolve();
+        }, duration);
+      });
+
+    const cancelDelay = (): void => {
+      if (pendingTimer) window.clearTimeout(pendingTimer);
+      pendingTimer = 0;
+      const release = releasePendingDelay;
+      releasePendingDelay = null;
+      release?.();
+    };
+
+    const resetUnitStates = (): void => {
+      (['dism', 'msmg', 'ntlite', 'xml'] as UnitId[]).forEach((unit) => setUnitState(unit, 'idle'));
+    };
+
+    const runDismInspection = async (token: number): Promise<void> => {
+      const config = configFromControls();
+      setUnitState('dism', 'running');
+      appendLog(`[SIMULASI] Mount install.wim · indeks ${String(config.editionIndex).padStart(2, '0')}`);
+      await delay(420);
+      if (token !== generation) return;
+      appendLog(`[SIMULASI] Inspeksi image: ${config.editionName}`);
+      await delay(420);
+      if (token === generation) setUnitState('dism', 'done');
+    };
+
+    const inspectImage = async (): Promise<void> => {
+      if (busy) return;
+      generation += 1;
+      const token = generation;
+      busy = true;
+      setControlsDisabled(true);
+      resetUnitStates();
+      setProgress(0);
+      runStatus.textContent = 'UNIT 01 · INSPEKSI SIMULASI';
+      terminal.textContent = '';
+      await runDismInspection(token);
+      if (token !== generation) return;
+      busy = false;
+      setControlsDisabled(false);
+      runStatus.textContent = 'INSPEKSI SELESAI · PIPELINE SIAP';
+    };
+
+    const runPipeline = async (): Promise<void> => {
+      if (busy) return;
+      generation += 1;
+      const token = generation;
+      const config = configFromControls();
+      busy = true;
+      setControlsDisabled(true);
+      resetUnitStates();
+      setProgress(0);
+      terminal.textContent = '';
+      runStatus.textContent = 'PIPELINE BERJALAN · 01 / 04';
+
+      const steps: Array<{ unit: UnitId; label: string; messages: string[] }> = [
+        {
+          unit: 'dism',
+          label: 'DISM',
+          messages: [
+            `Mount install.wim · indeks ${String(config.editionIndex).padStart(2, '0')}`,
+            `Inspeksi image ${config.editionName} selesai (simulasi)`,
+          ],
+        },
+        {
+          unit: 'msmg',
+          label: 'MSMG Toolkit',
+          messages: [
+            `Menyiapkan ${config.components.filter((component) => component.remove).length} aksi pangkas`,
+            'Antrean pangkas dan pertahankan tervalidasi (simulasi)',
+          ],
+        },
+        {
+          unit: 'ntlite',
+          label: 'NTLite',
+          messages: [
+            `Preset registri: ${config.registryEnabled ? config.registryPreset : 'nonaktif'}`,
+            `Baseline layanan: ${config.servicesEnabled ? 'aktif' : 'nonaktif'} · integrasi driver: ${config.driversEnabled ? config.driverPack : 'nonaktif'}`,
+          ],
+        },
+        {
+          unit: 'xml',
+          label: 'autounattend.xml',
+          messages: [
+            `Menyusun konfigurasi untuk ${config.computerName}`,
+            'Pratinjau XML dibuat dan lolos pemeriksaan tag (simulasi)',
+          ],
+        },
+      ];
+
+      for (let index = 0; index < steps.length; index += 1) {
+        const step = steps[index];
+        setUnitState(step.unit, 'running');
+        runStatus.textContent = `PIPELINE BERJALAN · ${String(index + 1).padStart(2, '0')} / 04 · ${step.label}`;
+        for (const message of step.messages) {
+          appendLog(`[${step.label}] ${message}`);
+          await delay(320);
+          if (token !== generation) return;
+        }
+        setUnitState(step.unit, 'done');
+        setProgress(((index + 1) / steps.length) * 100);
+      }
+
+      if (token !== generation) return;
+      busy = false;
+      setControlsDisabled(false);
+      runStatus.textContent = 'SELESAI · KONFIGURASI SIMULASI';
+      appendLog('[SIMULASI] Pipeline selesai. Tidak ada image yang diubah atau diekspor.');
+    };
+
+    const resetPipeline = (): void => {
+      generation += 1;
+      cancelDelay();
+      busy = false;
+      editionInput.value = '5';
+      deviceNameInput.value = 'LAB-PC-01';
+      componentInputs.forEach((input) => {
+        input.checked = input.defaultChecked;
+      });
+      registryToggle.checked = true;
+      registryPreset.value = 'Laboratorium';
+      servicesToggle.checked = false;
+      driversToggle.checked = false;
+      driverPack.value = 'Storage & jaringan';
+      setControlsDisabled(false);
+      resetUnitStates();
+      setProgress(0);
+      terminal.textContent = 'Menunggu simulasi DISM...';
+      runStatus.textContent = 'SIAP · BELUM DIJALANKAN';
+      copyStatus.textContent = '';
+      updateActionQueue();
+      updateXml();
+    };
+
+    const updateConfiguration = (): void => {
+      updateActionQueue();
+      updateXml();
+      copyStatus.textContent = '';
+    };
+
+    const copyXml = async (): Promise<void> => {
+      try {
+        await navigator.clipboard.writeText(xmlPreview.textContent ?? '');
+        copyStatus.textContent = 'XML berhasil disalin.';
+      } catch {
+        copyStatus.textContent = 'Tidak dapat menyalin otomatis. Salin teks XML dari pratinjau.';
+      }
+    };
+
+    const onInspectClick = (): void => {
+      void inspectImage();
+    };
+    const onRunClick = (): void => {
+      void runPipeline();
+    };
+    const onResetClick = (): void => {
+      resetPipeline();
+    };
+    const onCopyClick = (): void => {
+      void copyXml();
+    };
+
+    const configurationControls = [
+      editionInput,
+      deviceNameInput,
+      ...componentInputs,
+      registryToggle,
+      servicesToggle,
+      driversToggle,
+      registryPreset,
+      driverPack,
+    ];
+    configurationControls.forEach((control) => control.addEventListener('input', updateConfiguration));
+    configurationControls.forEach((control) => control.addEventListener('change', updateConfiguration));
+    inspectButton.addEventListener('click', onInspectClick);
+    runButton.addEventListener('click', onRunClick);
+    resetButton.addEventListener('click', onResetClick);
+    copyButton.addEventListener('click', onCopyClick);
+
+    const cleanup = (): void => {
+      generation += 1;
+      cancelDelay();
+      configurationControls.forEach((control) => {
+        control.removeEventListener('input', updateConfiguration);
+        control.removeEventListener('change', updateConfiguration);
+      });
+      inspectButton.removeEventListener('click', onInspectClick);
+      runButton.removeEventListener('click', onRunClick);
+      resetButton.removeEventListener('click', onResetClick);
+      copyButton.removeEventListener('click', onCopyClick);
+      window.removeEventListener('pagehide', cleanup);
+      document.removeEventListener('astro:before-swap', cleanup);
+      delete root.dataset.mounted;
+    };
+
+    window.addEventListener('pagehide', cleanup);
+    document.addEventListener('astro:before-swap', cleanup);
+    updateActionQueue();
+    updateXml();
+  }
+
+  initOsLabPipeline();
+  document.addEventListener('astro:page-load', initOsLabPipeline);
+</script>
