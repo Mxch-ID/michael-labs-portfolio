@@ -1,0 +1,819 @@
+---
+import { portfolioData } from '../data/portfolio';
+
+const studio = portfolioData.studio;
+const logoPath = encodeURI(studio.logo);
+const dragHint = 'Seret untuk memutar logo 3D 360°';
+
+// 11 lapis kedalaman untuk menghasilkan ketebalan 3D mengikuti kontur logo
+const extrudeLayers = [
+  { z: -10, br: 0.28 },
+  { z: -8, br: 0.34 },
+  { z: -6, br: 0.38 },
+  { z: -4, br: 0.44 },
+  { z: -2, br: 0.48 },
+  { z: 0, br: 0.56 },
+  { z: 2, br: 0.48 },
+  { z: 4, br: 0.44 },
+  { z: 6, br: 0.38 },
+  { z: 8, br: 0.34 },
+  { z: 10, br: 0.28 },
+];
+---
+
+<section
+  id="studio"
+  aria-labelledby="studio-heading"
+  class="studio-section"
+>
+  <div class="studio-wrap">
+    <!-- Kontainer besar murni .liquid-glass tanpa override bg-*/border-* -->
+    <div class="liquid-glass">
+      <!-- Pendar atmosfer halus selaras warna logo orange-burgundy -->
+      <div aria-hidden="true" class="aest-ambient aest-ambient-top"></div>
+      <div aria-hidden="true" class="aest-ambient aest-ambient-bottom"></div>
+
+      <div class="studio-grid">
+        <!-- KOLOM KIRI: Full 3D Logo bisa diputar 360° segala sisi -->
+        <div class="studio-left">
+          <div
+            id="aest-stage"
+            role="img"
+            aria-label="AEST PROJECT 3D Logo"
+            class="aest-stage"
+          >
+            <!-- Cahaya pedestal lantai 3D -->
+            <div class="aest-floor-glow" aria-hidden="true"></div>
+
+            <!-- Rig 3D penuh -->
+            <div id="aest-rig" class="aest-rig">
+              <!-- Cincin orbit tipis untuk aksen kedalaman 360° -->
+              <div class="aest-orbit aest-orbit-a" aria-hidden="true"></div>
+              <div class="aest-orbit aest-orbit-b" aria-hidden="true"></div>
+
+              <!-- Lapisan ekstrusi ketebalan logam 3D -->
+              {extrudeLayers.map((layer) => (
+                <div
+                  class="aest-layer aest-layer-mid"
+                  style={`transform: translateZ(${layer.z}px); filter: brightness(${layer.br}) contrast(1.12) saturate(1.15);`}
+                  aria-hidden="true"
+                >
+                  <img
+                    src={logoPath}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    draggable="false"
+                    class="aest-img"
+                  />
+                </div>
+              ))}
+
+              <!-- Sisi Depan -->
+              <div class="aest-layer aest-face-front">
+                <img
+                  src={logoPath}
+                  alt="Logo AEST PROJECT"
+                  loading="lazy"
+                  decoding="async"
+                  draggable="false"
+                  class="aest-img"
+                />
+                <div class="aest-glare" aria-hidden="true"></div>
+              </div>
+
+              <!-- Sisi Belakang -->
+              <div class="aest-layer aest-face-back">
+                <img
+                  src={logoPath}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  draggable="false"
+                  class="aest-img"
+                />
+                <div class="aest-glare" aria-hidden="true"></div>
+              </div>
+            </div>
+          </div>
+
+          <p class="aest-drag-hint">{dragHint}</p>
+        </div>
+
+        <!-- KOLOM KANAN: Judul, Deskripsi & Perjalanan Waktu Studio -->
+        <div class="studio-right">
+          <div class="studio-eyebrow-row">
+            <p class="studio-eyebrow">{studio.eyebrow}</p>
+            <span class="liquid-glass-pill studio-badge">
+              <span class="studio-badge-dot" aria-hidden="true"></span>
+              <span>{studio.badge}</span>
+            </span>
+          </div>
+
+          <h2 id="studio-heading" class="aest-heading">
+            {studio.title}
+          </h2>
+
+          <p class="studio-description">{studio.description}</p>
+
+          <!-- Tag Bidang Studio -->
+          <div id="studio-tags" class="studio-tags">
+            {studio.tags.map((tag) => (
+              <span class="liquid-glass-pill studio-tag">{tag}</span>
+            ))}
+          </div>
+
+          <!-- Perjalanan Waktu Singkat Studio -->
+          <ol id="studio-milestones" class="studio-milestones">
+            {studio.milestones.map((m) => (
+              <li class="studio-milestone-item">
+                <span aria-hidden="true" class="aest-ms-dot"></span>
+                <div class="studio-milestone-head">
+                  <span class="studio-milestone-period">{m.period}</span>
+                  <span class="studio-milestone-label">{m.label}</span>
+                </div>
+                <p class="studio-milestone-detail">{m.detail}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .studio-section {
+    --studio-glass-bg: linear-gradient(
+      145deg,
+      rgba(17, 13, 18, 0.84) 0%,
+      rgba(10, 14, 24, 0.78) 100%
+    );
+    --studio-glass-border: rgba(255, 255, 255, 0.14);
+    --studio-glass-shadow:
+      0 24px 60px rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    --studio-pill-bg: rgba(255, 255, 255, 0.08);
+    --studio-pill-border: rgba(255, 255, 255, 0.16);
+    --studio-text-primary: #f4f4f5;
+    --studio-text-body: #d4d4d8;
+    --studio-text-muted: #a1a1aa;
+    --studio-eyebrow: #fbbf24;
+    --studio-period: #fcd34d;
+    --studio-rail: rgba(251, 113, 133, 0.35);
+    --studio-tag-text: #e4e4e7;
+    --studio-badge-text: #f4f4f5;
+    --studio-ambient-top: rgba(249, 115, 22, 0.14);
+    --studio-ambient-bottom: rgba(225, 29, 72, 0.2);
+
+    position: relative;
+    scroll-margin-top: 6rem;
+    padding: 0;
+    color: var(--studio-text-primary);
+    font-family: var(--font-body, 'Plus Jakarta Sans', system-ui, sans-serif);
+  }
+
+  :global(html[data-theme='light']) .studio-section,
+  :global(html[data-theme='morning']) .studio-section {
+    --studio-glass-bg: linear-gradient(
+      145deg,
+      rgba(255, 251, 247, 0.88) 0%,
+      rgba(244, 238, 235, 0.82) 100%
+    );
+    --studio-glass-border: rgba(128, 0, 32, 0.16);
+    --studio-glass-shadow:
+      0 22px 54px rgba(15, 23, 42, 0.18),
+      inset 0 1px 0 rgba(255, 255, 255, 0.78);
+    --studio-pill-bg: rgba(255, 255, 255, 0.68);
+    --studio-pill-border: rgba(128, 0, 32, 0.18);
+    --studio-text-primary: #1c1917;
+    --studio-text-body: #44403c;
+    --studio-text-muted: #57534e;
+    --studio-eyebrow: #c2410c;
+    --studio-period: #800020;
+    --studio-rail: rgba(249, 115, 22, 0.35);
+    --studio-tag-text: #292524;
+    --studio-badge-text: #292524;
+    --studio-ambient-top: rgba(249, 115, 22, 0.16);
+    --studio-ambient-bottom: rgba(190, 18, 60, 0.16);
+  }
+
+  .studio-wrap {
+    margin: 0 auto;
+    width: 100%;
+    max-width: 64rem;
+  }
+
+  .liquid-glass {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    padding: 1.25rem;
+    background: var(--studio-glass-bg);
+    border: 1px solid var(--studio-glass-border);
+    box-shadow: var(--studio-glass-shadow);
+    backdrop-filter: blur(22px) saturate(135%);
+    -webkit-backdrop-filter: blur(22px) saturate(135%);
+  }
+
+  .liquid-glass-pill {
+    background: var(--studio-pill-bg);
+    border: 1px solid var(--studio-pill-border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .aest-ambient {
+    pointer-events: none;
+    position: absolute;
+    width: 18rem;
+    height: 18rem;
+    border-radius: 9999px;
+    filter: blur(64px);
+  }
+
+  .aest-ambient-top {
+    top: -6rem;
+    left: -6rem;
+    background: var(--studio-ambient-top);
+  }
+
+  .aest-ambient-bottom {
+    right: -6rem;
+    bottom: -6rem;
+    background: var(--studio-ambient-bottom);
+  }
+
+  .studio-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 1.5rem;
+  }
+
+  .studio-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .aest-stage {
+    --logo-size: 210px;
+    position: relative;
+    display: flex;
+    min-height: 320px;
+    width: 100%;
+    flex: 1 1 auto;
+    cursor: grab;
+    align-items: center;
+    justify-content: center;
+    border-radius: 1rem;
+    user-select: none;
+    -webkit-user-select: none;
+    perspective: 1300px;
+    touch-action: none;
+    overscroll-behavior: contain;
+    background: radial-gradient(
+      circle at 50% 52%,
+      rgba(249, 115, 22, 0.14) 0%,
+      rgba(179, 15, 56, 0.18) 44%,
+      transparent 76%
+    );
+    border: 1px dashed rgba(251, 146, 60, 0.22);
+  }
+
+  :global(html[data-theme='light']) .aest-stage,
+  :global(html[data-theme='morning']) .aest-stage {
+    background: radial-gradient(
+      circle at 50% 52%,
+      rgba(249, 115, 22, 0.14) 0%,
+      rgba(128, 0, 32, 0.1) 42%,
+      transparent 74%
+    );
+    border-color: rgba(128, 0, 32, 0.2);
+  }
+
+  .aest-stage.is-dragging {
+    cursor: grabbing;
+  }
+
+  .aest-floor-glow {
+    pointer-events: none;
+    position: absolute;
+    bottom: 8%;
+    left: 50%;
+    width: 64%;
+    height: 22%;
+    transform: translateX(-50%);
+    border-radius: 9999px;
+    background: radial-gradient(
+      ellipse at center,
+      rgba(234, 88, 12, 0.34) 0%,
+      rgba(128, 0, 32, 0.2) 48%,
+      transparent 76%
+    );
+    filter: blur(16px);
+  }
+
+  .aest-rig {
+    position: relative;
+    width: var(--logo-size);
+    height: var(--logo-size);
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  .aest-orbit {
+    pointer-events: none;
+    position: absolute;
+    inset: -8%;
+    border-radius: 9999px;
+    border: 1px solid rgba(249, 115, 22, 0.28);
+    box-shadow: inset 0 0 18px rgba(179, 15, 56, 0.12);
+    backface-visibility: visible;
+  }
+
+  .aest-orbit-a {
+    transform: rotateX(74deg) rotateY(16deg);
+  }
+
+  .aest-orbit-b {
+    inset: -4%;
+    border-style: dashed;
+    border-color: rgba(226, 232, 240, 0.36);
+    transform: rotateX(68deg) rotateY(-28deg);
+  }
+
+  :global(html[data-theme='light']) .aest-orbit-b,
+  :global(html[data-theme='morning']) .aest-orbit-b {
+    border-color: rgba(128, 0, 32, 0.3);
+  }
+
+  .aest-layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backface-visibility: visible;
+  }
+
+  .aest-layer-mid {
+    pointer-events: none;
+  }
+
+  .aest-face-front {
+    transform: translateZ(12px);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .aest-face-back {
+    transform: rotateY(180deg) translateZ(12px);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .aest-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    filter: drop-shadow(0 10px 22px rgba(128, 0, 32, 0.32));
+  }
+
+  .aest-glare {
+    pointer-events: none;
+    position: absolute;
+    inset: 6%;
+    border-radius: 9999px;
+    mix-blend-mode: soft-light;
+    background: radial-gradient(
+      circle at var(--gx, 45%) var(--gy, 35%),
+      rgba(255, 255, 255, 0.65) 0%,
+      rgba(255, 220, 180, 0.16) 28%,
+      transparent 58%
+    );
+  }
+
+  .aest-drag-hint {
+    margin: 0.625rem 0 0;
+    text-align: center;
+    font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);
+    font-size: 0.6875rem;
+    color: var(--studio-text-muted);
+  }
+
+  .studio-right {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .studio-eyebrow-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem;
+  }
+
+  .studio-eyebrow {
+    margin: 0;
+    font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--studio-eyebrow);
+  }
+
+  .studio-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 9999px;
+    padding: 0.25rem 0.625rem;
+    font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);
+    font-size: 0.625rem;
+    font-weight: 600;
+    color: var(--studio-badge-text);
+  }
+
+  .studio-badge-dot {
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 9999px;
+    background: #f97316;
+    box-shadow: 0 0 8px rgba(249, 115, 22, 0.9);
+  }
+
+  .aest-heading {
+    margin: 0.625rem 0 0;
+    font-family: var(--font-display, 'Outfit', system-ui, sans-serif);
+    font-size: 1.875rem;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    background: linear-gradient(125deg, #ffffff 0%, #fed7aa 44%, #fda4af 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  :global(html[data-theme='light']) .aest-heading,
+  :global(html[data-theme='morning']) .aest-heading {
+    background: linear-gradient(125deg, #7f1d1d 0%, #c2410c 46%, #800020 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .studio-description {
+    margin: 0.875rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.625;
+    color: var(--studio-text-body);
+  }
+
+  .studio-tags {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .studio-tag {
+    border-radius: 0.5rem;
+    padding: 0.25rem 0.625rem;
+    font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: var(--studio-tag-text);
+  }
+
+  .studio-milestones {
+    margin: 1.25rem 0 0;
+    padding: 0 0 0 1rem;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    border-left: 2px solid var(--studio-rail);
+  }
+
+  .studio-milestone-item {
+    position: relative;
+  }
+
+  .aest-ms-dot {
+    position: absolute;
+    top: 0.375rem;
+    left: -1.375rem;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #f97316, #b30f38);
+    box-shadow: 0 0 10px rgba(249, 115, 22, 0.65);
+  }
+
+  .studio-milestone-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.5rem;
+    row-gap: 0.125rem;
+  }
+
+  .studio-milestone-period {
+    font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--studio-period);
+  }
+
+  .studio-milestone-label {
+    font-family: var(--font-display, 'Outfit', system-ui, sans-serif);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--studio-text-primary);
+  }
+
+  .studio-milestone-detail {
+    margin: 0.125rem 0 0;
+    font-size: 0.75rem;
+    line-height: 1.6;
+    color: var(--studio-text-muted);
+  }
+
+  @media (min-width: 640px) {
+    .liquid-glass {
+      padding: 1.75rem;
+    }
+
+    .aest-stage {
+      --logo-size: 250px;
+      min-height: 372px;
+    }
+
+    .studio-eyebrow {
+      font-size: 0.75rem;
+    }
+
+    .aest-heading {
+      font-size: 2.25rem;
+    }
+
+    .studio-description {
+      font-size: 0.9375rem;
+    }
+
+    .studio-milestone-label {
+      font-size: 0.875rem;
+    }
+
+    .studio-milestone-detail {
+      font-size: 0.8125rem;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .studio-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 2rem;
+    }
+
+    .studio-left {
+      grid-column: span 5 / span 5;
+    }
+
+    .studio-right {
+      grid-column: span 7 / span 7;
+    }
+
+    .aest-stage {
+      --logo-size: 212px;
+      min-height: 396px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .liquid-glass {
+      padding: 2.25rem;
+    }
+
+    .studio-grid {
+      gap: 2.5rem;
+    }
+
+    .studio-left,
+    .studio-right {
+      grid-column: span 6 / span 6;
+    }
+
+    .aest-stage {
+      --logo-size: 292px;
+      min-height: 432px;
+    }
+
+    .aest-heading {
+      font-size: 2.6rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .aest-rig {
+      will-change: auto;
+    }
+  }
+</style>
+
+<script>
+  function initStudioShowcase3D() {
+    const section = document.getElementById('studio') as HTMLElement | null;
+    const stage = document.getElementById('aest-stage') as HTMLDivElement | null;
+    const rig = document.getElementById('aest-rig') as HTMLDivElement | null;
+    if (!section || !stage || !rig || section.dataset.mounted === '1') return;
+    section.dataset.mounted = '1';
+
+    const glareEls = Array.from(section.querySelectorAll<HTMLElement>('.aest-glare'));
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let rotX = 6;
+    let rotY = -16;
+    let velX = 0;
+    let velY = 0;
+    let isDragging = false;
+    let activePointerId: number | null = null;
+    let lastX = 0;
+    let lastY = 0;
+    let lastFrame = performance.now();
+    let floatPhase = 0;
+    let rafId = 0;
+    let destroyed = false;
+
+    const applyTransform = () => {
+      const bobY = prefersReduced || isDragging ? 0 : Math.sin(floatPhase) * 4;
+      rig.style.transform = `translateY(${bobY.toFixed(2)}px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+
+      const gx = 50 + Math.sin((rotY * Math.PI) / 180) * 32;
+      const gy = 38 - Math.sin((rotX * Math.PI) / 180) * 26;
+      for (const el of glareEls) {
+        el.style.setProperty('--gx', `${gx.toFixed(1)}%`);
+        el.style.setProperty('--gy', `${gy.toFixed(1)}%`);
+      }
+    };
+
+    const isContainerHidden = (): boolean => Boolean(section.closest('[hidden]'));
+
+    const stopLoop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const renderRig = (now: number) => {
+      if (destroyed || isContainerHidden()) {
+        rafId = 0;
+        return;
+      }
+
+      const dt = Math.min((now - lastFrame) / 16.667, 3);
+      lastFrame = now;
+
+      if (!isDragging) {
+        rotX += velX * dt;
+        rotY += velY * dt;
+        const damping = Math.pow(0.92, dt);
+        velX *= damping;
+        velY *= damping;
+      }
+
+      floatPhase += dt * 0.025;
+      applyTransform();
+      rafId = requestAnimationFrame(renderRig);
+    };
+
+    const startLoop = () => {
+      if (destroyed || rafId || isContainerHidden()) return;
+      lastFrame = performance.now();
+      rafId = requestAnimationFrame(renderRig);
+    };
+
+    const resetDragState = (pointerId?: number) => {
+      if (!isDragging && activePointerId === null) return;
+      const releaseId = pointerId ?? activePointerId;
+      isDragging = false;
+      activePointerId = null;
+      stage.classList.remove('is-dragging');
+      if (releaseId !== null) {
+        try {
+          if (stage.hasPointerCapture(releaseId)) {
+            stage.releasePointerCapture(releaseId);
+          }
+        } catch {
+          // Abaikan jika pointer capture sudah lepas
+        }
+      }
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      e.stopPropagation();
+      isDragging = true;
+      activePointerId = e.pointerId;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      velX = 0;
+      velY = 0;
+      stage.classList.add('is-dragging');
+      try {
+        stage.setPointerCapture(e.pointerId);
+      } catch {
+        // Abaikan jika browser menolak pointer capture
+      }
+      startLoop();
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (!isDragging || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+      e.stopPropagation();
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      // Putar 360° penuh bebas di sumbu X & Y
+      velY = dx * 0.65;
+      velX = -dy * 0.55;
+      rotY += velY;
+      rotX += velX;
+    };
+
+    const onPointerUp = (e: PointerEvent) => {
+      if (activePointerId !== null && e.pointerId !== activePointerId) return;
+      e.stopPropagation();
+      resetDragState(e.pointerId);
+    };
+
+    const onLostCapture = (e: PointerEvent) => {
+      resetDragState(e.pointerId);
+    };
+
+    const onWindowBlur = () => {
+      resetDragState();
+    };
+
+    const onStudioOpen = () => {
+      applyTransform();
+      startLoop();
+    };
+
+    const onStudioClose = () => {
+      resetDragState();
+      stopLoop();
+    };
+
+    stage.addEventListener('pointerdown', onPointerDown);
+    stage.addEventListener('pointermove', onPointerMove);
+    stage.addEventListener('pointerup', onPointerUp);
+    stage.addEventListener('pointercancel', onPointerUp);
+    stage.addEventListener('lostpointercapture', onLostCapture);
+    window.addEventListener('blur', onWindowBlur);
+    window.addEventListener('studio:open', onStudioOpen);
+    window.addEventListener('studio:close', onStudioClose);
+
+    const cleanup = () => {
+      if (destroyed) return;
+      destroyed = true;
+      resetDragState();
+      stopLoop();
+      stage.removeEventListener('pointerdown', onPointerDown);
+      stage.removeEventListener('pointermove', onPointerMove);
+      stage.removeEventListener('pointerup', onPointerUp);
+      stage.removeEventListener('pointercancel', onPointerUp);
+      stage.removeEventListener('lostpointercapture', onLostCapture);
+      window.removeEventListener('blur', onWindowBlur);
+      window.removeEventListener('studio:open', onStudioOpen);
+      window.removeEventListener('studio:close', onStudioClose);
+      window.removeEventListener('pagehide', cleanup);
+      document.removeEventListener('astro:before-swap', cleanup);
+      delete section.dataset.mounted;
+    };
+
+    window.addEventListener('pagehide', cleanup);
+    document.addEventListener('astro:before-swap', cleanup);
+
+    applyTransform();
+    if (!isContainerHidden()) {
+      startLoop();
+    }
+  }
+
+  initStudioShowcase3D();
+  document.addEventListener('astro:page-load', initStudioShowcase3D);
+</script>

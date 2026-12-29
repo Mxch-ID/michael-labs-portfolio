@@ -7,6 +7,12 @@
   <div id="sea-mist-veil"></div>
   <div id="sea-portal-flash"></div>
 </div>
+<!-- Zona drag transparan khusus CH 03 (putar iPhone 3D 360° manual langsung di pedestal) -->
+<div
+  id="atelier-drag-zone"
+  aria-label="Geser untuk memutar iPhone 18 Pro Max 360 derajat secara manual"
+  role="region"
+></div>
 
 <style>
   #sea-canvas-root {
@@ -69,6 +75,39 @@
       rgba(248, 250, 252, 0.14) 0%,
       rgba(14, 22, 34, 0.28) 100%
     );
+  }
+
+  /* Area drag transparan tepat di atas pedestal CH 03 (tidak menghalangi HUD / tombol dock) */
+  #atelier-drag-zone {
+    position: fixed;
+    top: 12%;
+    right: 6%;
+    width: 56%;
+    height: 74%;
+    z-index: 12;
+    pointer-events: none;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  #atelier-drag-zone.is-active {
+    pointer-events: auto;
+  }
+
+  #atelier-drag-zone.is-dragging {
+    cursor: grabbing;
+  }
+
+  @media (max-width: 768px) {
+    #atelier-drag-zone {
+      left: 8%;
+      right: 8%;
+      top: 11%;
+      width: auto;
+      height: 50%;
+    }
   }
 </style>
 
@@ -510,6 +549,43 @@
     let smoothPx = 0;
     let smoothPy = 0;
 
+    // Kontrol putar 360° manual khusus iPhone 18 Pro Max di pedestal CH 03
+    const atelierDragZone = document.getElementById('atelier-drag-zone');
+    const INITIAL_PHONE_ROT_Y = -0.36;
+    const MAX_PHONE_ROT_X = 0.52;
+    let phoneRotX = 0;
+    let phoneRotY = INITIAL_PHONE_ROT_Y;
+    let targetPhoneRotX = 0;
+    let targetPhoneRotY = INITIAL_PHONE_ROT_Y;
+    let phoneDragging = false;
+    let phonePointerId: number | null = null;
+    let phoneStartX = 0;
+    let phoneStartY = 0;
+    let atelierInteractive = false;
+
+    const resetPhoneDrag = (): void => {
+      const pid = phonePointerId;
+      phoneDragging = false;
+      phonePointerId = null;
+      atelierDragZone?.classList.remove('is-dragging');
+      if (pid !== null && atelierDragZone) {
+        try {
+          if (atelierDragZone.hasPointerCapture(pid)) {
+            atelierDragZone.releasePointerCapture(pid);
+          }
+        } catch {
+          // Abaikan bila pointer capture sudah lepas
+        }
+      }
+    };
+
+    const setAtelierInteractive = (active: boolean): void => {
+      if (atelierInteractive === active) return;
+      atelierInteractive = active;
+      atelierDragZone?.classList.toggle('is-active', active);
+      if (!active) resetPhoneDrag();
+    };
+
     let activePortalMeshRef: THREE.Mesh | null = null;
     let activePortalFallbackRef: THREE.Material | null = null;
 
@@ -708,13 +784,16 @@
     // ========== Loop Utama 60 FPS ==========
     let rafId = 0;
     let destroyed = false;
+    let softPaused = false;
     let lastTime = performance.now();
     let elapsed = 0;
     let waveTime = 0;
 
     const renderFrame = (now: number): void => {
       if (destroyed) return;
-      rafId = requestAnimationFrame(renderFrame);
+      if (!softPaused) {
+        rafId = requestAnimationFrame(renderFrame);
+      }
 
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) * 0.001));
       lastTime = now;
@@ -1122,6 +1201,16 @@
       warmCozy.update(elapsed, themeMix);
       tech.update(elapsed, themeMix);
 
+      // Update rotasi manual 360° iPhone di CH 03 (halus, tanpa auto-spin)
+      const phoneLerp = phoneDragging
+        ? (reducedMotion ? 1.0 : 1 - Math.exp(-dt * 26))
+        : (reducedMotion ? 1.0 : 1 - Math.exp(-dt * 11));
+      phoneRotX += (targetPhoneRotX - phoneRotX) * phoneLerp;
+      phoneRotY += (targetPhoneRotY - phoneRotY) * phoneLerp;
+      warmCozy.setAtelierPhoneRotation(phoneRotX, phoneRotY);
+
+      setAtelierInteractive(ch.worldKey === 'atelier' && !portalActive);
+
       // Atur Background & Fog untuk pass utama
       if (ch.env === 'indoor' && isIndoorKey(ch.worldKey)) {
         const room = indoorMap[ch.worldKey];
@@ -1211,6 +1300,35 @@
       pointerNy = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
     };
 
+    const onPhonePointerDown = (e: PointerEvent): void => {
+      if (!atelierInteractive) return;
+      phoneDragging = true;
+      phonePointerId = e.pointerId;
+      phoneStartX = e.clientX;
+      phoneStartY = e.clientY;
+      atelierDragZone?.classList.add('is-dragging');
+      try {
+        atelierDragZone?.setPointerCapture(e.pointerId);
+      } catch {
+        // Abaikan bila browser menolak capture
+      }
+    };
+
+    const onPhonePointerMove = (e: PointerEvent): void => {
+      if (!phoneDragging || (phonePointerId !== null && e.pointerId !== phonePointerId)) return;
+      const dx = e.clientX - phoneStartX;
+      const dy = e.clientY - phoneStartY;
+      phoneStartX = e.clientX;
+      phoneStartY = e.clientY;
+      targetPhoneRotY += dx * 0.011;
+      targetPhoneRotX = Math.max(-MAX_PHONE_ROT_X, Math.min(MAX_PHONE_ROT_X, targetPhoneRotX + dy * 0.006));
+    };
+
+    const onPhonePointerEnd = (e: PointerEvent): void => {
+      if (!phoneDragging || (phonePointerId !== null && e.pointerId !== phonePointerId)) return;
+      resetPhoneDrag();
+    };
+
     const scrollToChapter = (targetIdx: number, subPov = 0, instant = false): void => {
       const clampedIdx = Math.max(0, Math.min(chapters.length - 1, targetIdx));
       const r = ranges[clampedIdx];
@@ -1250,7 +1368,26 @@
       if (detail?.theme === 'light' || detail?.theme === 'dark') {
         currentTheme = detail.theme;
         targetThemeMix = currentTheme === 'light' ? 1 : 0;
+        if (softPaused) {
+          themeMix = targetThemeMix;
+          renderFrame(performance.now());
+        }
       }
+    };
+
+    const onSoftPause = (): void => {
+      if (destroyed || softPaused) return;
+      softPaused = true;
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    };
+
+    const onSoftResume = (): void => {
+      if (destroyed || !softPaused) return;
+      softPaused = false;
+      lastTime = performance.now();
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(renderFrame);
     };
 
     const themeObserver = new MutationObserver(() => {
@@ -1258,6 +1395,10 @@
       if (next !== currentTheme) {
         currentTheme = next;
         targetThemeMix = next === 'light' ? 1 : 0;
+        if (softPaused) {
+          themeMix = targetThemeMix;
+          renderFrame(performance.now());
+        }
       }
     });
     themeObserver.observe(document.documentElement, {
@@ -1267,6 +1408,9 @@
 
     const onResize = (): void => {
       updateSize();
+      if (softPaused) {
+        renderFrame(performance.now());
+      }
     };
 
     const onContextLost = (e: Event): void => {
@@ -1278,13 +1422,23 @@
       if (destroyed) return;
       destroyed = true;
       cancelAnimationFrame(rafId);
+      resetPhoneDrag();
+      setAtelierInteractive(false);
       restoreScreenPortalMaterial();
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('blur', resetPhoneDrag);
+      atelierDragZone?.removeEventListener('pointerdown', onPhonePointerDown);
+      atelierDragZone?.removeEventListener('pointermove', onPhonePointerMove);
+      atelierDragZone?.removeEventListener('pointerup', onPhonePointerEnd);
+      atelierDragZone?.removeEventListener('pointercancel', onPhonePointerEnd);
+      atelierDragZone?.removeEventListener('lostpointercapture', resetPhoneDrag);
       window.removeEventListener('sea:scroll-to', onScrollToEvent);
       window.removeEventListener('sea:trigger-portal', onTriggerPortalEvent);
       window.removeEventListener('sea:theme-change', onThemeEvent);
+      window.removeEventListener('sea:soft-pause', onSoftPause);
+      window.removeEventListener('sea:soft-resume', onSoftResume);
       window.removeEventListener('pagehide', cleanup);
       document.removeEventListener('astro:before-swap', cleanup);
       canvas.removeEventListener('webglcontextlost', onContextLost);
@@ -1315,9 +1469,17 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('blur', resetPhoneDrag);
+    atelierDragZone?.addEventListener('pointerdown', onPhonePointerDown);
+    atelierDragZone?.addEventListener('pointermove', onPhonePointerMove);
+    atelierDragZone?.addEventListener('pointerup', onPhonePointerEnd);
+    atelierDragZone?.addEventListener('pointercancel', onPhonePointerEnd);
+    atelierDragZone?.addEventListener('lostpointercapture', resetPhoneDrag);
     window.addEventListener('sea:scroll-to', onScrollToEvent);
     window.addEventListener('sea:trigger-portal', onTriggerPortalEvent);
     window.addEventListener('sea:theme-change', onThemeEvent);
+    window.addEventListener('sea:soft-pause', onSoftPause);
+    window.addEventListener('sea:soft-resume', onSoftResume);
     window.addEventListener('pagehide', cleanup);
     document.addEventListener('astro:before-swap', cleanup);
     canvas.addEventListener('webglcontextlost', onContextLost);

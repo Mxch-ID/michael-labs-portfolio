@@ -1,5 +1,7 @@
 ---
 import SeaCanvas from '../components/SeaCanvas.astro';
+import LaptopResolvePreview from '../components/LaptopResolvePreview.astro';
+import StudioShowcase3D from '../components/StudioShowcase3D.astro';
 import { chapters, portfolioData, type WorldKey } from '../data/portfolio';
 
 const totalRawWeight = Math.max(
@@ -195,6 +197,56 @@ const SHORT_LABELS: Record<WorldKey, string> = {
           </button>
         </div>
         <div id="hud-modal-body" class="hud-modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Modal Showcase 3D CH 04 (Laptop DaVinci Resolve) -->
+    <div
+      id="laptop-modal"
+      class="hud-modal laptop-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Mini Preview Laptop DaVinci Resolve"
+      hidden
+    >
+      <div id="laptop-modal-backdrop" class="hud-modal-backdrop laptop-modal-backdrop"></div>
+      <div class="laptop-modal-shell">
+        <button
+          id="btn-laptop-modal-close"
+          type="button"
+          class="hud-modal-close laptop-modal-close"
+          aria-label="Tutup Mini Preview Laptop DaVinci Resolve"
+        >
+          ×
+        </button>
+        <div class="laptop-modal-scroll">
+          <LaptopResolvePreview />
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Showcase 3D CH 07 (AEST PROJECT) -->
+    <div
+      id="studio-modal"
+      class="hud-modal studio-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label="AEST PROJECT 3D Showcase"
+      hidden
+    >
+      <div id="studio-modal-backdrop" class="hud-modal-backdrop"></div>
+      <div class="studio-modal-shell">
+        <button
+          id="btn-studio-modal-close"
+          type="button"
+          class="hud-modal-close studio-modal-close"
+          aria-label="Tutup Showcase 3D AEST PROJECT"
+        >
+          ×
+        </button>
+        <div class="studio-modal-scroll">
+          <StudioShowcase3D />
+        </div>
       </div>
     </div>
 
@@ -898,6 +950,83 @@ const SHORT_LABELS: Record<WorldKey, string> = {
         overscroll-behavior: contain;
       }
 
+      /* ========== Modal Showcase 3D CH 07 ========== */
+      .studio-modal-shell {
+        position: relative;
+        z-index: 1;
+        width: min(64rem, 100%);
+        max-height: min(90vh, 56rem);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .studio-modal-scroll {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        border-radius: 1.5rem;
+      }
+
+      .studio-modal-close {
+        position: absolute;
+        top: 0.85rem;
+        right: 0.85rem;
+        z-index: 3;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        background: rgba(15, 23, 42, 0.62);
+        border-color: rgba(248, 250, 252, 0.24);
+      }
+
+      html[data-theme='light'] .studio-modal-close {
+        background: rgba(255, 255, 255, 0.78);
+        border-color: rgba(128, 0, 32, 0.24);
+        color: #1c1917;
+      }
+
+      /* ========== Modal Showcase 3D CH 04 (Laptop DaVinci Resolve) ========== */
+      .laptop-modal-shell {
+        position: relative;
+        z-index: 1;
+        width: min(64rem, 100%);
+        max-height: min(92vh, 62rem);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .laptop-modal-scroll {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        touch-action: pan-y;
+        border-radius: 1.5rem;
+      }
+
+      .laptop-modal-close {
+        position: absolute;
+        top: 0.9rem;
+        right: 0.9rem;
+        z-index: 4;
+        width: 2.75rem;
+        height: 2.75rem;
+        min-width: 44px;
+        min-height: 44px;
+        display: grid;
+        place-items: center;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        background: rgba(15, 23, 42, 0.72);
+        border-color: rgba(253, 164, 175, 0.28);
+      }
+
+      html[data-theme='light'] .laptop-modal-backdrop {
+        background: rgba(244, 240, 242, 0.82);
+      }
+
+      html[data-theme='light'] .laptop-modal-close {
+        background: rgba(255, 255, 255, 0.9);
+        border-color: rgba(136, 19, 55, 0.24);
+        color: #1c1917;
+      }
+
       :global(.modal-grid) {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
@@ -1122,7 +1251,7 @@ const SHORT_LABELS: Record<WorldKey, string> = {
         side: 'left' | 'right' | 'center';
         pills: string[];
         cta: string;
-        secondaryKind?: 'certs' | 'projects' | 'timeline';
+        secondaryKind?: 'certs' | 'projects' | 'timeline' | 'studio' | 'laptop';
         secondaryLabel?: string;
         subPovs?: Array<{ label: string; eyebrow?: string; title?: string; body?: string }>;
       }
@@ -1188,10 +1317,10 @@ const SHORT_LABELS: Record<WorldKey, string> = {
           code: 'CH 03',
           envLabel: 'ATELIER HP',
           eyebrow: 'CH 03 · CLEANROOM ATELIER',
-          title: 'Studio Produksi & Presisi Perangkat',
-          body: 'Pedestal putar 360° menyiapkan panggung khusus showcase perangkat 9:19.5 dan detail materi produk dengan pencahayaan studio bersih.',
+          title: 'iPhone 18 Pro Max — Burgundy Edition',
+          body: 'Geser langsung model 3D di atas pedestal untuk memutar 360° dan melihat detail layar, bingkai burgundy, serta kamera belakang.',
           side: 'left',
-          pills: ['CLEANROOM 9:19.5', 'PEDESTAL 360°', 'ROMBAK 3 READY'],
+          pills: ['BURGUNDY EDITION', 'GESER PUTAR 360°', 'SHOWCASE MURNI'],
           cta: 'Menuju Kafe Malam →',
         },
         cafe: {
@@ -1203,6 +1332,8 @@ const SHORT_LABELS: Record<WorldKey, string> = {
           side: 'right',
           pills: ['DAVINCI RESOLVE', 'COLOR GRADING', 'PORTAL LAPTOP'],
           cta: 'Masuk Laptop DaVinci →',
+          secondaryKind: 'laptop',
+          secondaryLabel: 'Buka Laptop DaVinci',
         },
         lab: {
           code: 'CH 05',
@@ -1235,6 +1366,8 @@ const SHORT_LABELS: Record<WorldKey, string> = {
           side: 'right',
           pills: ['AEST PROJECT', 'SEJAK 2021', 'SAFELIGHT'],
           cta: 'Masuk Koridor Waktu →',
+          secondaryKind: 'studio',
+          secondaryLabel: 'Buka Showcase 3D',
         },
         skybridge: {
           code: 'CH 08',
@@ -1308,14 +1441,40 @@ const SHORT_LABELS: Record<WorldKey, string> = {
         const elModalTitle = document.getElementById('hud-modal-title');
         const elModalBody = document.getElementById('hud-modal-body');
 
+        const elLaptopModal = document.getElementById('laptop-modal');
+        const elLaptopModalBackdrop = document.getElementById('laptop-modal-backdrop');
+        const elLaptopModalClose = document.getElementById('btn-laptop-modal-close') as HTMLButtonElement | null;
+
+        const elStudioModal = document.getElementById('studio-modal');
+        const elStudioModalBackdrop = document.getElementById('studio-modal-backdrop');
+        const elStudioModalClose = document.getElementById('btn-studio-modal-close') as HTMLButtonElement | null;
+
         const navButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-nav-idx]'));
 
         let activeIndex = 0;
         let activeSubPov = 0;
-        let activeSecondaryKind: 'certs' | 'projects' | 'timeline' | undefined;
+        let activeSecondaryKind: 'certs' | 'projects' | 'timeline' | 'studio' | 'laptop' | undefined;
         let renderedWorldKey = '';
         let renderedSubPov = -1;
         let lastFocusedBeforeModal: HTMLElement | null = null;
+        let studioPausedWebGL = false;
+        let laptopPausedWebGL = false;
+        let savedHtmlOverflow = '';
+        let scrollLockedByModal = false;
+
+        const lockPageScroll = (): void => {
+          if (scrollLockedByModal) return;
+          savedHtmlOverflow = document.documentElement.style.overflow;
+          document.documentElement.style.overflow = 'hidden';
+          scrollLockedByModal = true;
+        };
+
+        const unlockPageScroll = (): void => {
+          if (!scrollLockedByModal) return;
+          if (studioPausedWebGL || laptopPausedWebGL) return;
+          document.documentElement.style.overflow = savedHtmlOverflow;
+          scrollLockedByModal = false;
+        };
 
         const syncThemeUI = (theme: 'dark' | 'light'): void => {
           if (elThemeLabel) elThemeLabel.textContent = theme === 'light' ? 'Pagi' : 'Malam';
@@ -1326,6 +1485,74 @@ const SHORT_LABELS: Record<WorldKey, string> = {
           document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
 
         syncThemeUI(currentTheme());
+
+        const closeLaptopModal = (restoreFocus = true): void => {
+          if (!elLaptopModal || elLaptopModal.hidden) return;
+          elLaptopModal.hidden = true;
+          window.dispatchEvent(new CustomEvent('laptop:close'));
+          if (laptopPausedWebGL) {
+            laptopPausedWebGL = false;
+            if (!studioPausedWebGL) {
+              window.dispatchEvent(new CustomEvent('sea:soft-resume'));
+            }
+          }
+          unlockPageScroll();
+          if (restoreFocus && lastFocusedBeforeModal) {
+            lastFocusedBeforeModal.focus();
+            lastFocusedBeforeModal = null;
+          }
+        };
+
+        const openLaptopModal = (): void => {
+          if (!elLaptopModal || !elLaptopModal.hidden) return;
+          closeModal();
+          closeStudioModal(false);
+          lastFocusedBeforeModal = document.activeElement as HTMLElement | null;
+          if (!laptopPausedWebGL) {
+            laptopPausedWebGL = true;
+            if (!studioPausedWebGL) {
+              window.dispatchEvent(new CustomEvent('sea:soft-pause'));
+            }
+          }
+          lockPageScroll();
+          elLaptopModal.hidden = false;
+          window.dispatchEvent(new CustomEvent('laptop:open'));
+          elLaptopModalClose?.focus();
+        };
+
+        const closeStudioModal = (restoreFocus = true): void => {
+          if (!elStudioModal || elStudioModal.hidden) return;
+          elStudioModal.hidden = true;
+          window.dispatchEvent(new CustomEvent('studio:close'));
+          if (studioPausedWebGL) {
+            studioPausedWebGL = false;
+            if (!laptopPausedWebGL) {
+              window.dispatchEvent(new CustomEvent('sea:soft-resume'));
+            }
+          }
+          unlockPageScroll();
+          if (restoreFocus && lastFocusedBeforeModal) {
+            lastFocusedBeforeModal.focus();
+            lastFocusedBeforeModal = null;
+          }
+        };
+
+        const openStudioModal = (): void => {
+          if (!elStudioModal || !elStudioModal.hidden) return;
+          closeModal();
+          closeLaptopModal(false);
+          lastFocusedBeforeModal = document.activeElement as HTMLElement | null;
+          if (!studioPausedWebGL) {
+            studioPausedWebGL = true;
+            if (!laptopPausedWebGL) {
+              window.dispatchEvent(new CustomEvent('sea:soft-pause'));
+            }
+          }
+          lockPageScroll();
+          elStudioModal.hidden = false;
+          window.dispatchEvent(new CustomEvent('studio:open'));
+          elStudioModalClose?.focus();
+        };
 
         const closeModal = (): void => {
           if (!elModal || elModal.hidden) return;
@@ -1547,6 +1774,12 @@ const SHORT_LABELS: Record<WorldKey, string> = {
             detail.chapter.worldKey !== renderedWorldKey ||
             detail.subPovIndex !== renderedSubPov
           ) {
+            if (detail.chapter.worldKey !== 'cafe') {
+              closeLaptopModal(false);
+            }
+            if (detail.chapter.worldKey !== 'darkroom') {
+              closeStudioModal(false);
+            }
             renderChapterCard(detail.chapter.worldKey, detail.index, detail.subPovIndex);
           }
 
@@ -1584,7 +1817,11 @@ const SHORT_LABELS: Record<WorldKey, string> = {
         };
 
         const onSecondaryClick = (): void => {
-          if (activeSecondaryKind) {
+          if (activeSecondaryKind === 'laptop') {
+            openLaptopModal();
+          } else if (activeSecondaryKind === 'studio') {
+            openStudioModal();
+          } else if (activeSecondaryKind) {
             openModal(activeSecondaryKind);
           }
         };
@@ -1615,7 +1852,19 @@ const SHORT_LABELS: Record<WorldKey, string> = {
         });
 
         const onKeyDown = (e: KeyboardEvent): void => {
-          if (e.key === 'Escape') closeModal();
+          if (e.key === 'Escape') {
+            closeLaptopModal();
+            closeStudioModal();
+            closeModal();
+          }
+        };
+
+        const onLaptopCloseClick = (): void => {
+          closeLaptopModal();
+        };
+
+        const onStudioCloseClick = (): void => {
+          closeStudioModal();
         };
 
         window.addEventListener('sea:state', onSeaState);
@@ -1625,6 +1874,10 @@ const SHORT_LABELS: Record<WorldKey, string> = {
         elThemeBtn?.addEventListener('click', onThemeToggle);
         elModalClose?.addEventListener('click', closeModal);
         elModalBackdrop?.addEventListener('click', closeModal);
+        elLaptopModalClose?.addEventListener('click', onLaptopCloseClick);
+        elLaptopModalBackdrop?.addEventListener('click', onLaptopCloseClick);
+        elStudioModalClose?.addEventListener('click', onStudioCloseClick);
+        elStudioModalBackdrop?.addEventListener('click', onStudioCloseClick);
 
         // Render kondisi awal langsung sebelum event sea:state pertama tiba
         if (payload.chapters[0]) {
@@ -1632,6 +1885,8 @@ const SHORT_LABELS: Record<WorldKey, string> = {
         }
 
         const cleanup = (): void => {
+          closeLaptopModal(false);
+          closeStudioModal(false);
           window.removeEventListener('sea:state', onSeaState);
           window.removeEventListener('keydown', onKeyDown);
           elPrimaryCta?.removeEventListener('click', onPrimaryClick);
@@ -1639,6 +1894,10 @@ const SHORT_LABELS: Record<WorldKey, string> = {
           elThemeBtn?.removeEventListener('click', onThemeToggle);
           elModalClose?.removeEventListener('click', closeModal);
           elModalBackdrop?.removeEventListener('click', closeModal);
+          elLaptopModalClose?.removeEventListener('click', onLaptopCloseClick);
+          elLaptopModalBackdrop?.removeEventListener('click', onLaptopCloseClick);
+          elStudioModalClose?.removeEventListener('click', onStudioCloseClick);
+          elStudioModalBackdrop?.removeEventListener('click', onStudioCloseClick);
           navHandlers.forEach(({ btn, handler }) => btn.removeEventListener('click', handler));
           window.removeEventListener('pagehide', cleanup);
           document.removeEventListener('astro:before-swap', cleanup);

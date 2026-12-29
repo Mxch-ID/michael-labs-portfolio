@@ -39,6 +39,7 @@ export interface WarmCozyWorldsHandle {
   atelier: IndoorWorldEntry;
   cafe: IndoorWorldEntry;
   setVisibility: (activeKeys: Set<string>) => void;
+  setAtelierPhoneRotation: (rotX: number, rotY: number) => void;
   update: (elapsed: number, themeMix: number) => void;
   dispose: () => void;
 }
@@ -153,6 +154,625 @@ function createResolvePreviewTexture(): THREE.CanvasTexture {
   tex.magFilter = THREE.LinearFilter;
   tex.needsUpdate = true;
   return tex;
+}
+
+/**
+ * Helper bentuk persegi panjang dengan sudut membulat untuk bodi & plateau iPhone 3D.
+ */
+function createRoundedRectShape(width: number, height: number, radius: number): THREE.Shape {
+  const s = new THREE.Shape();
+  const hw = width * 0.5;
+  const hh = height * 0.5;
+  const r = Math.min(radius, hw, hh);
+  s.moveTo(-hw + r, -hh);
+  s.lineTo(hw - r, -hh);
+  s.quadraticCurveTo(hw, -hh, hw, -hh + r);
+  s.lineTo(hw, hh - r);
+  s.quadraticCurveTo(hw, hh, hw - r, hh);
+  s.lineTo(-hw + r, hh);
+  s.quadraticCurveTo(-hw, hh, -hw, hh - r);
+  s.lineTo(-hw, -hh + r);
+  s.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
+  return s;
+}
+
+function drawRoundedRectPath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+): void {
+  const rad = Math.min(r, w * 0.5, h * 0.5);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.lineTo(x + w - rad, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+  ctx.lineTo(x + w, y + h - rad);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+  ctx.lineTo(x + rad, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+  ctx.lineTo(x, y + rad);
+  ctx.quadraticCurveTo(x, y, x + rad, y);
+  ctx.closePath();
+}
+
+/**
+ * Tekstur layar depan iPhone 18 Pro Max Burgundy Edition (statis showcase, non-interaktif).
+ */
+function createIphoneScreenTexture(): THREE.CanvasTexture {
+  const W = 512;
+  const H = 1088;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    throw new Error('Tidak dapat membuat context 2D untuk layar iPhone.');
+  }
+
+  // Klip sudut layar membulat agar menyatu mulus dengan bezel hitam
+  ctx.fillStyle = '#060508';
+  ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  drawRoundedRectPath(ctx, 18, 18, W - 36, H - 36, 72);
+  ctx.clip();
+
+  // Wallpaper OLED Burgundy mewah
+  const wp = ctx.createLinearGradient(0, 0, W, H);
+  wp.addColorStop(0, '#360d1c');
+  wp.addColorStop(0.38, '#17070e');
+  wp.addColorStop(0.7, '#0d060a');
+  wp.addColorStop(1, '#260a15');
+  ctx.fillStyle = wp;
+  ctx.fillRect(0, 0, W, H);
+
+  const glowA = ctx.createRadialGradient(W * 0.72, H * 0.24, 18, W * 0.72, H * 0.24, 290);
+  glowA.addColorStop(0, 'rgba(225, 65, 108, 0.36)');
+  glowA.addColorStop(1, 'rgba(225, 65, 108, 0)');
+  ctx.fillStyle = glowA;
+  ctx.fillRect(0, 0, W, H);
+
+  const glowB = ctx.createRadialGradient(W * 0.26, H * 0.78, 14, W * 0.26, H * 0.78, 250);
+  glowB.addColorStop(0, 'rgba(148, 28, 62, 0.28)');
+  glowB.addColorStop(1, 'rgba(148, 28, 62, 0)');
+  ctx.fillStyle = glowB;
+  ctx.fillRect(0, 0, W, H);
+
+  // Status row: jam 14:55 + Dynamic Island + baterai 100%
+  ctx.fillStyle = '#fff5f7';
+  ctx.font = '600 22px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('14:55', 56, 68);
+
+  // Dynamic Island
+  drawRoundedRectPath(ctx, W * 0.5 - 76, 46, 152, 42, 21);
+  ctx.fillStyle = '#030305';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(W * 0.5 + 50, 67, 7, 0, TAU);
+  ctx.fillStyle = '#38bdf8';
+  ctx.fill();
+
+  // Baterai
+  drawRoundedRectPath(ctx, W - 98, 56, 42, 22, 6);
+  ctx.strokeStyle = 'rgba(255,255,255,0.88)';
+  ctx.lineWidth = 2.6;
+  ctx.stroke();
+  drawRoundedRectPath(ctx, W - 93, 61, 32, 12, 3);
+  ctx.fillStyle = '#34d399';
+  ctx.fill();
+
+  // Header halus di layar showcase
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(254, 205, 211, 0.72)';
+  ctx.font = '600 13px "JetBrains Mono", monospace';
+  ctx.fillText('BURGUNDY EDITION · 6,9"', W * 0.5, 134);
+
+  // Grid 6 ikon aplikasi (sesuai IPhoneShowcase3D asli)
+  const apps: Array<{
+    name: string;
+    c0: string;
+    c1: string;
+    draw: (cx: number, cy: number) => void;
+  }> = [
+    {
+      name: 'App Store',
+      c0: '#38bdf8',
+      c1: '#2563eb',
+      draw: (cx, cy) => {
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 6.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - 22);
+        ctx.lineTo(cx - 20, cy + 20);
+        ctx.moveTo(cx, cy - 22);
+        ctx.lineTo(cx + 20, cy + 20);
+        ctx.moveTo(cx - 24, cy + 8);
+        ctx.lineTo(cx + 24, cy + 8);
+        ctx.stroke();
+      },
+    },
+    {
+      name: 'Safari',
+      c0: '#38bdf8',
+      c1: '#4338ca',
+      draw: (cx, cy) => {
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 24, 0, TAU);
+        ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.moveTo(cx + 12, cy - 12);
+        ctx.lineTo(cx + 4, cy + 4);
+        ctx.lineTo(cx - 12, cy + 12);
+        ctx.lineTo(cx - 4, cy - 4);
+        ctx.closePath();
+        ctx.fill();
+      },
+    },
+    {
+      name: 'Camera',
+      c0: '#3f3f46',
+      c1: '#09090b',
+      draw: (cx, cy) => {
+        ctx.strokeStyle = '#fda4af';
+        ctx.lineWidth = 4.8;
+        drawRoundedRectPath(ctx, cx - 24, cy - 15, 48, 34, 8);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy + 2, 10, 0, TAU);
+        ctx.stroke();
+      },
+    },
+    {
+      name: 'Notes',
+      c0: '#fcd34d',
+      c1: '#f59e0b',
+      draw: (cx, cy) => {
+        ctx.strokeStyle = '#09090b';
+        ctx.lineWidth = 5.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx - 22, cy - 14);
+        ctx.lineTo(cx + 22, cy - 14);
+        ctx.moveTo(cx - 22, cy);
+        ctx.lineTo(cx + 22, cy);
+        ctx.moveTo(cx - 22, cy + 14);
+        ctx.lineTo(cx + 8, cy + 14);
+        ctx.stroke();
+      },
+    },
+    {
+      name: '3uTools',
+      c0: '#2dd4bf',
+      c1: '#0f172a',
+      draw: (cx, cy) => {
+        ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 24, 0, TAU);
+        ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.font = '800 22px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('3U', cx, cy + 1);
+      },
+    },
+    {
+      name: 'Settings',
+      c0: '#71717a',
+      c1: '#27272a',
+      draw: (cx, cy) => {
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 11, 0, TAU);
+        ctx.stroke();
+        for (let a = 0; a < 8; a++) {
+          const ang = (a / 8) * TAU;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(ang) * 16, cy + Math.sin(ang) * 16);
+          ctx.lineTo(cx + Math.cos(ang) * 23, cy + Math.sin(ang) * 23);
+          ctx.stroke();
+        }
+      },
+    },
+  ];
+
+  const iconSize = 96;
+  const colXs = [118, W * 0.5, W - 118];
+  const rowYs = [248, 412];
+  apps.forEach((app, idx) => {
+    const cx = colXs[idx % 3];
+    const cy = rowYs[Math.floor(idx / 3)];
+    const ig = ctx.createLinearGradient(cx, cy - iconSize * 0.5, cx, cy + iconSize * 0.5);
+    ig.addColorStop(0, app.c0);
+    ig.addColorStop(1, app.c1);
+    drawRoundedRectPath(ctx, cx - iconSize * 0.5, cy - iconSize * 0.5, iconSize, iconSize, 24);
+    ctx.fillStyle = ig;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    app.draw(cx, cy);
+
+    ctx.fillStyle = '#fff1f4';
+    ctx.font = '500 18px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText(app.name, cx, cy + iconSize * 0.5 + 12);
+  });
+
+  // Kartu spesifikasi ringkas non-interaktif di bawah grid ikon
+  drawRoundedRectPath(ctx, 56, 566, W - 112, 168, 28);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 210, 222, 0.16)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#fda4af';
+  ctx.font = '600 14px "JetBrains Mono", monospace';
+  ctx.fillText('DISPLAY SHOWCASE', 84, 608);
+  ctx.fillStyle = '#fff5f7';
+  ctx.font = '700 24px "Outfit", system-ui, sans-serif';
+  ctx.fillText('iPhone 18 Pro Max', 84, 648);
+  ctx.fillStyle = 'rgba(241, 245, 249, 0.72)';
+  ctx.font = '500 16px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.fillText('163,4 × 78,0 × 8,75 mm', 84, 686);
+
+  // Dock kaca bawah
+  drawRoundedRectPath(ctx, 44, H - 156, W - 88, 92, 34);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  const dockColors = ['#34d399', '#38bdf8', '#fbbf24', '#fb7185'];
+  dockColors.forEach((dc, i) => {
+    const dx = 104 + i * 101;
+    drawRoundedRectPath(ctx, dx - 28, H - 138, 56, 56, 15);
+    ctx.fillStyle = dc;
+    ctx.fill();
+  });
+
+  // Home indicator bar
+  drawRoundedRectPath(ctx, W * 0.5 - 92, H - 44, 184, 8, 4);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.84)';
+  ctx.fill();
+
+  ctx.restore();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Tekstur kaca belakang iPhone 18 Pro Max Burgundy (MagSafe ring + logo Apple crisp).
+ */
+function createIphoneBackTexture(): THREE.CanvasTexture {
+  const W = 512;
+  const H = 1088;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    throw new Error('Tidak dapat membuat context 2D untuk belakang iPhone.');
+  }
+
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#5a1428');
+  bg.addColorStop(0.55, '#3b0c1a');
+  bg.addColorStop(1, '#230710');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  const sheen = ctx.createRadialGradient(W * 0.72, H * 0.2, 20, W * 0.72, H * 0.2, 340);
+  sheen.addColorStop(0, 'rgba(218, 48, 92, 0.36)');
+  sheen.addColorStop(1, 'rgba(218, 48, 92, 0)');
+  ctx.fillStyle = sheen;
+  ctx.fillRect(0, 0, W, H);
+
+  // MagSafe ring di 56% tinggi
+  const cx = W * 0.5;
+  const cy = H * 0.56;
+  ctx.strokeStyle = 'rgba(255, 228, 230, 0.24)';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 98, 0, TAU);
+  ctx.stroke();
+
+  // Alignment magnet bar kecil di bawah MagSafe ring
+  drawRoundedRectPath(ctx, cx - 5, cy + 114, 10, 34, 5);
+  ctx.fillStyle = 'rgba(255, 228, 230, 0.18)';
+  ctx.fill();
+
+  // Apple logo vektor tajam di tengah ring
+  ctx.save();
+  ctx.translate(cx - 58, cy - 60);
+  ctx.scale(4.85, 4.85);
+  const logoPath = new Path2D(
+    'M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z'
+  );
+  ctx.fillStyle = 'rgba(255, 228, 230, 0.72)';
+  ctx.fill(logoPath);
+  ctx.restore();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Model 3D penuh iPhone 18 Pro Max — Burgundy Edition untuk pedestal CH 03 (showcase 360° murni).
+ */
+function createIphone3DModel(
+  bank: PbrTextureBank,
+  trackGeo: <T extends THREE.BufferGeometry>(g: T) => T,
+  trackMat: <T extends THREE.Material>(m: T) => T,
+  trackTex: <T extends THREE.Texture>(t: T) => T
+): THREE.Group {
+  const phone = new THREE.Group();
+  phone.name = 'iphone-18-pro-max-burgundy';
+
+  // Proporsi asli 163,4 × 78,0 × 8,75 mm
+  const phoneH = 1.56;
+  const phoneW = phoneH * (78.0 / 163.4); // ~0.745
+  const phoneD = phoneH * (8.75 / 163.4); // ~0.084
+  const cornerR = 0.126;
+  const bevel = 0.012;
+
+  // Material titanium burgundy sikat
+  const frameMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      color: '#881b39',
+      map: bank.brushedMetal.map,
+      normalMap: bank.brushedMetal.normalMap,
+      normalScale: new THREE.Vector2(0.35, 0.35),
+      roughness: 0.24,
+      metalness: 0.88,
+    })
+  );
+
+  const darkRimMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      color: '#2c0813',
+      roughness: 0.28,
+      metalness: 0.84,
+    })
+  );
+
+  const plateauMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      color: '#4e1022',
+      roughness: 0.32,
+      metalness: 0.62,
+    })
+  );
+
+  const bezelMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      color: '#060508',
+      roughness: 0.16,
+      metalness: 0.5,
+    })
+  );
+
+  const screenTex = trackTex(createIphoneScreenTexture());
+  screenTex.anisotropy = bank.maxAnisotropy;
+  const screenMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      color: '#ffffff',
+      map: screenTex,
+      emissiveMap: screenTex,
+      emissive: new THREE.Color('#fff2f5'),
+      emissiveIntensity: 0.62,
+      roughness: 0.12,
+      metalness: 0.22,
+    })
+  );
+
+  const backTex = trackTex(createIphoneBackTexture());
+  backTex.anisotropy = bank.maxAnisotropy;
+  const backGlassMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      color: '#ffffff',
+      map: backTex,
+      roughness: 0.36,
+      metalness: 0.32,
+    })
+  );
+
+  // Bodi utama extruded membulat
+  const bodyShape = createRoundedRectShape(phoneW - bevel * 2, phoneH - bevel * 2, cornerR - bevel);
+  const bodyGeo = trackGeo(
+    new THREE.ExtrudeGeometry(bodyShape, {
+      depth: phoneD,
+      bevelEnabled: true,
+      bevelSegments: 4,
+      steps: 1,
+      bevelSize: bevel,
+      bevelThickness: bevel,
+      curveSegments: 16,
+    })
+  );
+  bodyGeo.translate(0, 0, -phoneD * 0.5);
+  const bodyMesh = new THREE.Mesh(bodyGeo, frameMat);
+  bodyMesh.castShadow = true;
+  bodyMesh.receiveShadow = true;
+  phone.add(bodyMesh);
+
+  const frontZ = phoneD * 0.5 + bevel;
+  const backZ = -(phoneD * 0.5 + bevel);
+
+  // Bezel hitam depan membulat tipis
+  const bezelGeo = trackGeo(
+    new THREE.ShapeGeometry(createRoundedRectShape(phoneW - 0.022, phoneH - 0.022, cornerR - 0.012), 18)
+  );
+  const bezelMesh = new THREE.Mesh(bezelGeo, bezelMat);
+  bezelMesh.position.z = frontZ + 0.002;
+  phone.add(bezelMesh);
+
+  // Layar depan membulat dengan UV ter-normalisasi [0..1]
+  const scrW = phoneW - 0.044;
+  const scrH = phoneH - 0.044;
+  const scrGeo = trackGeo(
+    new THREE.ShapeGeometry(createRoundedRectShape(scrW, scrH, cornerR - 0.022), 18)
+  );
+  const scrUv = scrGeo.attributes.uv as THREE.BufferAttribute;
+  const scrPos = scrGeo.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < scrPos.count; i++) {
+    scrUv.setXY(i, scrPos.getX(i) / scrW + 0.5, scrPos.getY(i) / scrH + 0.5);
+  }
+  scrUv.needsUpdate = true;
+  const screenMesh = new THREE.Mesh(scrGeo, screenMat);
+  screenMesh.position.z = frontZ + 0.004;
+  phone.add(screenMesh);
+
+  // Panel kaca belakang membulat dengan UV ter-normalisasi [0..1]
+  const bkW = phoneW - 0.02;
+  const bkH = phoneH - 0.02;
+  const bkGeo = trackGeo(
+    new THREE.ShapeGeometry(createRoundedRectShape(bkW, bkH, cornerR - 0.01), 18)
+  );
+  const bkUv = bkGeo.attributes.uv as THREE.BufferAttribute;
+  const bkPos = bkGeo.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < bkPos.count; i++) {
+    bkUv.setXY(i, bkPos.getX(i) / bkW + 0.5, bkPos.getY(i) / bkH + 0.5);
+  }
+  bkUv.needsUpdate = true;
+  const backMesh = new THREE.Mesh(bkGeo, backGlassMat);
+  backMesh.position.z = backZ - 0.003;
+  backMesh.rotation.y = Math.PI;
+  phone.add(backMesh);
+
+  // Camera Plateau belakang (triple lens + flash + mic + LiDAR sesuai desain asli)
+  const platW = phoneW - 0.095;
+  const platH = 0.39;
+  const platD = 0.026;
+  const platY = phoneH * 0.5 - 0.068 - platH * 0.5;
+  const platShape = createRoundedRectShape(platW, platH, 0.088);
+  const platGeo = trackGeo(
+    new THREE.ExtrudeGeometry(platShape, {
+      depth: platD,
+      bevelEnabled: true,
+      bevelSegments: 3,
+      steps: 1,
+      bevelSize: 0.008,
+      bevelThickness: 0.008,
+      curveSegments: 14,
+    })
+  );
+  const plateau = new THREE.Mesh(platGeo, plateauMat);
+  plateau.position.set(0, platY, backZ - platD - 0.002);
+  plateau.castShadow = true;
+  phone.add(plateau);
+
+  // 3 Lensa Pro Array di sisi kiri plateau (dilihat dari belakang, -Z menghadap -X kanan lokal)
+  const lensZ = backZ - platD - 0.014;
+  const lensRingGeo = trackGeo(new THREE.CylinderGeometry(0.066, 0.072, 0.024, 28));
+  lensRingGeo.rotateX(Math.PI / 2);
+  const lensGlassGeo = trackGeo(new THREE.CircleGeometry(0.056, 26));
+  const lensPupilGeo = trackGeo(new THREE.CircleGeometry(0.022, 20));
+  const lensGlassMat = trackMat(
+    new THREE.MeshStandardMaterial({ color: '#05060b', roughness: 0.08, metalness: 0.9 })
+  );
+  const lensPupilMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      color: '#1e3a8a',
+      emissive: new THREE.Color('#1d4ed8'),
+      emissiveIntensity: 0.32,
+      roughness: 0.12,
+      metalness: 0.85,
+    })
+  );
+
+  // Dilihat dari belakang (rotY = 180°), sisi kiri viewer adalah +X lokal!
+  const lensCoords: Array<[number, number]> = [
+    [0.19, platY + 0.095], // top-left (rear view)
+    [0.19, platY - 0.095], // bottom-left (rear view)
+    [0.03, platY], // middle-right (rear view)
+  ];
+  lensCoords.forEach(([lx, ly]) => {
+    const ring = new THREE.Mesh(lensRingGeo, darkRimMat);
+    ring.position.set(lx, ly, lensZ);
+    const glass = new THREE.Mesh(lensGlassGeo, lensGlassMat);
+    glass.position.set(lx, ly, lensZ - 0.013);
+    glass.rotation.y = Math.PI;
+    const pupil = new THREE.Mesh(lensPupilGeo, lensPupilMat);
+    pupil.position.set(lx, ly, lensZ - 0.015);
+    pupil.rotation.y = Math.PI;
+    phone.add(ring, glass, pupil);
+  });
+
+  // Flash True Tone, Mic & LiDAR di kolom kanan plateau (rear view -> -X lokal)
+  const rightColX = -0.205;
+  const flash = new THREE.Mesh(
+    trackGeo(new THREE.CircleGeometry(0.028, 20)),
+    trackMat(
+      new THREE.MeshStandardMaterial({
+        color: '#fef3c7',
+        emissive: new THREE.Color('#fde047'),
+        emissiveIntensity: 0.45,
+        roughness: 0.2,
+      })
+    )
+  );
+  flash.position.set(rightColX, platY + 0.105, lensZ + 0.002);
+  flash.rotation.y = Math.PI;
+
+  const mic = new THREE.Mesh(
+    trackGeo(new THREE.CircleGeometry(0.011, 14)),
+    trackMat(new THREE.MeshStandardMaterial({ color: '#09090b', roughness: 0.4 }))
+  );
+  mic.position.set(rightColX, platY, lensZ + 0.002);
+  mic.rotation.y = Math.PI;
+
+  const lidar = new THREE.Mesh(
+    trackGeo(new THREE.CircleGeometry(0.028, 20)),
+    trackMat(new THREE.MeshStandardMaterial({ color: '#09090b', roughness: 0.14, metalness: 0.8 }))
+  );
+  lidar.position.set(rightColX, platY - 0.105, lensZ + 0.002);
+  lidar.rotation.y = Math.PI;
+  phone.add(flash, mic, lidar);
+
+  // Tombol fisik samping frame
+  const addSideBtn = (x: number, y: number, h: number) => {
+    const btn = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.014, h, 0.026)), frameMat);
+    btn.position.set(x, y, 0);
+    phone.add(btn);
+  };
+  addSideBtn(-phoneW * 0.5 - 0.005, 0.36, 0.085); // Action button
+  addSideBtn(-phoneW * 0.5 - 0.005, 0.2, 0.13); // Volume up
+  addSideBtn(-phoneW * 0.5 - 0.005, 0.04, 0.13); // Volume down
+  addSideBtn(phoneW * 0.5 + 0.005, 0.24, 0.185); // Power button
+  addSideBtn(phoneW * 0.5 + 0.004, -0.22, 0.14); // Camera Control
+
+  // Port USB-C di tepi bawah
+  const port = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(0.095, 0.008, 0.032)),
+    trackMat(new THREE.MeshStandardMaterial({ color: '#09090b', roughness: 0.6 }))
+  );
+  port.position.set(0, -phoneH * 0.5 - 0.001, 0);
+  phone.add(port);
+
+  return phone;
 }
 
 /**
@@ -1050,42 +1670,28 @@ export function createWarmCozyWorlds(bank: PbrTextureBank): WarmCozyWorldsHandle
   pedCap.position.set(pedX, 1.13, pedZ);
   atelierGroup.add(pedCap);
 
-  // SLOT UTAMA ROMBAK 3: iPhone 18 Pro Max Burgundy 3D putar 360°!
+  // SLOT UTAMA CH 03: iPhone 18 Pro Max Burgundy 3D (putar 360° manual, tanpa auto-spin)
   const atelierSlot = new THREE.Group();
   atelierSlot.name = 'slot-iphone-3d';
   atelierSlot.position.set(pedX, 1.16, pedZ);
   atelierGroup.add(atelierSlot);
 
-  // Placeholder elegan sebelum Rombak 3 dipasang
-  const phBody = new THREE.Mesh(
-    trackGeo(new THREE.BoxGeometry(0.62, 1.28, 0.055)),
-    trackMat(
-      new THREE.MeshStandardMaterial({
-        color: '#5a1e2e',
-        roughness: 0.24,
-        metalness: 0.78,
-      })
-    )
-  );
-  phBody.position.y = 0.82;
-  phBody.castShadow = true;
-  const phScreen = new THREE.Mesh(
-    trackGeo(new THREE.PlaneGeometry(0.56, 1.19)),
-    trackMat(
-      new THREE.MeshStandardMaterial({
-        color: '#11141a',
-        emissive: new THREE.Color('#3b1724'),
-        emissiveIntensity: 0.65,
-        roughness: 0.12,
-        metalness: 0.45,
-      })
-    )
-  );
-  phScreen.position.set(0, 0.82, 0.03);
-  const phRing = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.46, 0.008, 8, 48)), brassMat);
+  const phRing = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.5, 0.009, 10, 56)), brassMat);
   phRing.rotation.x = Math.PI / 2;
-  phRing.position.y = 0.02;
-  atelierSlot.add(phBody, phScreen, phRing);
+  phRing.position.y = 0.022;
+  atelierSlot.add(phRing);
+
+  // Pivot tepat di pusat bodi HP agar tilt vertikal halus & tetap terkunci portrait
+  const iphonePivot = new THREE.Group();
+  iphonePivot.name = 'iphone-showcase-pivot';
+  iphonePivot.position.y = 0.94;
+  atelierSlot.add(iphonePivot);
+
+  const iphoneModel = createIphone3DModel(bank, trackGeo, trackMat, trackTex);
+  iphonePivot.add(iphoneModel);
+
+  // Orientasi awal menghadap kamera (-22° agar layar langsung terbaca elegan)
+  iphonePivot.rotation.set(0, -0.36, 0);
 
   // Overhead Softbox Studio Truss
   const softboxFrame = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(3.8, 0.18, 2.2)), matteBlackMat);
@@ -1108,7 +1714,7 @@ export function createWarmCozyWorlds(bank: PbrTextureBank): WarmCozyWorldsHandle
   const atPlateTex = trackTex(
     createTextPlateTexture({
       text: 'CLEANROOM ATELIER',
-      subtext: '9:19.5 · SLOT IPHONE 3D ROMBAK 3',
+      subtext: '9:19.5 · IPHONE 18 PRO MAX BURGUNDY',
       width: 640,
       height: 150,
       bgColor: 'rgba(20, 24, 32, 0.86)',
@@ -1467,6 +2073,10 @@ export function createWarmCozyWorlds(bank: PbrTextureBank): WarmCozyWorldsHandle
     attr.needsUpdate = true;
   };
 
+  const setAtelierPhoneRotation = (rotX: number, rotY: number): void => {
+    iphonePivot.rotation.set(rotX, rotY, 0);
+  };
+
   const setVisibility = (activeKeys: Set<string>): void => {
     bedGroup.visible = activeKeys.has('bedroom');
     atelierGroup.visible = activeKeys.has('atelier');
@@ -1487,8 +2097,8 @@ export function createWarmCozyWorlds(bank: PbrTextureBank): WarmCozyWorldsHandle
     }
 
     if (atelierGroup.visible) {
-      atelierSlot.rotation.y = elapsed * 0.26;
-      atelierSlot.position.y = 1.16 + Math.sin(elapsed * 0.95) * 0.025;
+      // Showcase manual 360° tanpa auto-spin; hanya mengambang sangat halus
+      atelierSlot.position.y = 1.16 + Math.sin(elapsed * 0.95) * 0.022;
     }
 
     if (cafeGroup.visible) {
@@ -1519,6 +2129,7 @@ export function createWarmCozyWorlds(bank: PbrTextureBank): WarmCozyWorldsHandle
     atelier,
     cafe,
     setVisibility,
+    setAtelierPhoneRotation,
     update,
     dispose,
   };
