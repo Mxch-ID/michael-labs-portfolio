@@ -387,7 +387,7 @@
     );
     openingGroup.add(openingStars);
 
-    const earthRadius = 9.2;
+    const earthRadius = 10.6;
     const textureLoader = new THREE.TextureLoader();
     const earthMap = textureLoader.load(
       '/images/earth-daymap.jpg',
@@ -414,23 +414,131 @@
     moonTexture.colorSpace = THREE.SRGBColorSpace;
     moonTexture.anisotropy = maxAniso;
 
+    const cityCanvas = document.createElement('canvas');
+    cityCanvas.width = 1024;
+    cityCanvas.height = 512;
+    const cityContext = cityCanvas.getContext('2d');
+    if (!cityContext) throw new Error('Tidak dapat membuat tekstur lampu kota Bumi.');
+    const cityCenters: Array<[number, number, number]> = [
+      [-74, 41, 1],
+      [-87.6, 41.9, 0.68],
+      [-118.2, 34, 0.9],
+      [-122.4, 37.8, 0.55],
+      [-99.1, 19.4, 0.82],
+      [-46.6, -23.5, 0.92],
+      [-58.4, -34.6, 0.7],
+      [-0.1, 51.5, 0.86],
+      [2.35, 48.85, 0.78],
+      [31.2, 30, 0.68],
+      [3.4, 6.5, 0.62],
+      [37.6, 55.75, 0.82],
+      [28.9, 41, 0.72],
+      [72.9, 19.1, 0.82],
+      [77.2, 28.6, 0.9],
+      [100.5, 13.7, 0.7],
+      [103.8, 1.35, 0.66],
+      [114.2, 22.3, 0.82],
+      [121.5, 31.2, 1],
+      [116.4, 39.9, 0.92],
+      [126.9, 37.5, 0.82],
+      [139.7, 35.7, 1],
+      [135.5, 34.7, 0.72],
+      [106.8, -6.2, 0.76],
+      [151.2, -33.9, 0.68],
+    ];
+    cityContext.globalCompositeOperation = 'lighter';
+    cityCenters.forEach(([longitude, latitude, brightness], cityIndex) => {
+      const x = ((longitude + 180) / 360) * cityCanvas.width;
+      const y = ((90 - latitude) / 180) * cityCanvas.height;
+      const radius = 4 + brightness * 3.5;
+      const glow = cityContext.createRadialGradient(x, y, 0, x, y, radius * 1.6);
+      glow.addColorStop(0, `rgba(255, 205, 132, ${0.36 * brightness})`);
+      glow.addColorStop(0.24, `rgba(255, 159, 74, ${0.12 * brightness})`);
+      glow.addColorStop(1, 'rgba(255, 123, 36, 0)');
+      cityContext.fillStyle = glow;
+      cityContext.fillRect(x - radius * 1.6, y - radius * 1.6, radius * 3.2, radius * 3.2);
+
+      const lightCount = 28 + Math.round(brightness * 24);
+      for (let lightIndex = 0; lightIndex < lightCount; lightIndex++) {
+        const seed = cityIndex * 51 + lightIndex * 3.17;
+        const angle = seeded(seed) * Math.PI * 2;
+        const distance = Math.sqrt(seeded(seed + 1.3)) * radius;
+        const size = 0.35 + seeded(seed + 2.7) * 0.7;
+        cityContext.fillStyle = `rgba(255, ${174 + Math.round(seeded(seed + 4) * 68)}, ${90 + Math.round(seeded(seed + 5) * 60)}, ${0.68 * brightness})`;
+        cityContext.beginPath();
+        cityContext.arc(x + Math.cos(angle) * distance, y + Math.sin(angle) * distance, size, 0, Math.PI * 2);
+        cityContext.fill();
+      }
+    });
+    const cityLightsTexture = new THREE.CanvasTexture(cityCanvas);
+    cityLightsTexture.anisotropy = maxAniso;
+    const earthCenter = new THREE.Vector3(18.4, -1.2, -20);
+    const cityLightsMaterial = new THREE.ShaderMaterial({
+      uniforms: {
+        uCityMap: { value: cityLightsTexture },
+        uCitySunDirection: { value: new THREE.Vector3(18, 16, 0).normalize() },
+        uCityEarthCenter: { value: earthCenter },
+        uOpacity: { value: 1 },
+      },
+      vertexShader: `
+        varying vec2 vCityUv;
+        varying vec3 vCityWorldPosition;
+        void main() {
+          vCityUv = uv;
+          vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+          vCityWorldPosition = worldPosition.xyz;
+          gl_Position = projectionMatrix * viewMatrix * worldPosition;
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D uCityMap;
+        uniform vec3 uCitySunDirection;
+        uniform vec3 uCityEarthCenter;
+        uniform float uOpacity;
+        varying vec2 vCityUv;
+        varying vec3 vCityWorldPosition;
+        void main() {
+          vec3 surfaceNormal = normalize(vCityWorldPosition - uCityEarthCenter);
+          float sunFacing = dot(surfaceNormal, normalize(uCitySunDirection));
+          float nightSide = 1.0 - smoothstep(-0.08, 0.18, sunFacing);
+          vec4 city = texture2D(uCityMap, vCityUv);
+          float glow = nightSide * uOpacity;
+          gl_FragColor = vec4(city.rgb * glow, city.a * glow);
+          #include <colorspace_fragment>
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      toneMapped: false,
+    });
+
     const earth = new THREE.Mesh(
-      new THREE.SphereGeometry(earthRadius, 160, 128),
+      new THREE.SphereGeometry(earthRadius, 256, 192),
       new THREE.MeshStandardMaterial({
         map: earthMap,
         bumpMap: earthMap,
-        bumpScale: 0.035,
+        bumpScale: 0.065,
         roughness: 0.92,
         metalness: 0.005,
       })
     );
-    earth.position.set(16.8, -1.2, -20);
+    earth.position.copy(earthCenter);
     earth.rotation.z = -0.18;
     earth.rotation.y = -0.55;
     openingGroup.add(earth);
+    const cityLights = new THREE.Mesh(
+      new THREE.SphereGeometry(earthRadius * 1.002, 256, 192),
+      cityLightsMaterial
+    );
+    cityLights.position.copy(earth.position);
+    cityLights.rotation.copy(earth.rotation);
+    openingGroup.add(cityLights);
+    const earthRaycaster = new THREE.Raycaster();
+    const earthPointer = new THREE.Vector2();
 
     const cloudShell = new THREE.Mesh(
-      new THREE.SphereGeometry(earthRadius * 1.014, 160, 128),
+      new THREE.SphereGeometry(earthRadius * 1.014, 256, 192),
       new THREE.MeshPhysicalMaterial({
         color: 0xf6fbff,
         alphaMap: cloudTexture,
@@ -445,7 +553,7 @@
     openingGroup.add(cloudShell);
 
     const atmosphere = new THREE.Mesh(
-      new THREE.SphereGeometry(earthRadius * 1.055, 64, 40),
+      new THREE.SphereGeometry(earthRadius * 1.055, 96, 64),
       new THREE.MeshBasicMaterial({
         color: 0x70b9ff,
         transparent: true,
@@ -471,9 +579,13 @@
     openingGroup.add(moon);
 
     const satellite = new THREE.Group();
-    const satelliteMobileOffset = window.innerWidth <= 720 ? 4 : 0;
-    satellite.position.set(13.8 - satelliteMobileOffset, 10.1, 4.8);
-    satellite.scale.setScalar(satelliteMobileOffset ? 1 : 1.18);
+    const compactOpening = window.innerWidth <= 720;
+    const satelliteStartX = compactOpening ? 12.4 : 21.5;
+    const satelliteEndX = compactOpening ? 17.2 : 27.5;
+    const satelliteStartY = compactOpening ? 16 : 10.1;
+    const satelliteEndY = compactOpening ? 12 : 5.2;
+    satellite.position.set(satelliteStartX, satelliteStartY, 4.8);
+    satellite.scale.setScalar(compactOpening ? 0.92 : 1.38);
     satellite.rotation.set(-0.24, 0.48, 0.16);
     const satelliteBody = new THREE.Mesh(
       new THREE.BoxGeometry(1.28, 0.88, 1.12),
@@ -511,6 +623,36 @@
       roughness: 0.36,
       metalness: 0.78,
     });
+    const fastenerMaterial = new THREE.MeshStandardMaterial({
+      color: 0xd2d8dc,
+      roughness: 0.32,
+      metalness: 0.82,
+    });
+    const fastenerGeometry = new THREE.SphereGeometry(0.045, 12, 8);
+    for (const x of [-0.48, 0.48]) {
+      for (const y of [-0.3, 0.3]) {
+        const fastener = new THREE.Mesh(fastenerGeometry, fastenerMaterial);
+        fastener.position.set(x, y, 0.57);
+        satellite.add(fastener);
+      }
+    }
+    const navLights = [
+      { color: 0x8f1825, emissive: 0xff2338, x: -0.7 },
+      { color: 0x18744c, emissive: 0x3dff9a, x: 0.7 },
+    ];
+    for (const light of navLights) {
+      const indicator = new THREE.Mesh(
+        new THREE.SphereGeometry(0.075, 16, 12),
+        new THREE.MeshStandardMaterial({
+          color: light.color,
+          emissive: light.emissive,
+          emissiveIntensity: 0.85,
+          roughness: 0.28,
+        })
+      );
+      indicator.position.set(light.x, 0.12, 0.58);
+      satellite.add(indicator);
+    }
     for (const side of [-1, 1]) {
       const wing = new THREE.Group();
       wing.position.x = side * 2.55;
@@ -624,12 +766,15 @@
     antenna.position.set(0.62, 0.65, -0.42);
     antenna.rotation.z = -0.55;
     satellite.add(antenna);
+    const satelliteFill = new THREE.PointLight(0xb9d9ff, 36, 18, 1.6);
+    satelliteFill.position.set(0, 4.5, 5.5);
+    satellite.add(satelliteFill);
     openingGroup.add(satellite);
 
-    const openingLight = new THREE.DirectionalLight(0xd7efff, 2.4);
-    openingLight.position.set(-12, 12, 18);
+    const openingLight = new THREE.DirectionalLight(0xd7efff, 3.0);
+    openingLight.position.set(18, 16, 0);
     openingGroup.add(openingLight);
-    const openingFill = new THREE.HemisphereLight(0x91bfff, 0x07111d, 0.72);
+    const openingFill = new THREE.HemisphereLight(0x91bfff, 0x07111d, 0.06);
     openingGroup.add(openingFill);
     const openingMaterialSet = new Set<THREE.Material>();
     const satelliteMaterialSet = new Set<THREE.Material>();
@@ -686,7 +831,7 @@
     };
     const orbitalCameraPosition = new THREE.Vector3(0, 18, 42);
     const orbitalCameraLook = new THREE.Vector3(
-      earth.position.x - 9,
+      earth.position.x - 10.8,
       earth.position.y,
       earth.position.z
     );
@@ -906,6 +1051,13 @@
     let phoneStartX = 0;
     let phoneStartY = 0;
     let atelierInteractive = false;
+    let earthDragYaw = 0;
+    let earthDragPitch = 0;
+    let earthDragging = false;
+    let earthPointerId: number | null = null;
+    let earthPointerX = 0;
+    let earthPointerY = 0;
+    const openingShell = document.getElementById('space-opening');
 
     const resetPhoneDrag = (): void => {
       const pid = phonePointerId;
@@ -1130,11 +1282,13 @@
     let destroyed = false;
     let softPaused = false;
     let lastTime = performance.now();
+    let chapterScrollFrame = 0;
     let elapsed = 0;
     let waveTime = 0;
     let openingPending = true;
     let openingActive = false;
     let openingT = 0;
+    let openingOrbitVisibleReported = false;
 
     const renderFrame = (now: number): void => {
       if (destroyed) return;
@@ -1518,16 +1672,28 @@
           state.material.transparent = state.transparent || materialFade < 0.999;
           state.material.depthWrite = materialFade < 0.999 ? false : state.depthWrite;
         }
-        openingLight.intensity = 2.4 * openingFade;
-        openingFill.intensity = 0.72 * openingFade;
+        openingLight.intensity = 3.0 * openingFade;
+        openingFill.intensity = 0.06 * openingFade;
+        satelliteFill.intensity = 36 * openingFade * satelliteFade;
 
-        earth.rotation.y = -0.55 + openingT * 0.82;
-        cloudShell.rotation.y = earth.rotation.y + elapsed * 0.012;
-        atmosphere.rotation.y = earth.rotation.y - 0.04;
+        earth.rotation.set(
+          earthDragPitch,
+          -0.55 + openingT * 0.82 + (reducedMotion ? 0 : elapsed * 0.085) + earthDragYaw,
+          -0.18
+        );
+        cloudShell.rotation.set(
+          earth.rotation.x,
+          earth.rotation.y + elapsed * 0.012,
+          earth.rotation.z
+        );
+        cityLights.rotation.copy(earth.rotation);
+        cityLightsMaterial.uniforms.uOpacity.value = openingFade;
+        atmosphere.rotation.copy(earth.rotation);
+        atmosphere.rotation.y -= 0.04;
         moon.rotation.y = elapsed * 0.035;
         satellite.position.set(
-          lerp(13.8, 22.4, orbitT) - satelliteMobileOffset,
-          lerp(10.1, 5.2, orbitT),
+          lerp(satelliteStartX, satelliteEndX, orbitT),
+          lerp(satelliteStartY, satelliteEndY, orbitT),
           lerp(4.8, -5.5, orbitT)
         );
         satellite.rotation.y = 0.48 + elapsed * 0.16;
@@ -1725,6 +1891,25 @@
       }
       // Pass Utama ke Layar
       renderer.render(scene, camera);
+      if (
+        openingActive &&
+        !openingOrbitVisibleReported &&
+        openingT <= 0.001 &&
+        openingGroup.visible &&
+        earth.visible &&
+        satellite.visible
+      ) {
+        openingOrbitVisibleReported = true;
+        window.dispatchEvent(
+          new CustomEvent('opening:orbit-visible', {
+            detail: {
+              progress: openingT,
+              earthVisible: true,
+              satelliteVisible: true,
+            },
+          })
+        );
+      }
 
       // Update CSS veil & dispatch state ke HUD / index.astro
       root.style.setProperty('--sea-breach-veil', breachVeil.toFixed(3));
@@ -1757,6 +1942,57 @@
       pointerNy = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
     };
 
+    const onEarthPointerDown = (event: PointerEvent): void => {
+      if (
+        (!openingPending && !openingActive) ||
+        openingT > 0.36 ||
+        openingShell?.dataset.fallback === 'true' ||
+        event.button !== 0
+      ) {
+        return;
+      }
+      if (
+        event.target instanceof Element &&
+        event.target.closest('button, a, .space-opening__brand, .space-opening__status, .space-opening__credits')
+      ) {
+        return;
+      }
+
+      earthPointer.set(
+        (event.clientX / Math.max(1, window.innerWidth)) * 2 - 1,
+        -(event.clientY / Math.max(1, window.innerHeight)) * 2 + 1
+      );
+      earthRaycaster.setFromCamera(earthPointer, camera);
+      if (!earthRaycaster.intersectObject(earth, false).length) return;
+
+      earthDragging = true;
+      earthPointerId = event.pointerId;
+      earthPointerX = event.clientX;
+      earthPointerY = event.clientY;
+      event.preventDefault();
+    };
+
+    const onEarthPointerMove = (event: PointerEvent): void => {
+      if (!earthDragging || event.pointerId !== earthPointerId) return;
+      const width = Math.max(1, window.innerWidth);
+      const height = Math.max(1, window.innerHeight);
+      earthDragYaw += ((event.clientX - earthPointerX) / width) * Math.PI * 2;
+      earthDragPitch = THREE.MathUtils.clamp(
+        earthDragPitch + ((event.clientY - earthPointerY) / height) * Math.PI,
+        -1.2,
+        1.2
+      );
+      earthPointerX = event.clientX;
+      earthPointerY = event.clientY;
+      event.preventDefault();
+    };
+
+    const onEarthPointerEnd = (event: PointerEvent): void => {
+      if (!earthDragging || event.pointerId !== earthPointerId) return;
+      earthDragging = false;
+      earthPointerId = null;
+    };
+
     const onPhonePointerDown = (e: PointerEvent): void => {
       if (!atelierInteractive) return;
       phoneDragging = true;
@@ -1786,6 +2022,19 @@
       resetPhoneDrag();
     };
 
+    const cancelChapterScroll = (): void => {
+      if (chapterScrollFrame) cancelAnimationFrame(chapterScrollFrame);
+      chapterScrollFrame = 0;
+    };
+
+    const onNavigationPointerDown = (): void => {
+      cancelChapterScroll();
+    };
+
+    const onNavigationWheel = (): void => {
+      cancelChapterScroll();
+    };
+
     const scrollToChapter = (targetIdx: number, subPov = 0, instant = false): void => {
       const clampedIdx = Math.max(0, Math.min(chapters.length - 1, targetIdx));
       const r = ranges[clampedIdx];
@@ -1799,10 +2048,28 @@
       const norm = clamp01(r.start + r.span * targetLocal);
       const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
       const top = Math.round(norm * maxScroll);
-      window.scrollTo({
-        top,
-        behavior: instant || reducedMotion ? 'auto' : 'smooth',
-      });
+      cancelChapterScroll();
+      if (instant || reducedMotion) {
+        window.scrollTo({ top, behavior: 'auto' });
+        return;
+      }
+
+      const startTop = window.scrollY;
+      const distance = top - startTop;
+      if (Math.abs(distance) < 1) return;
+      const duration = Math.min(4000, 2200 + (Math.abs(distance) / Math.max(1, maxScroll)) * 1800);
+      const startTime = performance.now();
+      const animateScroll = (now: number): void => {
+        const t = Math.min(1, (now - startTime) / duration);
+        const eased = t * t * (3 - 2 * t);
+        window.scrollTo({ top: startTop + distance * eased, behavior: 'auto' });
+        if (t < 1) {
+          chapterScrollFrame = requestAnimationFrame(animateScroll);
+        } else {
+          chapterScrollFrame = 0;
+        }
+      };
+      chapterScrollFrame = requestAnimationFrame(animateScroll);
     };
 
     const onScrollToEvent = (ev: Event): void => {
@@ -1824,6 +2091,7 @@
     const onOpeningStart = (): void => {
       openingPending = false;
       openingActive = true;
+      openingOrbitVisibleReported = false;
       scrollToChapter(0, 0, true);
       openingGroup.visible = true;
       visibleSet.clear();
@@ -1836,6 +2104,7 @@
     const onOpeningComplete = (): void => {
       openingPending = false;
       openingActive = false;
+      openingOrbitVisibleReported = false;
       openingGroup.visible = false;
       scrollToChapter(0, 0, true);
     };
@@ -1856,6 +2125,7 @@
       if (destroyed || softPaused) return;
       softPaused = true;
       cancelAnimationFrame(rafId);
+      cancelChapterScroll();
       rafId = 0;
     };
 
@@ -1905,6 +2175,12 @@
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerdown', onNavigationPointerDown);
+      window.removeEventListener('wheel', onNavigationWheel);
+      window.removeEventListener('pointerdown', onEarthPointerDown);
+      window.removeEventListener('pointermove', onEarthPointerMove);
+      window.removeEventListener('pointerup', onEarthPointerEnd);
+      window.removeEventListener('pointercancel', onEarthPointerEnd);
       window.removeEventListener('blur', resetPhoneDrag);
       atelierDragZone?.removeEventListener('pointerdown', onPhonePointerDown);
       atelierDragZone?.removeEventListener('pointermove', onPhonePointerMove);
@@ -1939,6 +2215,7 @@
       earthMap.dispose();
       cloudTexture.dispose();
       moonTexture.dispose();
+      cityLightsTexture.dispose();
       openingGroup.traverse((object) => {
         if (object instanceof THREE.Mesh || object instanceof THREE.Points) {
           object.geometry?.dispose();
@@ -1962,6 +2239,12 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerdown', onNavigationPointerDown);
+    window.addEventListener('wheel', onNavigationWheel, { passive: true });
+    window.addEventListener('pointerdown', onEarthPointerDown);
+    window.addEventListener('pointermove', onEarthPointerMove, { passive: false });
+    window.addEventListener('pointerup', onEarthPointerEnd);
+    window.addEventListener('pointercancel', onEarthPointerEnd);
     window.addEventListener('blur', resetPhoneDrag);
     atelierDragZone?.addEventListener('pointerdown', onPhonePointerDown);
     atelierDragZone?.addEventListener('pointermove', onPhonePointerMove);

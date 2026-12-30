@@ -19,22 +19,48 @@
   </header>
 
   <div class="space-opening__status" aria-live="polite">
+    <div id="opening-journey-controls" class="space-opening__journey-controls">
+      <div id="opening-audio-control" class="space-opening__audio-control">
+        <button
+          id="opening-audio-toggle"
+          class="space-opening__audio-toggle"
+          type="button"
+          aria-label="Putar musik"
+          aria-pressed="false"
+          title="Neck Deep - Desember Ft Chris Chraba"
+        >
+          <span class="space-opening__audio-led"></span>
+        </button>
+        <span class="space-opening__audio-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+      <button
+        id="journey-resume"
+        class="space-opening__journey-resume"
+        type="button"
+        aria-label="Lanjutkan perjalanan otomatis"
+        title="Lanjutkan perjalanan otomatis"
+        hidden
+      >
+        <span aria-hidden="true">▶</span>
+        <span class="space-opening__journey-resume-label">LANJUTKAN</span>
+      </button>
+    </div>
     <span id="opening-stage-index">01</span>
     <span class="space-opening__status-line"></span>
-    <span id="opening-stage-name">PERSPEKTIF SATELIT</span>
+    <span id="opening-stage-name">SPACE PERSPECTIVE</span>
   </div>
 
   <div class="space-opening__copy">
     <p id="opening-kicker">ORBITAL DESCENT · 408 KM</p>
-    <h1 id="opening-title">Dari orbit,<br />melintasi atmosfer.</h1>
+    <h1 id="opening-title">From orbit<br />crossing through the atmosphere.</h1>
     <p id="opening-body">
-      Satelit memandu perjalanan dari ketinggian hingga menembus awan, permukaan laut, dan dasar laut.
+      Tekan Tombol untuk memandu perjalanan anda dari ketinggian menuju permukaan hingga dasar laut
     </p>
   </div>
 
   <button id="opening-start" type="button" class="space-opening__start">
-    <span id="opening-start-label">Lanjutkan perjalanan</span>
-    <span class="space-opening__start-arrow" aria-hidden="true">↓</span>
+    <span id="opening-start-label">Continue the journey</span>
+    <span class="space-opening__start-arrow" aria-hidden="true">↑</span>
   </button>
 
   <div class="space-opening__progress" aria-hidden="true">
@@ -42,10 +68,20 @@
   </div>
 
   <p class="space-opening__credits">
-    Peta Bumi, awan &amp; Bulan:&nbsp;
+    Maps Earth, &amp; Moon:&nbsp;
     <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noreferrer">Solar System Scope</a>
     &nbsp;·&nbsp;<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
   </p>
+  <audio id="opening-audio" preload="metadata"></audio>
+
+  <div
+    id="opening-gate"
+    class="space-opening__gate"
+    aria-hidden="true"
+  >
+    <div class="space-opening__gate-door space-opening__gate-door--left" aria-hidden="true"></div>
+    <div class="space-opening__gate-door space-opening__gate-door--right" aria-hidden="true"></div>
+  </div>
 </section>
 
 <style>
@@ -61,6 +97,119 @@
     color: #f8fbff;
     background: transparent;
     transition: opacity 900ms ease, visibility 900ms ease;
+  }
+
+  .space-opening:not(.is-gate-open) .space-opening__brand,
+  .space-opening:not(.is-gate-open) .space-opening__status,
+  .space-opening:not(.is-gate-open) .space-opening__copy,
+  .space-opening:not(.is-gate-open) .space-opening__start,
+  .space-opening:not(.is-gate-open) .space-opening__credits {
+    visibility: hidden;
+  }
+
+  .space-opening__gate {
+    position: absolute;
+    z-index: 5;
+    inset: 0;
+    overflow: hidden;
+    background: #030811;
+    opacity: 1;
+    pointer-events: none;
+    transition: opacity 500ms ease, visibility 500ms ease, background-color 700ms ease;
+  }
+
+  .space-opening__gate-door {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 30% 8%, rgba(219, 236, 248, 0.22), transparent 34%),
+      linear-gradient(90deg, transparent 0 8%, rgba(0, 0, 0, 0.3) 8.2%, transparent 9%, transparent 90%, rgba(213, 230, 240, 0.1) 90.2%, transparent 91%),
+      repeating-linear-gradient(90deg, rgba(225, 238, 246, 0.025) 0 1px, transparent 1px 5px),
+      linear-gradient(180deg, #78868e 0%, #374650 1%, #182631 4%, #293842 8%, #131f29 20%, #182630 50%, #0d1923 90%, #4b5962 96%, #9ba4a8 98%, #2b353d 100%);
+    box-shadow:
+      inset 0 0 0 1px rgba(235, 246, 252, 0.28),
+      inset 0 0 0 0.5rem rgba(4, 10, 17, 0.44),
+      inset 0 0 4.5rem rgba(0, 0, 0, 0.74),
+      0 1.5rem 4rem rgba(0, 0, 0, 0.66);
+    transition: transform 1250ms cubic-bezier(0.76, 0, 0.24, 1);
+  }
+
+  .space-opening__gate-door::before {
+    position: absolute;
+    inset: 0.8rem;
+    border: 1px solid rgba(203, 224, 238, 0.3);
+    background:
+      radial-gradient(circle, #c2cbd0 0 0.07rem, #56636b 0.09rem, #101820 0.15rem, transparent 0.18rem) 0.62rem 0.62rem / 1rem 1rem no-repeat,
+      radial-gradient(circle, #c2cbd0 0 0.07rem, #56636b 0.09rem, #101820 0.15rem, transparent 0.18rem) calc(100% - 1.62rem) 0.62rem / 1rem 1rem no-repeat,
+      radial-gradient(circle, #c2cbd0 0 0.07rem, #56636b 0.09rem, #101820 0.15rem, transparent 0.18rem) 0.62rem calc(100% - 1.62rem) / 1rem 1rem no-repeat,
+      radial-gradient(circle, #c2cbd0 0 0.07rem, #56636b 0.09rem, #101820 0.15rem, transparent 0.18rem) calc(100% - 1.62rem) calc(100% - 1.62rem) / 1rem 1rem no-repeat,
+      linear-gradient(180deg, rgba(217, 231, 240, 0.09), transparent 12% 88%, rgba(0, 0, 0, 0.38));
+    box-shadow: inset 0 0 0 0.32rem rgba(5, 12, 19, 0.48), inset 0 1px rgba(241, 248, 252, 0.22), 0 0 1.2rem rgba(0, 0, 0, 0.3);
+    content: "";
+    pointer-events: none;
+  }
+
+  .space-opening__gate-door::after {
+    position: absolute;
+    inset: 14% 12%;
+    border: 1px solid rgba(207, 225, 237, 0.18);
+    background:
+      radial-gradient(circle at 0.42rem 0.42rem, #d2dadd 0 0.07rem, #58656d 0.09rem, #121b22 0.15rem, transparent 0.17rem),
+      radial-gradient(circle at calc(100% - 0.42rem) 0.42rem, #d2dadd 0 0.07rem, #58656d 0.09rem, #121b22 0.15rem, transparent 0.17rem),
+      radial-gradient(circle at 0.42rem calc(100% - 0.42rem), #d2dadd 0 0.07rem, #58656d 0.09rem, #121b22 0.15rem, transparent 0.17rem),
+      radial-gradient(circle at calc(100% - 0.42rem) calc(100% - 0.42rem), #d2dadd 0 0.07rem, #58656d 0.09rem, #121b22 0.15rem, transparent 0.17rem),
+      repeating-linear-gradient(0deg, transparent 0 2.8rem, rgba(210, 230, 242, 0.055) 2.84rem, rgba(0, 0, 0, 0.24) 2.92rem, transparent 3rem),
+      linear-gradient(145deg, rgba(105, 121, 131, 0.28), transparent 32%, rgba(0, 0, 0, 0.3) 82%),
+      linear-gradient(180deg, #263640, #101b25 38%, #1a2832 72%, #0b151d);
+    box-shadow:
+      inset 0 1px rgba(240, 248, 252, 0.18),
+      inset 0 -0.5rem 1rem rgba(0, 0, 0, 0.54),
+      0 0.4rem 1.2rem rgba(0, 0, 0, 0.36);
+    content: "";
+    pointer-events: none;
+  }
+
+  .space-opening__gate-door--left {
+    left: 0;
+    border-right: 1px solid rgba(191, 232, 255, 0.72);
+  }
+
+  .space-opening__gate-door--right {
+    right: 0;
+    border-left: 1px solid rgba(191, 232, 255, 0.72);
+  }
+
+  .space-opening__gate.is-opening {
+    animation: gate-impact 360ms ease-out;
+    background: transparent;
+  }
+
+  .space-opening__gate.is-opening .space-opening__gate-door--left {
+    transform: translateX(-100%);
+  }
+
+  .space-opening__gate.is-opening .space-opening__gate-door--right {
+    transform: translateX(100%);
+  }
+
+  .space-opening__gate.is-dismissed {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  .space-opening__gate[hidden] {
+    display: none;
+  }
+
+  @keyframes gate-impact {
+    20% { transform: translate3d(-0.3rem, 0.12rem, 0); }
+    45% { transform: translate3d(0.2rem, -0.08rem, 0); }
+    70% { transform: translate3d(-0.08rem, 0.03rem, 0); }
+    to { transform: none; }
   }
 
   .space-opening.is-complete {
@@ -96,16 +245,15 @@
 
   .space-opening[data-fallback="true"] .space-opening__fallback-earth {
     display: block;
-    top: 10%;
-    right: -9%;
-    width: min(74vw, 78vh);
+    top: 12%;
+    right: -10%;
+    width: min(84vw, 90vh);
     aspect-ratio: 1;
     border-radius: 50%;
+    overflow: hidden;
     background:
-      radial-gradient(ellipse at 29% 26%, rgba(236, 250, 255, 0.95), transparent 1.4%),
-      radial-gradient(ellipse at 40% 43%, #8ba77c 0 3%, transparent 3.5%),
-      radial-gradient(ellipse at 56% 61%, #829476 0 5%, transparent 5.5%),
-      radial-gradient(ellipse at 43% 55%, #2e7ca0, #105071 53%, #061a33 75%);
+      radial-gradient(ellipse at 28% 24%, rgba(236, 250, 255, 0.32), transparent 32%),
+      #071a2c;
     box-shadow:
       inset -4rem -1.5rem 5rem rgba(0, 0, 0, 0.78),
       0 0 0 0.45rem rgba(126, 202, 255, 0.2),
@@ -114,10 +262,33 @@
     transition: width 2.8s cubic-bezier(0.22, 1, 0.36, 1), right 2.8s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
+  .space-opening[data-fallback="true"] .space-opening__fallback-earth::before,
+  .space-opening[data-fallback="true"] .space-opening__fallback-earth::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    content: "";
+  }
+
+  .space-opening[data-fallback="true"] .space-opening__fallback-earth::before {
+    width: 200%;
+    right: auto;
+    background: url('/images/earth-daymap.jpg') left center / 50% 100% repeat-x;
+    filter: saturate(1.18) contrast(1.08);
+    animation: fallback-earth-spin 48s linear infinite;
+  }
+
+  .space-opening[data-fallback="true"] .space-opening__fallback-earth::after {
+    background:
+      linear-gradient(90deg, transparent 0 40%, rgba(2, 8, 21, 0.18) 51%, rgba(1, 4, 14, 0.94) 82%, #01040b 100%),
+      radial-gradient(ellipse at 26% 25%, rgba(245, 251, 255, 0.5), transparent 13%);
+    box-shadow: inset -2.8rem -1.3rem 3.8rem rgba(0, 0, 0, 0.82);
+  }
+
   .space-opening[data-fallback="true"][data-stage="1"] .space-opening__fallback-earth,
   .space-opening[data-fallback="true"][data-stage="2"] .space-opening__fallback-earth {
     right: -24%;
-    width: min(112vw, 116vh);
+    width: min(116vw, 116vh);
   }
 
   .space-opening[data-fallback="true"][data-stage="2"] .space-opening__fallback-satellite {
@@ -139,7 +310,7 @@
   .space-opening[data-fallback="true"] .space-opening__fallback-satellite {
     display: flex;
     top: 34%;
-    right: 39%;
+    right: 43%;
     align-items: center;
     animation: fallback-satellite-float 5s ease-in-out infinite;
   }
@@ -162,6 +333,10 @@
 
   @keyframes fallback-earth-drift {
     to { transform: translate3d(-1.5vw, 1vh, 0) rotate(7deg); }
+  }
+
+  @keyframes fallback-earth-spin {
+    to { transform: translateX(-50%); }
   }
 
   @keyframes fallback-satellite-float {
@@ -257,6 +432,137 @@
     width: clamp(2.5rem, 6vw, 5.5rem);
     height: 1px;
     background: linear-gradient(90deg, var(--opening-accent), transparent);
+  }
+
+  .space-opening__audio-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .space-opening__journey-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .space-opening__journey-controls.is-persistent {
+    pointer-events: auto;
+  }
+
+  .space-opening__journey-resume {
+    display: inline-flex;
+    min-height: 1.65rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.38rem;
+    padding: 0.25rem 0.55rem;
+    border: 1px solid rgba(191, 232, 255, 0.34);
+    border-radius: 999px;
+    color: #e8f6ff;
+    background: rgba(11, 34, 53, 0.78);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.52rem;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .space-opening__journey-resume:hover {
+    border-color: #63f5a4;
+    color: #63f5a4;
+  }
+
+  .space-opening__journey-resume[hidden] {
+    display: none;
+  }
+
+  .space-opening__journey-resume > span:first-child {
+    font-size: 0.58rem;
+  }
+
+  .space-opening[data-stage="1"].is-journey-paused .space-opening__status,
+  .space-opening[data-stage="2"].is-journey-paused .space-opening__status {
+    display: flex;
+  }
+
+  .space-opening__audio-toggle {
+    display: grid;
+    width: 1.05rem;
+    height: 1.05rem;
+    padding: 0;
+    place-items: center;
+    border: 1px solid rgba(220, 242, 255, 0.56);
+    border-radius: 50%;
+    background: rgba(5, 18, 32, 0.54);
+    cursor: pointer;
+  }
+
+  .space-opening__audio-led {
+    width: 0.34rem;
+    height: 0.34rem;
+    border-radius: 50%;
+    background: #536171;
+    transition: background 180ms ease, box-shadow 180ms ease;
+  }
+
+  .space-opening__audio-toggle[aria-pressed="true"] {
+    border-color: rgba(99, 245, 164, 0.84);
+  }
+
+  .space-opening__audio-toggle[aria-pressed="true"] .space-opening__audio-led {
+    background: #63f5a4;
+    box-shadow: 0 0 0.7rem rgba(99, 245, 164, 0.92);
+  }
+
+  .space-opening__audio-toggle:focus-visible {
+    outline: 2px solid var(--opening-accent);
+    outline-offset: 3px;
+  }
+
+  .space-opening__audio-bars {
+    display: flex;
+    width: 1.5rem;
+    height: 1.2rem;
+    align-items: center;
+    justify-content: center;
+    gap: 3.5px;
+    color: rgba(220, 242, 255, 0.42);
+  }
+
+  .space-opening__audio-bars i {
+    width: 3px;
+    height: 0.48rem;
+    border-radius: 2px;
+    background: currentColor;
+  }
+
+  .space-opening__audio-bars i:nth-child(2) {
+    height: 0.8rem;
+  }
+
+  .space-opening__audio-bars i:nth-child(3) {
+    height: 0.58rem;
+  }
+
+  .space-opening__audio-toggle[aria-pressed="true"] + .space-opening__audio-bars {
+    color: #63f5a4;
+  }
+
+  .space-opening__audio-toggle[aria-pressed="true"] + .space-opening__audio-bars i {
+    animation: opening-audio-wave 650ms ease-in-out infinite alternate;
+  }
+
+  .space-opening__audio-bars i:nth-child(2) {
+    animation-delay: 180ms !important;
+  }
+
+  .space-opening__audio-bars i:nth-child(3) {
+    animation-delay: 320ms !important;
+  }
+
+  @keyframes opening-audio-wave {
+    to { height: 1rem; }
   }
 
   .space-opening__copy {
@@ -387,6 +693,26 @@
   }
 
   @media (max-width: 720px) {
+    .space-opening__journey-resume {
+      width: 1.8rem;
+      height: 1.8rem;
+      padding: 0;
+    }
+
+    .space-opening__journey-resume-label {
+      display: none;
+    }
+
+    .space-opening[data-fallback="true"] .space-opening__fallback-earth {
+      right: -18%;
+      width: min(84vw, 65vh);
+    }
+
+    .space-opening[data-fallback="true"] .space-opening__fallback-satellite {
+      top: 26%;
+      right: 56%;
+    }
+
     .space-opening__status {
       top: auto;
       right: 1.5rem;
@@ -414,11 +740,27 @@
 
   @media (prefers-reduced-motion: reduce) {
     .space-opening,
-    .space-opening__start {
+    .space-opening__start,
+    .space-opening__gate,
+    .space-opening__gate-door {
       transition: none;
     }
 
+    .space-opening__gate.is-opening {
+      animation: none;
+    }
+
     .space-opening__cloudveil::after {
+      animation: none !important;
+    }
+
+    .space-opening[data-fallback="true"] .space-opening__fallback-earth,
+    .space-opening[data-fallback="true"] .space-opening__fallback-earth::before,
+    .space-opening[data-fallback="true"] .space-opening__fallback-satellite {
+      animation: none !important;
+    }
+
+    .space-opening__audio-bars i {
       animation: none !important;
     }
   }
@@ -426,6 +768,147 @@
 
 <script>
   const root = document.getElementById('space-opening');
+  const gate = document.getElementById('opening-gate');
+  let gateState: 'closed' | 'opening' | 'open' = 'closed';
+  let gateOpenTimer = 0;
+  let gateHideTimer = 0;
+  let initialGateOpened = false;
+  let reverseGateOpening = false;
+  let lastGateScrollY = window.scrollY;
+  let touchStartY: number | null = null;
+
+  const openGate = (): void => {
+    if (!gate || !root || gateState !== 'closed') return;
+    window.clearTimeout(gateHideTimer);
+    gate.hidden = false;
+    gate.classList.remove('is-dismissed');
+    gate.classList.add('is-opening');
+    gateState = 'opening';
+    gateOpenTimer = window.setTimeout(() => {
+      if (gateState !== 'opening') return;
+      gateState = 'open';
+      initialGateOpened = true;
+      root.classList.add('is-gate-open');
+      gate.classList.add('is-dismissed');
+      reverseGateOpening = false;
+      gateHideTimer = window.setTimeout(() => {
+        if (gateState === 'open') gate.hidden = true;
+      }, 500);
+    }, 1350);
+  };
+
+  const onGateReplay = (event: Event): void => {
+    const detail = (event as CustomEvent<{ gateAction?: 'reveal' | 'reverse' }>).detail;
+    if (detail?.gateAction === 'reveal') {
+      openGate();
+      return;
+    }
+    if (detail?.gateAction !== 'reverse') return;
+    if (!gate || !root || !initialGateOpened || window.scrollY > 1 || gateState === 'closed') return;
+    reverseGateOpening = true;
+    window.clearTimeout(gateOpenTimer);
+    window.clearTimeout(gateHideTimer);
+    if (gateState === 'opening') {
+      gateState = 'open';
+      gate.classList.add('is-dismissed');
+      root.classList.add('is-gate-open');
+    }
+    gate.hidden = true;
+  };
+
+  const onOpeningOrbitVisible = (event: Event): void => {
+    const detail = (event as CustomEvent<{
+      progress?: number;
+      earthVisible?: boolean;
+      satelliteVisible?: boolean;
+    }>).detail;
+    if (
+      !reverseGateOpening ||
+      !gate ||
+      !root ||
+      gateState !== 'open' ||
+      root.dataset.stage !== '0' ||
+      root.querySelector('#opening-stage-index')?.textContent?.trim() !== '01' ||
+      Number(root.dataset.progress) > 0.001 ||
+      typeof detail?.progress !== 'number' ||
+      detail.progress > 0.001 ||
+      detail.earthVisible !== true ||
+      detail.satelliteVisible !== true
+    ) return;
+    window.clearTimeout(gateHideTimer);
+    gate.hidden = false;
+    gate.classList.remove('is-dismissed', 'is-opening');
+    root.classList.remove('is-gate-open');
+    gateState = 'closed';
+  };
+
+  const onGateScroll = (): void => {
+    const currentScrollY = window.scrollY;
+    if (
+      initialGateOpened &&
+      gateState === 'closed' &&
+      document.body.dataset.openingActive === 'true' &&
+      lastGateScrollY <= 1 &&
+      currentScrollY > 1
+    ) {
+      openGate();
+    }
+    lastGateScrollY = currentScrollY;
+  };
+
+  const onGateTouchStart = (event: TouchEvent): void => {
+    touchStartY = event.touches.length === 1 ? event.touches[0].clientY : null;
+  };
+
+  const onGateTouchMove = (event: TouchEvent): void => {
+    if (touchStartY === null || event.touches.length !== 1) return;
+    const currentTouchY = event.touches[0].clientY;
+    const scrollingDown = touchStartY - currentTouchY > 8;
+    touchStartY = currentTouchY;
+    if (
+      !scrollingDown ||
+      !initialGateOpened ||
+      window.scrollY > 1 ||
+      document.body.dataset.openingActive !== 'true' ||
+      (gateState === 'open' && !reverseGateOpening)
+    ) return;
+    if (gateState === 'closed') openGate();
+    if (gateState === 'opening' || reverseGateOpening) event.preventDefault();
+  };
+
+  if (gate && root) {
+    window.setTimeout(openGate, 500);
+    window.addEventListener('opening:replay', onGateReplay);
+    window.addEventListener('opening:orbit-visible', onOpeningOrbitVisible);
+    window.addEventListener('scroll', onGateScroll, { passive: true });
+    window.addEventListener(
+      'wheel',
+      (event: WheelEvent) => {
+        if (!initialGateOpened || window.scrollY > 1 || event.deltaY <= 0) return;
+        if (gateState === 'closed') openGate();
+        if (reverseGateOpening) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+        }
+      },
+      { capture: true, passive: false }
+    );
+    window.addEventListener('touchstart', onGateTouchStart, { passive: true });
+    window.addEventListener('touchmove', onGateTouchMove, { passive: false });
+    window.addEventListener('touchend', () => {
+      touchStartY = null;
+    }, { passive: true });
+    window.addEventListener('touchcancel', () => {
+      touchStartY = null;
+    }, { passive: true });
+  }
+
+  const journeyControls = document.getElementById('opening-journey-controls');
+  const audioHost = document.getElementById('audio-control-host');
+  const journeyResume = document.getElementById('journey-resume') as HTMLButtonElement | null;
+  const stageStatus = document.querySelector('.space-opening__status');
+  const audioToggle = document.getElementById('opening-audio-toggle');
+  const openingAudio = document.getElementById('opening-audio') as HTMLAudioElement | null;
   const start = document.getElementById('opening-start') as HTMLButtonElement | null;
   const stageIndex = document.getElementById('opening-stage-index');
   const stageName = document.getElementById('opening-stage-name');
@@ -433,6 +916,114 @@
   const title = document.getElementById('opening-title');
   const body = document.getElementById('opening-body');
   const progress = document.getElementById('opening-progress-fill');
+  const musicTracks = [
+    {
+      title: 'Neck Deep - Desember Ft Chris Chraba',
+      src: '/audio/Neck%20Deep%20-%20Desember%20Ft%20Chris%20Chraba.mp3',
+    },
+    {
+      title: 'Illumination Of The Long Night',
+      src: '/audio/Illumination%20Of%20The%20Long%20Night.mp3',
+    },
+  ];
+  let activeMusicTrack = 0;
+  let musicEnabled = true;
+
+  const updateAudioToggle = (): void => {
+    const isPlaying = Boolean(openingAudio && !openingAudio.paused && !openingAudio.ended);
+    audioToggle?.setAttribute('aria-pressed', String(musicEnabled));
+    audioToggle?.setAttribute(
+      'aria-label',
+      musicEnabled
+        ? isPlaying
+          ? `Matikan musik: ${musicTracks[activeMusicTrack].title}`
+          : `Musik aktif, menunggu interaksi browser: ${musicTracks[activeMusicTrack].title}`
+        : `Putar musik: ${musicTracks[activeMusicTrack].title}`
+    );
+    audioToggle?.setAttribute('title', musicTracks[activeMusicTrack].title);
+  };
+
+  const playMusic = async (): Promise<void> => {
+    if (!openingAudio) return;
+    try {
+      await openingAudio.play();
+    } catch (error) {
+      updateAudioToggle();
+      if (error instanceof DOMException && error.name === 'NotAllowedError') {
+        console.info('Browser memerlukan interaksi pengguna untuk memutar musik.');
+        return;
+      }
+      console.error(`Gagal memutar ${musicTracks[activeMusicTrack].title}.`, error);
+    }
+  };
+
+  const onFirstAudioGesture = (event: Event): void => {
+    if (
+      event.target instanceof Element &&
+      event.target.closest('#opening-audio-toggle')
+    ) {
+      return;
+    }
+    if (!musicEnabled || !openingAudio?.paused) return;
+    void playMusic();
+  };
+
+  const removeAudioGestureFallback = (): void => {
+    window.removeEventListener('pointerdown', onFirstAudioGesture);
+    window.removeEventListener('keydown', onFirstAudioGesture);
+  };
+
+  if (openingAudio) {
+    openingAudio.src = musicTracks[activeMusicTrack].src;
+    openingAudio.autoplay = true;
+    openingAudio.addEventListener('play', () => {
+      musicEnabled = true;
+      updateAudioToggle();
+      removeAudioGestureFallback();
+    });
+    openingAudio.addEventListener('pause', updateAudioToggle);
+    openingAudio.addEventListener('ended', () => {
+      activeMusicTrack = (activeMusicTrack + 1) % musicTracks.length;
+      openingAudio.src = musicTracks[activeMusicTrack].src;
+      updateAudioToggle();
+      void playMusic();
+    });
+    openingAudio.addEventListener('error', () => {
+      console.error(`Gagal memuat ${musicTracks[activeMusicTrack].title}.`, openingAudio.error);
+      updateAudioToggle();
+    });
+  }
+  window.addEventListener('pointerdown', onFirstAudioGesture);
+  window.addEventListener('keydown', onFirstAudioGesture);
+  audioToggle?.addEventListener('click', () => {
+    if (!openingAudio) return;
+    if (!musicEnabled) {
+      musicEnabled = true;
+      void playMusic();
+    } else {
+      musicEnabled = false;
+      openingAudio.pause();
+      updateAudioToggle();
+    }
+  });
+  updateAudioToggle();
+  void playMusic();
+
+  const persistJourneyControls = (): void => {
+    if (!journeyControls || !audioHost) return;
+    journeyControls.classList.add('is-persistent');
+    audioHost.append(journeyControls);
+  };
+
+  const restoreJourneyControls = (): void => {
+    if (!journeyControls || !stageStatus) return;
+    journeyControls.classList.remove('is-persistent');
+    stageStatus.prepend(journeyControls);
+  };
+
+  window.addEventListener('opening:complete', persistJourneyControls);
+  window.addEventListener('opening:start', restoreJourneyControls);
+  window.addEventListener('opening:replay', restoreJourneyControls);
 
   if (root) {
     root.dataset.progress = '0';
@@ -445,10 +1036,10 @@
   const stages = [
     {
       index: '01',
-      name: 'PERSPEKTIF SATELIT',
+      name: 'SPACE PERSPECTIVE',
       kicker: 'ORBITAL DESCENT · 408 KM',
-      title: 'Dari orbit,<br />melintasi atmosfer.',
-      body: 'Satelit memandu perjalanan dari ketinggian hingga menembus awan, permukaan laut, dan dasar laut.',
+      title: 'From orbit<br />crossing through the atmosphere.',
+      body: 'Tekan Tombol untuk memandu perjalanan anda dari ketinggian ke permukaan hingga dasar laut.',
     },
     {
       index: '02',
@@ -493,6 +1084,7 @@
   let seekDuration = 0;
   let lastDockIndex = -1;
   let lastWheelAt = 0;
+  let completionHideTimer = 0;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const duration = reduced ? 2000 : 10000;
   const checkpoints = [
@@ -533,6 +1125,7 @@
 
   const tick = (now: number): void => {
     rafId = 0;
+    let completedAutomaticOpening = false;
     const previousProgress = elapsed / duration;
     const maxFrameStep = previousProgress >= 0.56 && previousProgress <= 0.82 ? 150 : 250;
     const rawDt = lastTick > 0 ? Math.max(0, now - lastTick) : 0;
@@ -550,6 +1143,7 @@
       }
     } else if (autoPlaying) {
       elapsed = Math.min(duration, elapsed + dt);
+      completedAutomaticOpening = elapsed >= duration;
     }
 
     const t = Math.min(1, elapsed / duration);
@@ -564,6 +1158,11 @@
       if (!autoPlaying && !seeking && elapsed <= 0.001) {
         delete document.body.dataset.openingStarted;
       }
+    }
+
+    if (completedAutomaticOpening) {
+      enterPortfolio();
+      return;
     }
 
     if (autoPlaying || seeking) requestTick();
@@ -611,13 +1210,18 @@
     if (!root || !started || entered) return;
     autoPlaying = false;
     seeking = false;
+    if (journeyResume) journeyResume.hidden = true;
+    root.classList.remove('is-journey-paused');
     elapsed = duration;
     updateProgress(1);
     entered = true;
     delete document.body.dataset.openingStarted;
     root.classList.add('is-complete');
     window.dispatchEvent(new CustomEvent('opening:complete'));
-    window.setTimeout(() => {
+    window.clearTimeout(completionHideTimer);
+    completionHideTimer = window.setTimeout(() => {
+      completionHideTimer = 0;
+      if (!entered || !root.classList.contains('is-complete')) return;
       root.classList.add('is-hidden');
       delete document.body.dataset.openingActive;
     }, reduced ? 0 : 900);
@@ -625,14 +1229,18 @@
 
   const replay = (target: number): void => {
     if (!root) return;
+    window.clearTimeout(completionHideTimer);
+    completionHideTimer = 0;
     started = true;
     entered = false;
     autoPlaying = false;
     seeking = false;
+    if (journeyResume) journeyResume.hidden = true;
     elapsed = Math.max(0, Math.min(1, target)) * duration;
     lastTick = 0;
     lastDockIndex = -1;
     root.classList.remove('is-complete', 'is-hidden');
+    root.classList.remove('is-journey-paused');
     root.classList.add('is-running');
     document.body.dataset.openingActive = 'true';
     if (elapsed <= 0.001) {
@@ -643,13 +1251,51 @@
       if (start) start.hidden = true;
     }
     updateProgress(elapsed / duration);
+    if (root.dataset.fallback === 'true' && elapsed <= 0.001) {
+      requestAnimationFrame(() => {
+        if (root.dataset.stage !== '0' || Number(root.dataset.progress) > 0.001) return;
+        window.dispatchEvent(
+          new CustomEvent('opening:orbit-visible', {
+            detail: { progress: 0, earthVisible: true, satelliteVisible: true },
+          })
+        );
+      });
+    }
     window.dispatchEvent(new CustomEvent('opening:start'));
+  };
+
+  const pauseOpeningForInteraction = (event: PointerEvent): void => {
+    if (!started || entered || (!autoPlaying && !seeking)) return;
+    if (event.target instanceof Element && event.target.closest('#journey-resume')) return;
+    autoPlaying = false;
+    seeking = false;
+    lastTick = 0;
+    if (journeyResume) journeyResume.hidden = false;
+    root?.classList.add('is-journey-paused');
+  };
+
+  const resumeJourney = (): void => {
+    if (document.body.dataset.openingActive !== 'true' || !started || entered) {
+      window.dispatchEvent(new CustomEvent('journey:resume'));
+      return;
+    }
+    if (autoPlaying) return;
+    seeking = false;
+    autoPlaying = true;
+    if (journeyResume) journeyResume.hidden = true;
+    root?.classList.remove('is-journey-paused');
+    root?.classList.add('is-running');
+    document.body.dataset.openingStarted = 'true';
+    lastTick = 0;
+    requestTick();
   };
 
   start?.addEventListener('click', () => {
     if (!root || entered || autoPlaying || seeking) return;
     started = true;
     autoPlaying = true;
+    if (journeyResume) journeyResume.hidden = true;
+    root.classList.remove('is-journey-paused');
     root.classList.add('is-running');
     document.body.dataset.openingStarted = 'true';
     start.hidden = true;
@@ -657,6 +1303,8 @@
     lastTick = 0;
     requestTick();
   });
+  journeyResume?.addEventListener('click', resumeJourney);
+  window.addEventListener('pointerdown', pauseOpeningForInteraction);
 
   window.addEventListener('opening:step', (event) => {
     const direction = (event as CustomEvent<{ direction: -1 | 1 }>).detail?.direction;
